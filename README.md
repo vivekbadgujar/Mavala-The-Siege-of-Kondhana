@@ -4,7 +4,17 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
-Play as Keshav, a fictional Mavala in Tanaji Malusare’s force. Find the scout, scale the western wall, fight through the gate watch and carry the saffron standard to the courtyard. The chapter ends in free roam.
+## Night Assault
+
+You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders on Padmavati Machi at Rajgad and leave by the southern passage. The march to Kondhana takes place between levels. Find Bhiku by torchlight and climb the ladder. You have **45 seconds** from landing to defeat the watch and open Kalyan Darwaza. Survive the captain, raise the standard and explore both gates of Kondhana.
+
+| Rajgad departure | Captain duel |
+| --- | --- |
+| ![Rajgad](raj.jpg) | ![Duel](duel.jpg) |
+
+These are in-engine renders with the interface hidden. The lineup below stages the five character models together for comparison.
+
+![Keshav, Bhiku, Rafiq, Hamid and the watch captain](cast.jpg)
 
 ## Play offline
 
@@ -17,15 +27,22 @@ Download the raw **[Mavala.html](Mavala.html)** file or extract the repository Z
 | Talk, climb or operate gate | E |
 | Sword attack | Left click or J |
 | Guard | Hold right click or K |
+| Deflect | Tap right click or K in the last 190 ms before impact |
+| Dodge | Q with a direction, or Q alone to step back |
+| Toggle camera lock | L |
 | Field map | M |
 | Pause | Esc |
 
+## Fighting the captain
+
+The red bar tracks health. The gold bar shows how near an opponent is to losing their guard. A deflection creates an opening for a counter. Release guard and strike immediately. Watch for a low sweep after the first cut and dodge it. Below half health the captain attacks more quickly. A failed gate run restarts at the top of the climb.
+
 ## Engineering notes
 
-- **Rendering** — Procedural gravel and basalt textures, a GLSL sky, instanced foliage, wind deformation, moving light sources and a player-centered shadow map.
-- **Character animation** — Hierarchical joints blend stride, breathing, shield guard, sword strikes and climbing. The four-boss dhal uses a Blender Cycles render.
-- **Gameplay** — Camera-relative acceleration, jump physics, obstacle collision, sentry pursuit and attack timing, stamina, checkpoint restoration and a field map driven by world coordinates.
-- **Scope** — One compact, stylized fort and its surroundings. The layout, sunset lighting and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
+- **Rendering** — Procedural gravel and basalt textures, a GLSL sky, instanced foliage, wind deformation, moonlight and torch halos and a player-centered shadow map.
+- **Character animation** — Five parameterized facial meshes with different jaws, brows, noses, hair, clothing and equipment share an articulated rig. Hierarchical joints blend stride, breathing, shield guard, sword strikes and climbing. The four-boss dhal uses a Blender Cycles render.
+- **Gameplay** — Camera-relative acceleration, jump physics, obstacle collision, sentry pursuit, timed deflections, guard breaks, active strike frames, blade trails, evasive movement, stamina, checkpoint restoration and a field map driven by world coordinates.
+- **Scope** — Two compact, stylized levels linked by a story transition. The buildings, moonlight and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
 
 ## Develop and test
 
@@ -37,12 +54,14 @@ python pack.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The smoke test simulates the mission and retry path with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
+Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The smoke test simulates departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
 
 To recreate the shield, run `blender -b -P dhal.py` using Blender 4.3, then `magick dhal.png -resize 512 -quality 83 dhal.jpg`. Rebuild with pack.py after editing source or art.
 
 ## Historical context
 
-The Maratha capture of Kondhana in 1670 under Chhatrapati Shivaji Maharaj and the death of Tanaji Malusare anchor the story. Keshav, Bhiku, the dialogue and individual tasks are fictional. The title uses “siege” for dramatic effect. The historical action was a surprise assault.
+The Maratha capture of Kondhana in 1670 under Chhatrapati Shivaji Maharaj and the death of Tanaji Malusare anchor the story. Keshav, Bhiku, the guards, the captain, the dialogue, the time limit and the individual tasks are fictional. The historical inspiration includes the departure from Rajgad, the night ascent and the opening of the gate. The playable landmarks include the Padmavati temple, Pune Darwaza, Kalyan Darwaza and Dev Take. Their dimensions and relative positions are compressed for play. The title uses “siege” for dramatic effect. The historical action was a surprise assault.
 
 Further reading: [Maharashtra Tourism](https://maharashtratourism.gov.in/fort/sinhagad/) · [Pune District](https://pune.gov.in/en/tourist-place/sinhagad/)
+
+Additional references include the [Poona District Gazetteer](https://www.gazetteers.maharashtra.gov.in/cultural.maharashtra.gov.in/english/gazetteer/Poona/PART%20VI/Chap%20%2820%29/Places%20Of%20Interest.htm), [Incredible India](https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/pune/sinhagad-fort.html) and the [historical account hosted by IGNCA](https://ignca.gov.in/Asi_data/14085.pdf#page=84).

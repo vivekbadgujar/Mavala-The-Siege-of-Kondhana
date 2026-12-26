@@ -203,6 +203,36 @@
         box-shadow: inset 0 0 15vw #ba2600;
         opacity: 0;
       }
+      #duel {
+        position: absolute;
+        top: 6%;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        font: bold 12px Arial;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+      #duel i {
+        width: 21vw;
+        height: 4px;
+        margin: 6px auto;
+      }
+      #life {
+        background: #d66147;
+      }
+      #balance {
+        background: #ffcf78;
+      }
+      #cue {
+        position: absolute;
+        top: 28%;
+        left: 50%;
+        transform: translateX(-50%);
+        font: bold 18px Arial;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
     </style>
   </head>
   <body>
@@ -210,6 +240,11 @@
     <div id="shade"></div>
     <section id="hud" hidden>
       <div id="hit"></div>
+      <div id="duel" hidden>
+        <span id="foe"></span><i><b id="life"></b></i
+        ><i><b id="balance"></b></i>
+      </div>
+      <div id="cue"></div>
       <div id="quest"><small id="chapter"></small><span id="task"></span></div>
       <div id="tracker"></div>
       <div id="stats">
@@ -218,12 +253,12 @@
       <div id="prompt"></div>
       <div id="help">
         WASD Move　 Shift Sprint　 Space Jump　 E Interact<br />Click Strike　
-        Right click Guard　 M Map　 Esc Pause
+        Right click Guard　 Q Dodge　 M Map　 Esc Pause
       </div>
       <canvas id="map" hidden width="520" height="560"></canvas>
     </section>
     <section id="menu">
-      <small id="label">Sahyadri mountains　 /　 1670</small>
+      <small id="label">Kondhana • Sahyadris　 /　 1670</small>
       <h1 id="title">MAVALA</h1>
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>

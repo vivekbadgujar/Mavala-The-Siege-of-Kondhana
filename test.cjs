@@ -48,21 +48,53 @@ function run() {
   }
   function fight() {
     let prev = stage;
-    for (let n = 0; n < 1300 && stage === prev; n++) {
-      let [x, z] = target();
-      yaw = atan2(x - p.x, p.z - z);
-      if (distance(x, z) > 1.85) keys.add("KeyW");
-      else {
-        keys.clear();
-        strike();
+    let deflections = 0,
+      dodges = 0;
+    for (let n = 0; n < 2500 && stage === prev && mode === "play"; n++) {
+      let a = living()[0],
+        d = distance(a.p.x, a.p.z);
+      yaw = atan2(a.p.x - p.x, p.z - a.p.z);
+      keys.clear();
+      const threat = living().find((b) => b.windup > 0 && b.windup < 0.14);
+      if (threat) {
+        if (threat.sweep) {
+          if (!evade) {
+            dodge();
+            dodges++;
+          }
+        } else {
+          if (!block) {
+            defendNow();
+            deflections++;
+          }
+          block = true;
+        }
+      } else {
+        block = false;
+        if (d > 1.9) keys.add("KeyW");
+        else if (a.stun > 0.22 || a.recovery > 0.25) strike();
       }
       tick(1);
     }
+    block = false;
+    assert.ok(deflections > 0);
+    if (prev === 4) assert.ok(dodges > 0);
+    console.log(prev, stage, mode, health, deflections, dodges);
     keys.clear();
     assert.equal(stage, prev + 1);
   }
   $("play").onclick();
   assert.equal(mode, "play");
+  assert.equal(new Set([hero, scout, ...guards].map((a) => a.name)).size, 5);
+  assert.equal(stage, -1);
+  approach(0, 1);
+  interact();
+  assert.equal(stage, -2);
+  start();
+  approach(0, 22);
+  interact();
+  assert.equal(stage, 0);
+  start();
   approach(-20, 29);
   interact();
   assert.equal(stage, 1);
@@ -85,6 +117,11 @@ function run() {
   checkpoint(6);
   start();
   assert.ok(free(0, 0));
+  checkpoint(2);
+  gateTime = 0.03;
+  tick(3);
+  assert.equal(mode, "lost");
+  $("play").onclick();
   checkpoint(2);
   assert.ok(!free(0, 0));
   approach(-12, -9);

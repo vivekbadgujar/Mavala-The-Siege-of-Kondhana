@@ -44,7 +44,7 @@ const { sin, cos, atan2, hypot, PI, abs, min, max } = Math,
   clamp = (v, a, b) => max(a, min(b, v));
 const fillLight = place(
   scene,
-  new T.DirectionalLight(0xffedd5, 0.76),
+  new T.DirectionalLight(0xffbe85, 0.42),
   -10,
   18,
   30,
@@ -118,9 +118,9 @@ function stone(w, h) {
   map.repeat.set(w / 6, h / 5);
   return new T.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.16 });
 }
-scene.fog = new T.FogExp2(0xe4a478, 0.011);
-const light = place(scene, new T.DirectionalLight(0xffcf89, 3), 48, 37, -55);
-scene.add(light.target, new T.HemisphereLight(0xffecd0, 0xb2a5aa, 1.6));
+scene.fog = new T.FogExp2(0x426086, 0.01);
+const light = place(scene, new T.DirectionalLight(0x9dcfff, 2.05), 48, 37, -55);
+scene.add(light.target, new T.HemisphereLight(0xbad7ff, 0x746080, 0.72));
 light.castShadow = true;
 Object.assign(light.shadow.camera, {
   left: -34,
@@ -141,22 +141,26 @@ const sky = new T.Mesh(
 varying vec3 v;
 float hash(vec2 p){return fract(sin(dot(p,vec2(31.1,57.7)))*4345.23);}
 float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-void main(){vec3 d=normalize(v);float h=max(d.y,0.);float a=distance(d,normalize(vec3(.225,.365,-1.)));
-vec3 col=mix(vec3(1.,.65,.38),vec3(.13,.27,.4),smoothstep(.03,.59,h));
+void main(){vec3 d=normalize(v);float h=max(d.y,0.);float a=distance(d,normalize(vec3(.184,.419,-1.)));
+vec3 col=mix(vec3(.29,.409,.53),vec3(.013,.039,.094),smoothstep(.03,.59,h));
 vec2 p=d.xz/(h+.04)*vec2(1.8,4.);
 float n=noise(p)*.57+noise(p*2.5)*.27+noise(p*6.)*.12+noise(p*15.)*.04;
-col=mix(col,vec3(.99,.72,.56),smoothstep(.48,.79,n)*smoothstep(.01,.18,h)*.72);
-col+=vec3(1.,.67,.27)*(.42*exp(-a*4.)+.7*exp(-a*15.)+1.6*(1.-smoothstep(.04,.043,a)));
+col=mix(col,vec3(.115,.185,.284),smoothstep(.48,.79,n)*smoothstep(.01,.18,h)*.72);
+col+=vec3(.6,.817,1.)*(.25*exp(-a*4.)+.36*exp(-a*22.)+1.56*(1.-smoothstep(.033,.034,a)));
+vec2 star=d.xz/(d.y+0.1)*90.;col+=smoothstep(.23,.68,h)*step(.996,hash(floor(star)))*(1.-smoothstep(.01,.17,length(fract(star)-.5)));
 gl_FragColor=vec4(col,1.);}`,
   }),
 );
 scene.add(sky);
+let prologue = false;
 const height = (x, z) =>
-  -max(0, z) * 0.125 +
-  (sin(x * 0.23 + z * 0.12) * 0.65 +
-    cos(z * 0.28) * 0.48 +
-    sin(x * 0.43) * 0.28) *
-    clamp((z - 4) / 20, 0, 1);
+  prologue
+    ? 0
+    : -max(0, z) * 0.125 +
+      (sin(x * 0.23 + z * 0.12) * 0.65 +
+        cos(z * 0.28) * 0.48 +
+        sin(x * 0.43) * 0.28) *
+        clamp((z - 4) / 20, 0, 1);
 function ground(size, n, h, material) {
   let g = new T.PlaneGeometry(size, size, n, n);
   g.rotateX(-PI / 2);
@@ -173,7 +177,12 @@ ground(
   164,
   220,
   height,
-  new T.MeshStandardMaterial({ map: dirt, bumpMap: dirt, bumpScale: 0.09 }),
+  new T.MeshStandardMaterial({
+    map: dirt,
+    color: 0x938e88,
+    bumpMap: dirt,
+    bumpScale: 0.14,
+  }),
 );
 for (let j = 0; j < 4; j++)
   ground(
@@ -364,8 +373,51 @@ for (let s of [-1, 1]) {
     flag(x, h, z);
   }
 }
-wall(0, -40, 60, 8);
+// Pune Darwaza, an offset northern passage in this compressed layout.
+wall(-9, -40, 42, 8);
+wall(23, -40, 14, 8);
+box(scene, stone(6, 4), 14, 6, -40, 5, 4.25, 2.8);
+for (let x of [10, 18]) {
+  cyl(scene, stone(13, 9), x, 4, -40, 2.14, 10, 2.14);
+  solid(x, -40, 3.8, 3.8);
+  for (let i = 0; i < 10; i++)
+    box(
+      scene,
+      cap,
+      x + 1.84 * sin(0.628 * i),
+      9.4,
+      -40 + 1.84 * cos(0.628 * i),
+      0.82,
+      0.89,
+      0.76,
+    );
+}
+for (let j = -5; j <= 5; j++)
+  box(
+    scene,
+    cap,
+    14 + 1.98 * sin(j * 0.28),
+    2.48 + 1.96 * cos(j * 0.28),
+    -38.64,
+    0.56,
+    0.7,
+    0.75,
+  ).rotation.z = -j * 0.28;
+const northGate = box(scene, wood, 14, 2, -40, 4, 4, 0.34);
+const gateSpikes = group(scene);
+for (let i = -4; i <= 4; i++)
+  for (let j = 0; j < 4; j++)
+    mesh(
+      gateSpikes,
+      new T.ConeGeometry(0.072, 0.36, 8),
+      brass,
+      i * 0.53,
+      0.73 + j * 1.03,
+      0.39,
+    ).rotation.x = PI / 2;
+
 const gate = group(scene);
+gate.add(gateSpikes);
 for (let i = -5; i <= 5; i++)
   box(gate, i % 2 ? 0x49271b : 0x532f1f, i * 0.48, 2.6, 0, 0.47, 5.5, 0.3);
 for (let y = 1; y < 5; y += 1.24) {
@@ -398,17 +450,68 @@ function torch(x, z, h = 1.65) {
     x,
     y + 0.3,
     z,
-    0.15,
-    0.35,
-    0.15,
+    0.086,
+    0.22,
+    0.086,
   );
+  f.geometry = new T.SphereGeometry(1, 12, 12);
+  let tip = f.geometry.attributes.position;
+  for (let i = 0; i < tip.count; i++) {
+    const h = tip.getY(i),
+      k = 1 - 0.74 * h;
+    tip.setXYZ(i, tip.getX(i) * k + 0.34 * h * h, h, tip.getZ(i) * k);
+  }
   fire.push(f);
-  place(scene, new T.PointLight(0xff8529, 12, 5), x, y + 0.46, z);
+  const halo = mesh(
+    scene,
+    new T.PlaneGeometry(3.5, 3.5),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader:
+        "varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*(modelViewMatrix*vec4(0.,0.,0.,1.)+vec4(position.xy*3.5,0.,0.));}",
+      fragmentShader:
+        "varying vec2 v;void main(){float r=length(v);gl_FragColor=vec4(1.,.39,.064,pow(max(0.,1.-2.*r),3.)*.59);}",
+    }),
+    x,
+    y + 0.31,
+    z,
+  );
+  halo.castShadow = false;
+  place(scene, new T.PointLight(0xff903b, 30, 10), x, y + 0.46, z);
 }
 torch(-2.15, 1.6);
 torch(2.15, 1.6);
 torch(-12.3, 2);
 torch(0, -31);
+torch(-10, -7);
+torch(7.6, -19);
+torch(12, -38.2);
+torch(-22.6, 28);
+torch(5, 1.8, 10.5);
+torch(-6, 1.8, 10.5);
+const rim = place(scene, new T.PointLight(0xff9941, 5, 4), 0, 0, 0);
+// Dev Take water cistern with a low basalt rim.
+solid(-10, -30, 6, 7);
+for (let sign of [-1, 1]) {
+  box(scene, stone(6, 1), -10, 0.32, -30 + sign * 3.5, 6.45, 0.67, 0.43);
+  box(scene, stone(7, 1), -10 + sign * 3, 0.32, -30, 0.44, 0.67, 7);
+}
+const water = mesh(
+  scene,
+  new T.PlaneGeometry(5.86, 6.85, 32, 32),
+  new T.MeshStandardMaterial({
+    color: 0x194758,
+    metalness: 0.36,
+    roughness: 0.26,
+  }),
+  -10,
+  0.4,
+  -30,
+);
+water.rotation.x = -PI / 2;
+
 for (let x of [-14.36, -13.64])
   cyl(scene, 0xba9359, x, 3.5, 1.16, 0.044, 7.5, 0.044);
 for (let y = 0.2; y < 7.3; y += 0.39)
@@ -436,6 +539,24 @@ function lodge(x, z, w, d, h) {
 lodge(-20, -25, 10, 7, 4);
 lodge(19, -16, 11, 8, 4);
 lodge(16, -32, 10, 6, 3);
+let basalt = [];
+for (let i = 0; i < 160; i++) {
+  const x = -32 + Math.sin(i * 37) * 11,
+    z = 2 + Math.sin(i * 13) * 3.5;
+  let size = 1.1 + Math.cos(i * 53) * 0.63;
+  basalt.push([
+    x,
+    height(x, z) + 0.31,
+    z,
+    size * 1.9,
+    size * 2.3,
+    size * 1.3,
+    i,
+    0x46434a,
+  ]);
+}
+batch(rock, 0xffffff, basalt, true);
+solid(-32, 2, 25, 9);
 const banner = flag(0, 0, -31, true);
 banner.visible = false;
 const saffron = 0xe85413,
@@ -445,22 +566,379 @@ const saffron = 0xe85413,
 let shield = new T.TextureLoader().load("dhal.jpg");
 shield.colorSpace = T.SRGBColorSpace;
 // Local forward is -Z. Hips, knees, shoulders and elbows articulate independently.
-function actor(x, z, enemy = false) {
-  let root = group(scene, x, height(x, z), z),
+// Contoured cross sections allow different jaws, cheekbones and textile pleats.
+function profile(parent, color, rows, waves = 0, detail = 48) {
+  const vertices = [],
+    uv = [],
+    indices = [];
+  rows.forEach(([y, w, d, z = 0, amplitude = 0], j) => {
+    for (let i = 0; i <= detail; i++) {
+      let u = i / detail,
+        a = 2 * PI * u,
+        fold =
+          1 +
+          amplitude *
+            (sin(waves * a + y * 3) + 0.33 * sin(waves * a * 2 - y * 4));
+      vertices.push(w * sin(a) * fold, y, z + d * cos(a) * fold);
+      uv.push(u, j / (rows.length - 1));
+      if (i && j) {
+        let k = j * (detail + 1) + i;
+        indices.push(
+          k - detail - 2,
+          k - detail - 1,
+          k,
+          k - detail - 2,
+          k,
+          k - 1,
+        );
+      }
+    }
+  });
+  let geo = new T.BufferGeometry();
+  geo.setIndex(indices);
+  geo.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  return mesh(parent, geo, color, 0, 0, 0);
+}
+function cord(p, c, pts, r) {
+  return mesh(
+    p,
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3(pts.map((v) => new V(...v))),
+      14,
+      r,
+      7,
+      false,
+    ),
+    c,
+    0,
+    0,
+    0,
+  );
+}
+const cast = [
+  // name, skin, hair, coat, sash, jaw, brow slope, nose, beard, scale
+  [
+    "Keshav",
+    0xb66d43,
+    0x241814,
+    0xdbc18d,
+    0xd94a11,
+    0.082,
+    0.013,
+    0.041,
+    0.032,
+    1,
+  ],
+  [
+    "Bhiku",
+    0x965735,
+    0x807265,
+    0x76503a,
+    0xd79442,
+    0.067,
+    0.002,
+    0.049,
+    0.079,
+    0.93,
+  ],
+  [
+    "Rafiq",
+    0x965031,
+    0x1f1613,
+    0x25434a,
+    0xa16a33,
+    0.086,
+    0.016,
+    0.033,
+    0,
+    1.02,
+  ],
+  [
+    "Hamid",
+    0xba784f,
+    0x36211d,
+    0x4e3540,
+    0x24424d,
+    0.066,
+    0.007,
+    0.042,
+    0.061,
+    0.97,
+  ],
+  [
+    "Watch captain",
+    0x965837,
+    0x42322b,
+    0x263340,
+    0x9d2620,
+    0.098,
+    0.019,
+    0.045,
+    0.048,
+    1.11,
+  ],
+];
+function sculpt(body, id) {
+  let [, skin, hair, cloth, belt, jaw, brow, nose, beard] = cast[id];
+  const h = group(body, 0, 0.746, 0);
+  h.scale.setScalar(0.84);
+  profile(h, skin, [
+    [-0.159, 0.032, 0.048, -0.05],
+    [-0.141, jaw * 0.86, 0.088, -0.029],
+    [-0.103, jaw * 1.12, 0.108, -0.015],
+    [-0.064, 0.108, 0.115, -0.008],
+    [-0.019, 0.119, 0.123, -0.001],
+    [0.018, 0.117, 0.121, 0],
+    [0.047, 0.122, 0.132, 0],
+    [0.096, 0.12, 0.133, 0.008],
+    [0.14, 0.107, 0.118, 0.01],
+    [0.172, 0.065, 0.081, 0.015],
+    [0.18, 0.001, 0.001],
+  ]);
+  oval(h, hair, 0, 0.034, 0.064, 0.124, 0.151, 0.108);
+  profile(h, skin, [
+    [-0.048, 0.012, 0.009, -0.132],
+    [-0.038, 0.023, 0.025, -0.123 - nose * 0.53],
+    [-0.023, 0.018, 0.023, -0.12 - nose * 0.52],
+    [0.021, 0.012, 0.017, -0.12],
+    [0.053, 0.016, 0.008, -0.124],
+  ]);
+  oval(h, 0x693626, 0, -0.083, -0.126, 0.034, 0.008, 0.006);
+  oval(h, 0x492321, 0, -0.081, -0.132, 0.032, 0.0017, 0.003);
+  if (beard)
+    profile(
+      h,
+      hair,
+      [
+        [-0.16 - beard, 0.01, 0.019, -0.079],
+        [-0.142 - beard * 0.6, jaw * 0.79, 0.063, -0.061],
+        [-0.134, jaw, 0.087, -0.048],
+        [-0.095, jaw * 1.1, 0.091, -0.039],
+        [-0.074, jaw, 0.053, -0.02],
+      ],
+      18,
+      64,
+    );
+  for (let s of [-1, 1]) {
+    let X = s * (id === 1 ? 0.049 : 0.045);
+    oval(h, skin, s * 0.119, -0.016, 0, 0.022, 0.044, 0.021);
+    oval(h, 0x713c2a, s * 0.127, -0.015, -0.013, 0.011, 0.026, 0.01);
+    if (id < 2 || id === 4)
+      mesh(
+        h,
+        new T.TorusGeometry(0.015, 0.003, 8, 18),
+        brass,
+        s * 0.13,
+        -0.06,
+        0,
+      );
+    oval(h, 0x532716, X, 0.009, -0.113, 0.032, 0.014, 0.009);
+    oval(h, 0xd5b598, X, 0.008, -0.117, 0.024, 0.009, 0.008);
+    oval(h, 0x241813, X, 0.008, -0.124, 0.009, 0.009, 0.004);
+    oval(h, 0xffe2bd, X + 0.003, 0.011, -0.128, 0.002, 0.002, 0.001);
+    cord(
+      h,
+      hair,
+      [
+        [s * 0.015, 0.03, -0.132],
+        [X, 0.033 + brow, -0.128],
+        [s * 0.084, 0.03 + brow * 0.7, -0.104],
+      ],
+      id === 4 ? 0.009 : 0.006,
+    );
+    cord(
+      h,
+      skin,
+      [
+        [s * 0.019, 0.007, -0.127],
+        [X, 0.019, -0.125],
+        [s * 0.073, 0.013, -0.104],
+      ],
+      0.0035,
+    );
+    oval(h, skin, s * 0.017, -0.037, -0.137, 0.012, 0.012, 0.014);
+    oval(h, 0x532619, s * 0.014, -0.043, -0.149, 0.006, 0.003, 0.004);
+    if (beard)
+      cord(
+        h,
+        hair,
+        [
+          [s * 0.108, 0.023, -0.054],
+          [s * 0.105, -0.058, -0.06],
+          [s * jaw * 0.8, -0.106, -0.097],
+          [s * 0.02, -0.124, -0.113],
+        ],
+        0.016,
+      );
+    const tip = [-0.048, -0.101, -0.036, -0.091, -0.054][id];
+    cord(
+      h,
+      hair,
+      [
+        [s * 0.004, -0.06, -0.136],
+        [s * 0.033, -0.067, -0.133],
+        [s * 0.062, -0.07, -0.119],
+        [s * 0.081, tip, -0.11],
+      ],
+      id === 2 ? 0.006 : 0.011,
+    );
+  }
+  if (id < 2) {
+    oval(h, 0xb63712, 0, 0.069, -0.134, 0.005, 0.019, 0.002);
+    oval(h, belt, 0, 0.142, 0, 0.159, 0.102, 0.176);
+    for (let i = 0; i < 7; i++) {
+      let fold = mesh(
+        h,
+        new T.TorusGeometry(0.141, 0.024, 10, 54),
+        i % 2 ? belt : new T.Color(belt).multiplyScalar(0.77).getHex(),
+        0,
+        0.085 + i * 0.016,
+        0,
+        1,
+        1.09,
+        0.68,
+      );
+      fold.rotation.set(PI / 2 + 0.12, i % 2 ? 0.21 : -0.24, 0.1);
+    }
+    oval(h, brass, 0, 0.13, -0.174, 0.023, 0.043, 0.012);
+    oval(h, 0x822b1f, 0, 0.13, -0.187, 0.012, 0.024, 0.005);
+    cord(
+      h,
+      belt,
+      [
+        [0.094, 0.11, 0.127],
+        [0.125, 0.058, 0.16],
+        [0.099, -0.082, 0.178],
+        [0.14, -0.198, 0.212],
+      ],
+      0.032,
+    );
+  } else {
+    let helm = id === 3 ? belt : id === 4 ? 0x414047 : steel;
+    profile(
+      h,
+      helm,
+      [
+        [0.051, 0.143, 0.164],
+        [0.069, 0.149, 0.169],
+        [0.083, 0.144, 0.16],
+        [0.16, 0.122, 0.13],
+        [0.208, 0.073, 0.073],
+        [0.239, 0.017, 0.017],
+        [0.244, 0.001, 0.001],
+      ],
+      id === 4 ? 12 : 0,
+    );
+    for (let y of [0.059, 0.085]) oval(h, brass, 0, y, 0, 0.147, 0.006, 0.168);
+    if (id !== 3)
+      profile(h, brass, [
+        [0.23, 0.023, 0.023],
+        [0.251, 0.016, 0.016],
+        [0.31, 0.001, 0.001],
+      ]);
+    for (let s of [-1, 1])
+      oval(h, helm, s * 0.131, -0.016, 0.018, 0.012, 0.103, 0.067);
+    if (id === 4) {
+      cord(
+        h,
+        brass,
+        [
+          [0, 0.209, -0.073],
+          [0, 0.092, -0.16],
+          [0, 0.003, -0.167],
+        ],
+        0.01,
+      );
+      cord(
+        h,
+        belt,
+        [
+          [0, 0.285, 0],
+          [0, 0.354, 0.061],
+          [0, 0.318, 0.169],
+        ],
+        0.025,
+      );
+    }
+  }
+  return h;
+}
+
+function actor(x, z, id = 0) {
+  const root = group(scene, x, height(x, z), z),
     body = group(root, 0, 0.96, 0),
     arms = [],
     legs = [];
-  const cloth = enemy ? 0x244052 : cream,
-    belt = enemy ? 0x662a24 : saffron;
+  const [name, skin, hair, cloth, belt] = cast[id],
+    enemy = id >= 2;
+  root.scale.setScalar(cast[id][9]);
+
   const taper = (p, c, y, top, base, h, d) =>
     mesh(p, new T.CylinderGeometry(top, base, h, 24), c, 0, y, 0, 1, 1, d);
-  taper(body, cloth, 0.27, 0.285, 0.2, 0.54, 0.7);
-  taper(body, cloth, -0.096, 0.207, 0.322, 0.35, 0.78);
+
+  const weave = new T.MeshStandardMaterial({ color: cloth, roughness: 0.92 });
+  weave.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+ vec2 st=vWeave*vec2(920.,520.);
+ float detail=1.-smoothstep(.42,1.,length(fwidth(st))*.12);
+ diffuseColor.rgb*=.94+detail*.06*sin(st.y)*sin(st.x)+.045*sin(109.*vWeave.x+sin(vWeave.y*22.));`,
+    );
+    s.vertexShader =
+      "varying vec2 vWeave;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n vWeave=uv;",
+      );
+    s.fragmentShader = "varying vec2 vWeave;\n" + s.fragmentShader;
+  };
+  profile(
+    body,
+    weave,
+    [
+      [-0.28, 0.289, 0.205, 0, 0.052],
+      [-0.259, 0.285, 0.201, 0, 0.053],
+      [-0.18, 0.26, 0.19, 0, 0.05],
+      [-0.035, 0.215, 0.145, 0, 0.018],
+      [0.09, 0.182, 0.133, 0, 0.012],
+      [0.17, 0.184, 0.134, 0, 0.032],
+      [0.29, 0.209, 0.148, 0, 0.022],
+      [0.409, 0.246, 0.16, -0.007, 0.012],
+      [0.48, 0.253, 0.136, 0, 0.012],
+      [0.536, 0.179, 0.098, 0, 0.018],
+      [0.562, 0.085, 0.086],
+    ],
+    18,
+    96,
+  );
+
   taper(body, belt, 0.044, 0.218, 0.239, 0.14, 0.79);
   taper(body, brass, 0.107, 0.23, 0.23, 0.02, 0.76);
-  oval(body, cloth, 0, 0.49, 0, 0.315, 0.117, 0.184);
-  taper(body, brass, -0.257, 0.318, 0.322, 0.018, 0.79);
-  taper(body, wood, -0.23, 0.31, 0.312, 0.014, 0.79);
+
+  profile(
+    body,
+    brass,
+    [
+      [-0.278, 0.293, 0.209, 0, 0.052],
+      [-0.263, 0.291, 0.207, 0, 0.052],
+    ],
+    18,
+    96,
+  );
+  profile(
+    body,
+    belt,
+    [
+      [-0.25, 0.289, 0.204, 0, 0.05],
+      [-0.234, 0.286, 0.201, 0, 0.05],
+    ],
+    18,
+    96,
+  );
+
   for (let i = 0; i < 5; i++)
     taper(
       body,
@@ -474,84 +952,114 @@ function actor(x, z, enemy = false) {
   for (let i = 0; i < 6; i++)
     oval(body, brass, 0.074, 0.16 + i * 0.055, -0.158, 0.017, 0.017, 0.016);
   box(body, wood, 0, 0.3, -0.16, 0.085, 0.65, 0.041).rotation.z = 0.72;
-  cyl(body, skin, 0, 0.6, 0, 0.096, 0.2, 0.1);
-  let head = group(body, 0, 0.758, 0);
-  oval(head, ink, 0, 0.002, 0.064, 0.152, 0.18, 0.124);
-  oval(head, skin, 0, 0, 0, 0.147, 0.197, 0.155);
-  oval(head, ink, 0, -0.081, -0.014, 0.152, 0.157, 0.154);
-  oval(head, skin, 0, -0.013, -0.058, 0.139, 0.125, 0.113);
-  oval(head, skin, 0, -0.024, -0.17, 0.027, 0.052, 0.028);
+  cyl(body, skin, 0, 0.6, 0, 0.078, 0.2, 0.079);
+
+  let head = sculpt(body, id);
+  cord(
+    body,
+    belt,
+    [
+      [-0.17, 0.464, 0.117],
+      [0, 0.55, 0.097],
+      [0.161, 0.462, 0.124],
+    ],
+    0.038,
+  );
   for (let s of [-1, 1]) {
-    oval(head, ink, s * 0.059, 0.019, -0.16, 0.024, 0.009, 0.009);
-    oval(head, ink, s * 0.059, 0.044, -0.157, 0.045, 0.009, 0.01).rotation.z =
-      s * 0.13;
-    oval(head, ink, s * 0.052, -0.071, -0.164, 0.064, 0.015, 0.019).rotation.z =
-      s * 0.14;
-    oval(head, skin, s * 0.145, -0.02, 0, 0.028, 0.053, 0.031);
-    oval(head, brass, s * 0.155, -0.074, 0, 0.014, 0.023, 0.011);
+    cord(
+      body,
+      brass,
+      [
+        [s * 0.096, 0.548, -0.079],
+        [s * 0.112, 0.455, -0.145],
+        [s * 0.056, 0.344, -0.161],
+        [0, 0.32, -0.164],
+      ],
+      0.006,
+    );
+    if (enemy || id === 0)
+      for (let k = 0; k < (id === 4 ? 4 : 2); k++)
+        oval(
+          body,
+          k % 2 ? brass : wood,
+          s * (0.252 + 0.007 * k),
+          0.475 - 0.043 * k,
+          0,
+          0.116,
+          0.069,
+          0.143,
+        );
   }
-  if (!enemy) {
-    box(head, saffron, 0.146, -0.084, 0.183, 0.098, 0.35, 0.041).rotation.z =
-      0.19;
-    box(body, saffron, -0.21, 0.3, 0.131, 0.127, 0.56, 0.084).rotation.z =
-      -0.32;
-  }
-  if (enemy) {
-    oval(head, steel, 0, 0.122, 0, 0.18, 0.167, 0.188);
-    cyl(head, brass, 0, 0.285, 0, 0.028, 0.1, 0.028);
-  } else {
-    oval(head, saffron, 0, 0.147, 0, 0.192, 0.131, 0.198);
-    for (let i = 0; i < 6; i++) {
-      let fold = mesh(
-        head,
-        new T.TorusGeometry(0.171, 0.038, 9, 36),
-        i % 2 ? 0xda4510 : 0xec5c17,
-        0,
-        0.081 + i * 0.024,
-        0,
-        1,
-        1,
-        0.88,
-      );
-      fold.rotation.set(PI / 2 + 0.065, i % 2 ? 0.23 : -0.25, 0.04);
-    }
-    oval(head, brass, 0, 0.141, -0.205, 0.037, 0.068, 0.02);
-    oval(head, saffron, 0.14, 0.071, 0.134, 0.087, 0.065, 0.072);
-  }
+
   let scarf = box(body, belt, 0.214, -0.18, 0.181, 0.109, 0.56, 0.045);
   for (let s of [-1, 1]) {
     let hip = group(body, s * 0.124, -0.068, 0),
       knee = group(hip, 0, -0.422, 0);
-    oval(hip, cloth, 0, -0.19, 0, 0.123, 0.286, 0.141);
+    oval(hip, cloth, 0, -0.19, 0, 0.108, 0.255, 0.123);
     taper(knee, wood, -0.21, 0.088, 0.066, 0.361, 1);
     oval(knee, wood, 0, -0.382, -0.038, 0.087, 0.067, 0.158);
     legs.push([hip, knee]);
-    let shoulder = group(body, s * 0.285, 0.457, 0),
+    let shoulder = group(body, s * 0.263, 0.457, 0),
       elbow = group(shoulder, 0, -0.33, 0);
-    oval(shoulder, cloth, 0, -0.123, 0, 0.106, 0.231, 0.119);
+
+    profile(
+      shoulder,
+      weave,
+      [
+        [-0.342, 0.072, 0.077],
+        [-0.297, 0.095, 0.096, 0, 0.05],
+        [-0.207, 0.083, 0.09, 0, 0.04],
+        [-0.112, 0.092, 0.107, 0, 0.04],
+        [0.009, 0.087, 0.096],
+        [0.054, 0.012, 0.017],
+      ],
+      9,
+    );
+
     taper(elbow, wood, -0.146, 0.087, 0.058, 0.29, 1);
     for (let y of [-0.03, -0.252])
       taper(elbow, brass, y, 0.085, 0.085, 0.027, 1);
     oval(elbow, skin, 0, -0.31, 0, 0.076, 0.101, 0.082);
+    for (let i = 0; i < 4; i++)
+      oval(elbow, skin, 0.041, -0.282 - i * 0.019, -0.039, 0.042, 0.012, 0.029);
+    for (let y of [-0.08, -0.15, -0.22, -0.29])
+      taper(knee, 0x39241b, y, 0.092 + y * 0.07, 0.092 + y * 0.07, 0.022, 1);
     arms.push([shoulder, elbow]);
   }
   let blade = group(arms[1][1], 0, -0.31, 0);
   blade.rotation.x = -0.42;
   cyl(blade, brass, 0, 0, 0, 0.035, 0.31, 0.035).rotation.x = PI / 2;
   oval(blade, brass, 0, 0, -0.113, 0.092, 0.096, 0.024);
-  for (let i = 0; i < 9; i++) {
-    let u = i / 9;
-    box(
-      blade,
-      steel,
-      0,
-      0.156 * u * u,
-      -0.17 - i * 0.111,
-      0.025,
-      0.068 - 0.032 * u,
-      0.13,
-    ).rotation.x = 0.31 * u;
-  }
+
+  const edge = new T.Shape();
+  edge.moveTo(-0.119, -0.031);
+  edge.lineTo(-0.119, 0.03);
+  edge.quadraticCurveTo(-0.838, 0.023, -1.15, 0.233);
+  edge.quadraticCurveTo(-0.953, -0.037, -0.119, -0.031);
+  mesh(
+    blade,
+    new T.ExtrudeGeometry(edge, {
+      depth: 0.008,
+      bevelThickness: 0.003,
+      bevelSize: 0.004,
+      bevelSegments: 2,
+    }),
+    steel,
+    0,
+    0,
+    0,
+  ).rotation.y = -PI / 2;
+  cord(
+    blade,
+    brass,
+    [
+      [0, 0.103, -0.119],
+      [0, 0.099, 0.06],
+      [0, 0, 0.11],
+    ],
+    0.012,
+  );
+
   let dhal = group(body, 0, 0.287, 0.208);
   cyl(dhal, wood, 0, 0, 0, 0.345, 0.064, 0.345).rotation.x = PI / 2;
   mesh(
@@ -579,7 +1087,17 @@ function actor(x, z, enemy = false) {
   );
   contact.rotation.x = -PI / 2;
   contact.castShadow = false;
-  function pose(t, stride, speed, strike, defend, climb) {
+  function pose(
+    t,
+    stride,
+    speed,
+    strike,
+    defend,
+    climb,
+    ready = false,
+    sweep = false,
+    follow = 0,
+  ) {
     contact.visible =
       !climb &&
       root.position.y - height(root.position.x, root.position.z) < 0.15;
@@ -588,7 +1106,11 @@ function actor(x, z, enemy = false) {
     let cycle = sin(stride) * speed;
     body.position.y = 0.97 + abs(cycle) * 0.055 + 0.006 * sin(3 * t);
     body.rotation.x = -speed * 0.14;
-    body.rotation.y = cycle * 0.087 + strike * 0.85;
+    body.rotation.y =
+      cycle * 0.106 + strike * (id === 0 && combo === 1 ? -0.95 : 0.91);
+    blade.rotation.z = strike * (id === 0 && combo === 1 ? -0.89 : 0.84);
+    blade.rotation.x = -0.38 - strike * 0.93;
+    arms[1][0].rotation.y = strike * (id === 0 && combo === 1 ? -1.3 : 1.2);
     scarf.rotation.x = -0.19 - speed * (0.53 + sin(t * 13) * 0.18);
     legs.forEach(([hip, knee], i) => {
       let s = i ? 1 : -1,
@@ -607,10 +1129,46 @@ function actor(x, z, enemy = false) {
       a.rotation.z = s * (0.15 + (i ? strike * 0.4 : 0));
       b.rotation.x = climb ? 0.33 : i ? 0.53 : 0.31;
     });
+    // A planted forward foot and a bent back knee keep the blade clear of the guard.
+    if (ready && !climb) {
+      let stance = 1 - speed * 0.69;
+      body.position.y -= 0.062 * stance;
+      body.rotation.x -= 0.087 * stance;
+      body.rotation.y += 0.24 * stance;
+      legs[0][0].rotation.x += 0.51 * stance;
+      legs[0][1].rotation.x -= 0.43 * stance;
+      legs[1][0].rotation.x -= 0.18 * stance;
+      legs[1][1].rotation.x -= 0.2 * stance;
+      arms[0][0].rotation.x += defend ? 0 : 0.54 * stance;
+      arms[0][1].rotation.x += 0.23 * stance;
+      arms[1][0].rotation.x += 0.35 * stance;
+      head.rotation.y = -body.rotation.y * 0.61;
+      if (sweep) {
+        body.position.y -= strike * 0.12;
+        body.rotation.y = -1.13 * strike + 1.04 * follow;
+        arms[1][0].rotation.x = 0.76;
+        arms[1][0].rotation.z = 0.75;
+        arms[1][0].rotation.y = -strike * 0.93 + follow * 0.79;
+        blade.rotation.x = -1.17;
+        blade.rotation.z = -0.35;
+      } else if (id >= 2) {
+        body.rotation.y -= strike * 1.32 - follow * 0.73;
+        arms[1][0].rotation.y = 0.23 * strike + 0.58 * follow;
+        arms[1][0].rotation.x = 0.49 + 1.52 * strike + 0.64 * follow;
+        blade.rotation.x = -0.54 - strike * 0.76 - follow * 0.96;
+      } else if (strike) {
+        let sign = combo === 1 ? -1 : 1;
+        let swing = clamp((0.42 - attack) / 0.27, 0, 1);
+        body.rotation.y += sign * strike * (swing * 1.26 - 1.1);
+        arms[1][0].rotation.x = 0.72 + strike * 0.66;
+        arms[1][0].rotation.y = sign * strike * (1.88 * swing - 0.85);
+        blade.rotation.x = -0.85 - strike * 0.97;
+      }
+    } else head.rotation.y = 0;
     if (defend && dhal.parent !== arms[0][1]) {
       arms[0][1].add(dhal);
       dhal.position.set(0.13, -0.28, -0.11);
-      dhal.rotation.x = 1.55;
+      dhal.rotation.x = 1.36;
     }
     if (!defend && dhal.parent !== body) {
       body.add(dhal);
@@ -618,11 +1176,22 @@ function actor(x, z, enemy = false) {
       dhal.rotation.x = 0;
     }
   }
-  return { root, pose, p: root.position, hp: 3, wait: 0.7, phase: 0 };
+  return {
+    root,
+    pose,
+    head,
+    name,
+    id,
+    blade,
+    p: root.position,
+    hp: 3,
+    wait: 0.7,
+    phase: 0,
+  };
 }
 const hero = actor(0, 46),
-  scout = actor(-20, 29),
-  guards = [actor(-12, -9, true), actor(1, -7, true), actor(4, -23, true)];
+  scout = actor(-20, 29, 1),
+  guards = [actor(-12, -9, 2), actor(1, -7, 3), actor(4, -23, 4)];
 scout.root.rotation.y = PI;
 // Finely broken silhouettes along the tree canopy.
 let leafGeo = new T.IcosahedronGeometry(1, 0),
@@ -673,6 +1242,225 @@ const marker = mesh(
 );
 marker.renderOrder = 99;
 marker.castShadow = false;
+// Rajgad is a separate level. Keep only the sky, distant ridges, hero,
+// ambient effects and lighting in the shared scene.
+const kondhana = new T.Group(),
+  rajgad = new T.Group();
+for (let o of [...scene.children]) {
+  if (
+    o === hero.root ||
+    o === sky ||
+    o === light.target ||
+    o === dust ||
+    o === marker ||
+    o === rim ||
+    (o.isLight && !o.isPointLight) ||
+    o.geometry?.parameters?.width === 620
+  )
+    continue;
+  kondhana.add(o);
+}
+scene.add(kondhana, rajgad);
+rajgad.visible = false;
+const rajObstacles = [
+  [-11, -4, 5.4, 4.7],
+  [4, -24, 30, 7],
+  [14, 7, 4, 6],
+  [0, 1, 1.3, 0.76],
+];
+box(rajgad, stone(62, 62), 0, -0.39, 0, 61, 0.78, 61);
+const summit = new T.CylinderGeometry(9, 17, 17, 13);
+for (let i = 0; i < 5; i++)
+  mesh(
+    rajgad,
+    summit,
+    stone(49, 19),
+    -14 + i * 7,
+    5,
+    -33 - 2 * sin(i),
+    1,
+    0.97 + 0.12 * cos(i),
+    0.84,
+  );
+for (let i = -2; i <= 2; i++) {
+  cyl(rajgad, stone(30, 7), i * 7, 15, -32, 5, 5.5, 5);
+  for (let j = 0; j < 16; j++) {
+    let a = (j * PI) / 8;
+    box(
+      rajgad,
+      cap,
+      i * 7 + 4.7 * sin(a),
+      18,
+      -32 + 4.7 * cos(a),
+      1.2,
+      1,
+      1,
+    ).rotation.y = a;
+  }
+}
+for (let s of [-1, 1]) {
+  box(rajgad, stone(60, 2), s * 24, 0.56, 0, 1, 1.38, 50);
+  box(rajgad, stone(22, 2), s * 13, 0.56, 24, 22, 1.38, 1);
+  for (let j = -22; j < 24; j += 2) {
+    box(rajgad, cap, s * 24, 1.6, j, 1, 1, 1);
+    if (abs(j) > 2) box(rajgad, cap, j, 1.6, 24, 1, 1, 1);
+  }
+  cyl(rajgad, stone(19, 5), s * 5, 2.4, 24, 2.8, 5, 2.8);
+}
+box(rajgad, stone(8, 2), 0, 5, 24, 8, 2, 2);
+// A pillared pavilion and stepped spire on the Padmavati plateau.
+const temple = group(rajgad, -11, 0, -4);
+for (let j = 0; j < 4; j++)
+  box(
+    temple,
+    stone(10, 1),
+    0,
+    0.15 + j * 0.25,
+    0,
+    10 - j * 0.47,
+    0.27,
+    8 - j * 0.38,
+  );
+for (let i = -1; i <= 1; i++)
+  for (let side of [-1, 1]) {
+    let x = i * 3.46,
+      z = side * 2.65;
+    cyl(temple, cap, x, 2.51, z, 0.264, 3.3, 0.264);
+    for (let y of [1.18, 1.46, 3.65, 3.99])
+      box(temple, cap, x, y, z, 0.74, 0.21, 0.74);
+  }
+for (let j = 0; j < 7; j++)
+  box(
+    temple,
+    stone(10, 1),
+    0,
+    4.23 + j * 0.21,
+    0,
+    10 - j * 1.17,
+    0.26,
+    8 - j * 0.91,
+  );
+for (let j = 0; j < 9; j++)
+  cyl(
+    temple,
+    stone(9, 1),
+    0,
+    5.75 + j * 0.44,
+    0,
+    1.64 - j * 0.165,
+    0.49,
+    1.64 - j * 0.165,
+  );
+oval(temple, brass, 0, 9.79, 0, 0.32, 0.43, 0.32);
+for (let [x, z, h] of [
+  [-11, -4, 10],
+  [1, -32, 18],
+  [5, 24, 5],
+]) {
+  cyl(rajgad, wood, x, h + 2, z, 0.05, 4, 0.05);
+  const flagMesh = mesh(
+    rajgad,
+    new T.PlaneGeometry(3, 1.42, 18, 4).translate(1.5, 0, 0),
+    new T.MeshStandardMaterial({ color: 0xf0520f, side: T.DoubleSide }),
+    x,
+    h + 3,
+    z,
+  );
+  flags.push(flagMesh);
+}
+for (let side of [-1, 1]) {
+  box(rajgad, stone(8, 1), 14, 0.32, 7 + side * 5.8, 8, 0.74, 0.56);
+  box(rajgad, stone(12, 1), 14 + side * 3.76, 0.32, 7, 0.56, 0.74, 12);
+}
+box(rajgad, 0x315164, 14, 0.35, 7, 7.4, 0.1, 11.35);
+box(rajgad, wood, 0, 0.86, 1, 2.6, 0.16, 1.33);
+for (let x of [-1, 1])
+  for (let z of [0.56, 1.44]) box(rajgad, wood, x, 0.41, z, 0.14, 0.84, 0.14);
+const dispatch = group(rajgad, 0, 0.97, 1);
+box(dispatch, cream, 0, 0, 0, 0.77, 0.025, 0.51);
+cyl(dispatch, 0x9f2417, 0, 0.026, 0, 0.084, 0.04, 0.084);
+for (let x of [-0.39, 0.39])
+  cyl(dispatch, cream, x, 0.018, 0, 0.061, 0.59, 0.061).rotation.x = PI / 2;
+for (let x of [-1.01, 1.01]) {
+  cyl(rajgad, brass, x, 1.12, 1, 0.058, 0.4, 0.058);
+  oval(
+    rajgad,
+    new T.MeshBasicMaterial({ color: 0xffc275 }),
+    x,
+    1.39,
+    1,
+    0.048,
+    0.124,
+    0.048,
+  );
+}
+place(rajgad, new T.PointLight(0xff9b44, 30, 8), 0, 1.7, 1);
+place(rajgad, new T.PointLight(0xff9634, 62, 12), -11, 2.2, -1);
+
+// Broken basalt strata below the upper fort and a winding stone stair.
+const crags = [];
+for (let i = 0; i < 700; i++) {
+  const x = rnd() * 51 - 25,
+    y = rnd() * 13,
+    r = 0.55 + rnd() * 1.7;
+  crags.push([
+    x,
+    y,
+    -16.7 - y * 0.66 - rnd() * 3,
+    r * 1.22,
+    r * 0.74,
+    r * 0.89,
+    rnd() * 4,
+    [0x403e39, 0x373637, 0x484438, 0x26252a][i % 4],
+  ]);
+}
+rajgad.add(batch(rock, 0xffffff, crags, true));
+for (let j = 0; j < 49; j++) {
+  const x = 10.5 - 9.1 * sin(j * 0.046);
+  box(rajgad, cap, x, j * 0.25, -13.9 - j * 0.232, 2.63, 0.36, 0.76);
+}
+rajObstacles.push([9, -15, 3.8, 1.7]);
+for (let i = 0; i < 3; i++) {
+  const x = 6 + i * 1.1;
+  box(rajgad, wood, x, 0.56, 1, 1.03, 1.12, 1.04);
+  for (let s of [-1, 1])
+    box(rajgad, 0x261c18, x + 0.33 * s, 0.56, 1, 0.071, 1.14, 1.08);
+}
+rajObstacles.push([7.1, 1, 1.96, 1]);
+for (let [x, z] of [
+  [-7, 9],
+  [7, 16],
+  [-16, 16],
+]) {
+  let stand = group(rajgad, x, 0, z);
+  for (let j = 0; j < 3; j++) {
+    const leg = group(stand);
+    leg.rotation.y = (j * PI * 2) / 3;
+    cyl(leg, wood, 0.26, 0.54, 0, 0.043, 1.19, 0.043).rotation.z = 0.35;
+  }
+  mesh(
+    stand,
+    new T.CylinderGeometry(0.39, 0.13, 0.28, 14),
+    0x211c1b,
+    0,
+    1.15,
+    0,
+  );
+  for (let i = 0; i < 8; i++)
+    oval(
+      stand,
+      new T.MeshBasicMaterial({ color: i % 2 ? 0xff7c16 : 0xffcb59 }),
+      0.21 * cos(i * 2),
+      1.36,
+      0.19 * sin(i * 2),
+      0.072,
+      0.26 + rnd() * 0.19,
+      0.098,
+    );
+  place(stand, new T.PointLight(0xff7d27, 36, 10), 0, 1.84, 0);
+  rajObstacles.push([x, z, 0.66, 0.66]);
+}
+
 const p = hero.p,
   keys = new Set(),
   vel = new V();
@@ -694,9 +1482,9 @@ let mode = "title",
 const missions = [
   "Meet the scout by the western grove",
   "Scale the west wall",
-  "Break the gate watch",
-  "Lift the gate",
-  "Secure the signal post",
+  "Defeat the gate watch",
+  "Open Kalyan Darwaza",
+  "Defeat the watch captain",
   "Raise the saffron standard",
   "Explore Kondhana",
 ];
@@ -708,37 +1496,63 @@ const points = [
   [4, -23],
   [0, -31],
 ];
-const saveKey = "mavala.chapter1.v1";
+missions[-1] = "Read the sealed orders";
+points[-1] = [0, 1];
+missions[-2] = "Leave by the southern passage";
+points[-2] = [0, 22];
+const saveKey = "mavala.chapter1.v2";
 function readSave() {
   try {
     let n = Number(localStorage.getItem(saveKey));
-    return [1, 2, 3, 4, 5, 6].includes(n) ? n : 0;
+    return [-2, 7, 1, 2, 3, 4, 5, 6].includes(n) ? n : 0;
   } catch {
     return 0;
   }
 }
 function progress(n) {
   stage = n;
+  prologue = n < 0;
+  rajgad.visible = prologue;
+  kondhana.visible = !prologue;
+  dispatch.visible = n === -1;
   try {
-    localStorage.setItem(saveKey, String(n));
+    localStorage.setItem(saveKey, String(n === 0 ? 7 : n === -1 ? 0 : n));
   } catch {}
 }
 function checkpoint(n) {
   progress(n);
-  let [x, z] = [
-    [0, 46],
-    [-20, 30],
-    [-14, -6],
-    [0, -4],
-    [0, -5],
-    [0, -26],
-    [0, -28],
-  ][stage];
+  parry =
+    evade =
+    guardDelay =
+    stagger =
+    combo =
+    comboTime =
+    messageTime =
+    sparkTime =
+      0;
+  impact = false;
+  gateTime = 45;
+  lock = true;
+  sparks.forEach((o) => (o.visible = false));
+  let [x, z] = prologue
+    ? n === -1
+      ? [0, 14]
+      : [0, 3]
+    : [
+        [0, 46],
+        [-20, 30],
+        [-14, -6],
+        [0, -4],
+        [0, -5],
+        [0, -26],
+        [0, -28],
+      ][stage];
   p.set(x, height(x, z), z);
   hero.root.rotation.set(0, 0, 0);
   vel.set(0, 0, 0);
   yaw = vertical = attack = hit = stride = climb = 0;
-  pitch = 0.18;
+  if (n === -2) yaw = PI;
+  pitch = prologue ? 0.025 : 0.18;
   health = energy = 100;
   guards.forEach((a, i) => {
     let [x, z] = [
@@ -747,10 +1561,21 @@ function checkpoint(n) {
       [4, -23],
     ][i];
     a.p.set(x, 0, z);
-    a.hp = stage >= (i === 2 ? 5 : 3) ? 0 : 3;
+    a.maximum = [4, 5, 12][i];
+    a.hp = stage >= (i === 2 ? 5 : 3) ? 0 : a.maximum;
+    Object.assign(a, {
+      windup: 0,
+      stun: 0,
+      recovery: 0,
+      sequence: 0,
+      follow: 0,
+      recoil: 0,
+      posture: 0,
+      sweep: false,
+    });
     a.root.visible = a.hp > 0;
     a.root.rotation.set(0, PI, 0);
-    a.wait = 1;
+    a.wait = 0.35;
     a.phase = 0;
     a.fall = 0;
   });
@@ -806,18 +1631,21 @@ function title() {
   mode = "title";
   hero.root.rotation.y = 0.46;
   $("story").textContent =
-    "Chhatrapati Shivaji Maharaj has entrusted Tanaji Malusare with reclaiming Kondhana. You are Keshav, a Mavala carrying the rope that will get his men inside.";
+    "February 1670. Chhatrapati Shivaji Maharaj has entrusted Tanaji Malusare with reclaiming Kondhana. You are Keshav, a Mavala carrying the rope that will get his men inside.";
   $("play").disabled = false;
   $("play").textContent = readSave() ? "Continue story" : "Begin story";
   $("reset").hidden = !readSave();
 }
 $("play").onclick = () => {
-  if (mode === "title") checkpoint(readSave());
-  if (mode === "lost") checkpoint(stage);
+  if (mode === "title") {
+    let n = readSave();
+    checkpoint(n === 7 ? 0 : n || -1);
+  }
+  if (mode === "lost") checkpoint(stage === 3 ? 2 : stage);
   start();
 };
 $("reset").onclick = () => {
-  checkpoint(0);
+  checkpoint(-1);
   start();
 };
 function pause() {
@@ -827,7 +1655,7 @@ function pause() {
       "Kondhana  /  1670",
       "PAUSED",
       missions[stage],
-      "Move with WASD. Turn with the mouse or arrow keys. Strike with J or left click. Hold K or right click to guard. Press M for your field map.",
+      "Move with WASD. Turn with the mouse or arrow keys. Strike with J or left click. Hold K or right click to guard. Tap K on impact to deflect, Q to evade, L to toggle lock, M for the field map.",
       "Resume",
     );
 }
@@ -853,14 +1681,36 @@ function interact() {
   let t = target();
   if (!t || distance(...t) > 3.2 || climb || p.y > height(p.x, p.z) + 0.2)
     return;
-  if (stage === 0) {
+  if (stage === -1) {
+    progress(-2);
+    yaw = PI;
+    vel.set(0, 0, 0);
+    panel(
+      "story",
+      "Rajgad   /   Padmavati Machi",
+      "ORDERS",
+      "February 1670",
+      "Tanaji’s men are leaving Rajgad in small parties. Your orders are folded into the oilcloth around a coil of rope. At Kondhana, find Bhiku by the lone fire. Keep the rope dry.",
+      "Leave the table",
+    );
+  } else if (stage === -2) {
+    checkpoint(0);
+    panel(
+      "story",
+      "The march   /   Sahyadris",
+      "KONDHANA",
+      "A night assault",
+      "Bhiku once told you that every stone on this ridge has an ear. Somewhere above the trees, two guards are waiting for the watch bell. Find the torch in the grove to your left.",
+      "Enter the grove",
+    );
+  } else if (stage === 0) {
     progress(1);
     panel(
       "story",
       "I   /   The western grove",
       "THE ROPE",
       "Bhiku  •  Advance scout",
-      "“I tied a knot for every man who went up. Count them when we come down, Keshav.” Bhiku presses the rope into your hand. “Follow the lone torch west of the gate. I’ll bring the others around.”",
+      "“I tied a knot for every man who went up. Count them when we come down, Keshav.” Bhiku presses the rope into your hand. “Follow the rope ladder west of the gate. Once you land, you have 45 seconds to clear the watch and open Kalyan Darwaza. Tap K as a sword falls, then J to counter.”",
       "Take the rope",
     );
   } else if (stage === 1) {
@@ -876,7 +1726,7 @@ function interact() {
       "II   /   Inside the walls",
       "THE GATE",
       "A voice in the passage",
-      "The beam slides free. Men stream through the passage. One catches your sleeve. “Tanaji has fallen.” The messenger is gone before you can ask where. Across the yard, the signal pole stands bare.",
+      "The beam slides free. Suryaji’s men stream through Kalyan Darwaza. One catches your sleeve. “Tanaji has fallen.” The messenger is gone before you can ask where. Across the yard, the signal pole stands bare.",
       "Carry the standard",
     );
   } else if (stage === 5) {
@@ -892,21 +1742,240 @@ function interact() {
     );
   }
 }
-function strike() {
-  if (attack > 0 || climb || block || energy < 13) return;
-  energy -= 13;
-  attack = 0.52;
-  effect(0.23, 850);
-  let foe = living()[0];
-  if (!foe || foe.p.distanceTo(p) > 2.48) return;
-  hero.root.rotation.y = atan2(p.x - foe.p.x, p.z - foe.p.z);
-  foe.hp--;
-  effect(0.29, 3200, 0.7);
-  if (!foe.hp) {
-    foe.fall = 0.001;
-    if (!living().length) progress(stage + 1);
+// A strike connects during its active frames. A fresh guard input deflects;
+// holding guard drains stamina. The captain's low cut must be evaded.
+let parry = 0,
+  evade = 0,
+  guardDelay = 0,
+  lock = true,
+  stagger = 0,
+  combo = 0,
+  comboTime = 0,
+  impact = false,
+  message = "",
+  messageTime = 0,
+  gateTime = 45;
+const dodgeVector = new V();
+function flash(label) {
+  message = label;
+  messageTime = 0.61;
+}
+const sparkMat = new T.MeshBasicMaterial({ color: 0xffc15c });
+const sparks = Array.from({ length: 22 }, () => {
+  let o = box(scene, sparkMat, 0, 0, 0, 0.012, 0.012, 0.113);
+  o.visible = false;
+  return o;
+});
+let sparkTime = 0;
+function clash(a) {
+  effect(0.27, 3400, 1.3);
+  sparkTime = 0.24;
+  sparks.forEach((o, i) => {
+    o.visible = true;
+    o.position.copy(p).lerp(a.p, 0.54);
+    o.position.y += 1.19;
+    o.userData.v = new V(6 * sin(i * 23), 2 + 4 * sin(i * 2), 4 * cos(i * 23));
+    o.lookAt(o.position.clone().add(o.userData.v));
+  });
+}
+function defendNow() {
+  if (!guardDelay && !evade && !attack && !stagger && energy >= 5) {
+    parry = 0.19;
+    guardDelay = 0.39;
   }
 }
+function dodge() {
+  if (evade || attack > 0.27 || energy < 21 || climb || stagger || vertical)
+    return;
+  const lateral = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+  const f =
+    Number(keys.has("KeyW")) - Number(keys.has("KeyS")) || (!lateral ? -1 : 0);
+  dodgeVector
+    .set(
+      cos(yaw) * lateral + sin(yaw) * f,
+      0,
+      sin(yaw) * lateral - cos(yaw) * f,
+    )
+    .normalize();
+  energy -= 21;
+  evade = 0.46;
+  vel.set(0, 0, 0);
+  attack = 0;
+  parry = 0;
+  effect(0.29, 570);
+}
+function strike() {
+  if (
+    attack ||
+    evade ||
+    stagger ||
+    climb ||
+    block ||
+    keys.has("KeyK") ||
+    energy < 12
+  )
+    return;
+  energy -= 12;
+  combo = comboTime > 0 ? (combo + 1) % 3 : 0;
+  comboTime = 0.92;
+  attack = 0.52;
+  impact = true;
+  effect(0.29, 980, 0.48);
+  let a = living()[0];
+  if (a && distance(a.p.x, a.p.z) < 3)
+    hero.root.rotation.y = atan2(p.x - a.p.x, p.z - a.p.z);
+}
+function connect() {
+  let a = living()[0];
+  if (!a || a.p.distanceTo(p) > 2.38) return;
+  let captain = a.id === 4;
+  if (a.stun <= 0 && a.recovery <= 0 && (captain || a.sequence % 2 === 0)) {
+    clash(a);
+    a.posture += combo === 2 ? 19 : 10;
+    if (a.posture >= 100) {
+      a.stun = 1.6;
+      a.windup = 0;
+      a.posture = 0;
+      flash("Guard broken • strike");
+    } else flash("Blocked");
+    return;
+  }
+  a.hp = max(0, a.hp - (a.stun > 0 ? 2 : 1));
+  a.recoil = 0.21;
+  effect(0.18, 240, 0.95);
+  flash(a.stun > 0 ? "Riposte" : "Cut");
+  if (!a.hp) {
+    a.fall = 0.001;
+    if (!living().length) {
+      progress(stage + 1);
+      energy = 100;
+      health = min(100, health + 25);
+    }
+  }
+}
+function lose(reason) {
+  panel(
+    "lost",
+    "Kondhana  /  1670",
+    "FALLEN",
+    "The watch holds",
+    reason,
+    "Retry checkpoint",
+  );
+}
+function enemies(dt, guard) {
+  for (let a of guards) {
+    if (!a.hp) {
+      if (a.fall) {
+        a.fall = min(1, a.fall + dt * 1.8);
+        a.root.rotation.x = -a.fall * a.fall * 1.54;
+        a.p.y = a.fall * 0.23;
+      }
+      continue;
+    }
+    let d = distance(a.p.x, a.p.z),
+      active = living().includes(a) && d < 15;
+    let run = 0,
+      swing = 0,
+      boss = a.id === 4,
+      rage = boss && a.hp <= 6;
+    a.stun = max(0, a.stun - dt);
+    a.recoil = max(0, a.recoil - dt);
+    a.recovery = max(0, a.recovery - dt);
+    if (active && !a.stun && !a.recovery) {
+      let angle = atan2(p.x - a.p.x, p.z - a.p.z);
+      if (!a.windup) a.root.rotation.y = angle + PI;
+      if (!a.windup && d > 1.72) {
+        let speed = rage ? 4.1 : boss ? 3.4 : a.id === 3 ? 2 : 2.7;
+        let x = a.p.x + sin(angle) * dt * speed,
+          z = a.p.z + cos(angle) * dt * speed;
+        if (
+          free(x, a.p.z) &&
+          !guards.some(
+            (b) => b !== a && b.hp && hypot(x - b.p.x, a.p.z - b.p.z) < 0.76,
+          )
+        )
+          a.p.x = x;
+        if (
+          free(a.p.x, z) &&
+          !guards.some(
+            (b) => b !== a && b.hp && hypot(a.p.x - b.p.x, z - b.p.z) < 0.76,
+          )
+        )
+          a.p.z = z;
+        run = 0.85;
+        a.phase += dt * 10;
+      } else if (!a.windup) {
+        a.wait -= dt;
+        if (a.wait <= 0) {
+          a.sweep = boss && a.sequence % 3 === 1;
+          a.duration = a.sweep ? 0.84 : rage ? 0.45 : a.id === 3 ? 0.76 : 0.61;
+          a.windup = a.duration;
+        }
+      } else {
+        a.windup = max(0, a.windup - dt);
+        swing = 0.45 + 0.55 * (1 - a.windup / a.duration);
+        if (!a.windup) {
+          a.follow = 0.26;
+          a.sequence++;
+          a.wait = rage ? 0.05 : 0.23;
+          a.recovery = a.sweep ? 0.93 : rage ? 0.32 : 0.52;
+          if (
+            d > (a.sweep ? 2.8 : 2.24) ||
+            evade > 0.098 ||
+            cos(a.root.rotation.y - angle - PI) < 0.35
+          ) {
+            flash("Evaded");
+          } else if (!a.sweep && parry > 0 && guard) {
+            clash(a);
+            parry = 0;
+            a.stun = boss ? 0.91 : 1.18;
+            a.posture += 45;
+            energy = min(100, energy + 17);
+            flash("Deflected • counter");
+            if (a.posture >= 100) {
+              a.posture = 0;
+              a.stun = 1.75;
+              flash("Guard broken • strike");
+            }
+          } else if (!a.sweep && guard && energy >= 24) {
+            energy -= 24;
+            clash(a);
+            flash("Guarded");
+          } else {
+            health -= a.sweep ? 41 : boss ? 31 : 22;
+            hit = 0.78;
+            stagger = 0.28;
+            attack = 0;
+            effect(0.3, 170, 1.1);
+            if (health <= 0) {
+              lose(
+                "Tap guard just before a cut lands. Dodge the captain’s red sweep with Q. A deflection opens a short window for a counterattack.",
+              );
+              return;
+            }
+          }
+        }
+      }
+    }
+    a.pose(
+      clock,
+      a.phase,
+      run,
+      swing,
+      false,
+      false,
+      active,
+      a.sweep,
+      clamp(a.follow / 0.26, 0, 1),
+    );
+    a.follow = max(0, a.follow - dt);
+    a.root.rotation.z = -a.recoil * 0.82;
+    if (a.stun) a.root.rotation.x = -0.28;
+    else a.root.rotation.x = 0;
+  }
+}
+
 window.onkeydown = (e) => {
   if (e.code === "Escape") {
     if (mode === "play") pause();
@@ -928,6 +1997,9 @@ window.onkeydown = (e) => {
   if (e.repeat) return;
   if (e.code === "KeyE") interact();
   if (e.code === "KeyJ") strike();
+  if (e.code === "KeyK" && !block) defendNow();
+  if (e.code === "KeyQ") dodge();
+  if (e.code === "KeyL") lock = !lock;
   if (
     e.code === "Space" &&
     !climb &&
@@ -942,8 +2014,10 @@ window.onkeyup = (e) => keys.delete(e.code);
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onmousedown = (e) => {
   if (mode !== "play" || !$("map").hidden) return;
-  if (e.button === 2) block = true;
-  else {
+  if (e.button === 2) {
+    if (!keys.has("KeyK")) defendNow();
+    block = true;
+  } else {
     drag = true;
     strike();
   }
@@ -964,6 +2038,16 @@ window.onmousemove = (e) => {
   }
 };
 function free(x, z) {
+  if (prologue)
+    return (
+      abs(x) < 23 &&
+      z > -16 &&
+      z < 23.6 &&
+      (z < 20 || abs(x) < 1.85) &&
+      !rajObstacles.some(([a, b, w, d]) => abs(x - a) < w && abs(z - b) < d)
+    );
+
+  if (abs(x - 14) < 2.4 && abs(z + 40) < 0.87 && stage !== 6) return false;
   if (abs(x) > 63 || z > 64 || z < -56) return false;
   if (abs(z) < 1.3 && abs(x) < 3 && gate.position.y < 3.2) return false;
   return !obstacles.some(([a, b, w, d]) => abs(x - a) < w && abs(z - b) < d);
@@ -974,12 +2058,19 @@ function drawMap() {
   g.fillRect(0, 0, 520, 560);
   g.fillStyle = "#f5dab2";
   g.font = "19px Georgia";
-  g.fillText("KONDHANA     /     FIELD MAP", 28, 36);
+  g.fillText(
+    prologue
+      ? "RAJGAD    /    PADMAVATI MACHI"
+      : "KONDHANA     /     FIELD MAP",
+    28,
+    36,
+  );
   g.save();
   g.translate(260, 263);
   g.scale(3.5, 3.5);
   g.fillStyle = "#776347";
-  for (let [x, z, w, d] of obstacles) g.fillRect(x - w, z - d, 2 * w, 2 * d);
+  for (let [x, z, w, d] of prologue ? rajObstacles : obstacles)
+    g.fillRect(x - w, z - d, 2 * w, 2 * d);
   function dot(x, z, color) {
     g.fillStyle = color;
     g.beginPath();
@@ -989,6 +2080,14 @@ function drawMap() {
   if (target()) dot(...target(), "#ffb441");
   dot(p.x, p.z, "white");
   g.restore();
+  g.fillStyle = "#ebc886";
+  g.font = "12px Arial";
+  if (prologue) g.fillText("Padmavati", 168, 216);
+  else {
+    g.fillText("Pune Darwaza", 293, 99);
+    g.fillText("Dev Take", 159, 160);
+    g.fillText("Kalyan Darwaza", 258, 284);
+  }
   g.font = "14px Arial";
   g.fillStyle = "white";
   g.fillText(
@@ -997,65 +2096,48 @@ function drawMap() {
     531,
   );
 }
-function enemies(dt, guard) {
-  for (let a of guards) {
-    if (!a.hp) {
-      if (a.fall) {
-        a.fall = min(1, a.fall + dt * 1.8);
-        a.root.rotation.x = -a.fall * a.fall * 1.54;
-        a.p.y = a.fall * 0.23;
-      }
-      continue;
-    }
-    let d = distance(a.p.x, a.p.z),
-      active = living().includes(a) && d < 14 && p.z < -0.75;
-    let run = 0,
-      swing = 0;
-    if (active) {
-      let angle = atan2(p.x - a.p.x, p.z - a.p.z);
-      a.root.rotation.y = angle + PI;
-      if (d > 1.48) {
-        let x = a.p.x + sin(angle) * dt * 2.25,
-          z = a.p.z + cos(angle) * dt * 2.25;
-        if (free(x, a.p.z)) a.p.x = x;
-        if (free(a.p.x, z)) a.p.z = z;
-        run = 0.85;
-        a.phase += dt * 10;
-      } else {
-        a.wait -= dt;
-        swing = clamp(1 - a.wait / 0.52, 0, 1);
-        if (a.wait <= 0) {
-          a.wait = 1.65;
-          effect(0.28, guard ? 3800 : 180, 0.57);
-          if (guard && energy >= 9) energy -= 9;
-          else {
-            health -= 22;
-            hit = 0.64;
-            if (health <= 0) {
-              panel(
-                "lost",
-                "Kondhana  /  1670",
-                "FALLEN",
-                "The watch holds",
-                "Guard as the sentry raises his sword, then strike while he recovers.",
-                "Retry checkpoint",
-              );
-              return;
-            }
-          }
-        }
-      }
-    }
-    a.pose(clock, a.phase, run, swing, false, false);
-  }
-}
+
 function update(dt) {
   if (mode !== "play" || !$("map").hidden) return;
   gate.position.y = min(stage >= 4 ? 5 : 0, gate.position.y + dt * 3);
   const key = (k) => Number(keys.has(k));
   yaw += (key("ArrowRight") - key("ArrowLeft")) * dt * 2;
   pitch = clamp(pitch + (key("ArrowDown") - key("ArrowUp")) * dt, -0.27, 0.78);
-  let guard = (block || keys.has("KeyK")) && energy > 2 && !climb;
+  let opponent = living()[0];
+  if (stage === 2 || stage === 3) {
+    gateTime -= dt;
+    if (gateTime <= 0) {
+      lose(
+        "The relief party was spotted. Defeat both sentries and reach Kalyan Darwaza before the watch bell.",
+      );
+      return;
+    }
+  }
+  if (opponent && lock && opponent.p.distanceTo(p) < 8) {
+    let v = atan2(opponent.p.x - p.x, p.z - opponent.p.z) - yaw;
+    yaw += atan2(sin(v), cos(v)) * (1 - Math.exp(-9 * dt));
+  }
+  parry = max(0, parry - dt);
+  evade = max(0, evade - dt);
+  guardDelay = max(0, guardDelay - dt);
+  stagger = max(0, stagger - dt);
+  comboTime = max(0, comboTime - dt);
+  messageTime = max(0, messageTime - dt);
+  if (sparkTime > 0) {
+    sparkTime = max(0, sparkTime - dt);
+    sparks.forEach((o) => {
+      o.visible = sparkTime > 0;
+      o.position.addScaledVector(o.userData.v, dt);
+      o.userData.v.y -= dt * 17;
+    });
+  }
+  let guard =
+    (block || keys.has("KeyK")) &&
+    energy > 2 &&
+    !climb &&
+    !evade &&
+    !attack &&
+    !stagger;
   if (climb) {
     climb += dt;
     let u = min(climb / 3, 1),
@@ -1064,6 +2146,7 @@ function update(dt) {
     hero.root.rotation.y = 0;
     hero.pose(clock, climb * 8, 1, 0, false, true);
     if (v === 1) {
+      gateTime = 45;
       climb = 0;
       progress(2);
     }
@@ -1072,7 +2155,7 @@ function update(dt) {
       r = key("KeyD") - key("KeyA"),
       moving = f || r;
     let sprint = moving && keys.has("ShiftLeft") && !guard && energy > 1;
-    let speed = guard ? 1.95 : sprint ? 7.5 : 4.1;
+    let speed = stagger ? 0 : attack ? 1.45 : guard ? 1.95 : sprint ? 7.5 : 4.1;
     energy = clamp(
       energy + dt * (sprint ? -14 : guard ? 2 : attack > 0 ? 0 : 21),
       0,
@@ -1083,7 +2166,8 @@ function update(dt) {
       0,
       -cos(yaw) * f + sin(yaw) * r,
     ).normalize();
-    vel.lerp(dir.multiplyScalar(speed), 1 - Math.exp(-13 * dt));
+    if (evade) vel.copy(dodgeVector).multiplyScalar(evade > 0.12 ? 7.9 : 2);
+    else vel.lerp(dir.multiplyScalar(speed), 1 - Math.exp(-13 * dt));
     let x = p.x + vel.x * dt,
       z = p.z + vel.z * dt;
     if (
@@ -1108,12 +2192,17 @@ function update(dt) {
       hero.root.rotation.y +=
         atan2(sin(turn), cos(turn)) * (1 - Math.exp(-17 * dt));
     }
-    if (guard) hero.root.rotation.y = -yaw;
+    if (guard || (lock && opponent && opponent.p.distanceTo(p) < 6))
+      hero.root.rotation.y = -yaw;
     let old = stride;
     stride += vel.length() * dt * 2.14;
     if (!vertical && Math.floor(old / PI) !== Math.floor(stride / PI))
       effect(0.12, 230, 0.37);
     attack = max(0, attack - dt);
+    if (attack && attack <= 0.325 && impact) {
+      impact = false;
+      connect();
+    }
     hero.pose(
       clock,
       vertical ? 1.15 : stride,
@@ -1121,7 +2210,12 @@ function update(dt) {
       sin((PI * attack) / 0.52),
       guard,
       false,
+      !!opponent && opponent.p.distanceTo(p) < 7,
     );
+    hero.root.rotation.z = evade
+      ? 0.24 * sin((evade * PI) / 0.46)
+      : stagger * 0.81;
+    if (evade) hero.root.position.y -= 0.125 * sin((evade * PI) / 0.46);
     enemies(dt, guard);
   }
   hit = max(0, hit - dt * 1.6);
@@ -1130,21 +2224,45 @@ function update(dt) {
   $("stamina").style.width = energy + "%";
   let t = target(),
     d = t ? distance(...t) : 0;
-  $("chapter").textContent =
-    stage < 2
+  $("chapter").textContent = prologue
+    ? "Rajgad   /   Padmavati Machi"
+    : stage < 2
       ? "I   /   The ascent"
       : stage < 4
         ? "II   /   Gate watch"
         : stage < 6
           ? "III   /   The signal"
           : "Free roam";
-  $("task").textContent = missions[stage];
-  marker.visible = !!t && !climb;
+  $("task").textContent =
+    missions[stage] +
+    (stage === 2 || stage === 3 ? "  •  " + Math.ceil(gateTime) + " s" : "");
+  let a = living()[0],
+    threat = living()
+      .filter((b) => b.windup)
+      .sort((u, v) => u.windup - v.windup)[0];
+  $("duel").hidden = !a || d > 12;
+  if (a) {
+    $("foe").textContent =
+      a.name + (a.id === 4 && a.hp <= 6 ? "  /  Fury" : "");
+    $("life").style.width = (100 * a.hp) / a.maximum + "%";
+    $("balance").style.width = a.posture + "%";
+  }
+  $("cue").textContent = threat
+    ? threat.sweep
+      ? "SWEEP  ·  Q"
+      : threat.windup < 0.2
+        ? "DEFLECT  ·  K"
+        : "READY"
+    : messageTime
+      ? message
+      : "";
+  $("cue").style.color = threat?.sweep ? "#ff6546" : "#ffe7b2";
+  marker.visible = !!t && !climb && !(living().length && d < 7);
   if (t) {
     let a = atan2(t[0] - p.x, p.z - t[1]) - yaw;
     marker.position.set(
       t[0],
-      height(...t) + 2.55 + 0.15 * sin(clock * 3),
+      height(...t) + (prologue ? 3.95 : 2.55) + 0.15 * sin(clock * 3),
       t[1],
     );
     marker.rotation.y = clock * 2;
@@ -1159,11 +2277,60 @@ function update(dt) {
   $("prompt").textContent = climb
     ? "Climbing"
     : living().length && d < 8
-      ? "J   Strike    •    K   Guard    /    " + living()[0].hp + " hits left"
+      ? "J Strike   •   K Deflect   •   Q Dodge   •   L Lock " +
+        (lock ? "on" : "off")
       : t && d <= 3.2
-        ? "E   " + ["Talk", "Climb", "", "Open gate", "", "Raise flag"][stage]
+        ? prologue
+          ? stage === -1
+            ? "E   Read orders"
+            : "E   Travel to Kondhana"
+          : "E   " + ["Talk", "Climb", "", "Open gate", "", "Raise flag"][stage]
         : "";
 }
+const trails = [hero, ...guards].map((a) => {
+  const g = new T.BufferGeometry(),
+    vertices = new T.BufferAttribute(new Float32Array(12 * 3), 3),
+    indices = [];
+  for (let i = 2; i < 12; i += 2)
+    indices.push(i - 2, i - 1, i, i - 1, i, i + 1);
+  g.setAttribute("position", vertices);
+  g.setIndex(indices);
+  const ribbon = mesh(
+    scene,
+    g,
+    new T.MeshBasicMaterial({
+      color: a.id === 0 ? 0xffe0aa : 0xff9461,
+      transparent: true,
+      opacity: 0.098,
+      blending: T.AdditiveBlending,
+      side: T.DoubleSide,
+      depthWrite: false,
+    }),
+    0,
+    0,
+    0,
+  );
+  ribbon.frustumCulled = ribbon.castShadow = ribbon.visible = false;
+  return () => {
+    let on =
+      mode === "play" &&
+      (a === hero
+        ? attack > 0.075 && attack < 0.46
+        : (a.windup > 0 && a.windup < 0.18) || a.follow > 0.11);
+    if (!on) {
+      ribbon.visible = false;
+      return;
+    }
+    const end = a.blade.localToWorld(new V(0, 0.22, -1.13)),
+      base = a.blade.localToWorld(new V(0, 0.12, -0.84));
+    if (ribbon.visible) vertices.array.copyWithin(6, 0, 30);
+    for (let j = 0; j < (ribbon.visible ? 2 : 12); j += 2) {
+      vertices.setXYZ(j, end.x, end.y, end.z);
+      vertices.setXYZ(j + 1, base.x, base.y, base.z);
+    }
+    vertices.needsUpdate = ribbon.visible = true;
+  };
+});
 function frame(dt) {
   clock += dt;
   wind.value = clock;
@@ -1180,8 +2347,12 @@ function frame(dt) {
   } else {
     let focus = p.clone().add(new V(0, 1.37, 0)),
       back = new V(-sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
-    let length = 4.35;
-    for (let l = 0.25; l < 4.4; l += 0.13) {
+    if (lock && living().length) {
+      focus.add(new V(0.64 * cos(yaw), -0.09, 0.64 * sin(yaw)));
+      back.y += 0.11;
+    }
+    let length = lock && living().length ? 3.52 : 4.35;
+    for (let l = 0.25; l < length; l += 0.13) {
       let x = p.x + back.x * l,
         z = p.z + back.z * l;
       if (!free(x, z) && abs(x) < 35 && z < 4 && z > -45) {
@@ -1199,9 +2370,33 @@ function frame(dt) {
     camera.lookAt(focus);
   }
   if (mode !== "play") marker.visible = false;
+  if (sparkTime > 0 && mode === "play") {
+    camera.position.y += (0.036 * sin(125 * clock) * sparkTime) / 0.24;
+    camera.position.x += (0.031 * cos(143 * clock) * sparkTime) / 0.24;
+  }
+  hero.root.visible = hero.root.visible && !(mode === "story" && stage === 1);
+  if (mode === "story" && stage === 1) {
+    camera.position.copy(scout.p).add(new V(-0.31, 1.51, 1.18));
+    camera.lookAt(scout.p.x - 0.52, scout.p.y + 1.5, scout.p.z);
+  }
   scout.pose(clock, 0, 0, 0, false, false);
   sky.position.copy(camera.position);
   dust.position.set(sin(clock * 0.24) * 4, sin(clock * 0.33), 0);
+  northGate.visible = stage !== 6;
+  rim.position.copy(p).add(new V(-1.27, 1.99, 1.05));
+  let surfacePoints = water.geometry.attributes.position;
+  for (let i = 0; i < surfacePoints.count; i++)
+    surfacePoints.setZ(
+      i,
+      0.018 *
+        sin(
+          clock * 2 +
+            surfacePoints.getX(i) * 4 +
+            cos(surfacePoints.getY(i) * 7),
+        ),
+    );
+  surfacePoints.needsUpdate = true;
+  water.geometry.computeVertexNormals();
   light.position.copy(p).add(new V(38, 53, -48));
   light.target.position.copy(p);
   for (let f of flags) {
@@ -1216,7 +2411,8 @@ function frame(dt) {
     a.needsUpdate = true;
     f.geometry.computeVertexNormals();
   }
-  fire.forEach((f, i) => (f.scale.y = 0.36 + sin(i + clock * 21) * 0.09));
+  fire.forEach((f, i) => (f.scale.y = 0.244 + sin(i + clock * 21) * 0.065));
+  trails.forEach((track) => track());
   renderer.render(scene, camera);
 }
 let last = performance.now();
