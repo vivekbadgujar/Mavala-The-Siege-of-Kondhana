@@ -1217,7 +1217,7 @@ function actor(x, z, id = 0) {
     name,
     id,
     blade,
-    rig: { body, arms, legs, contact },
+    rig: { body, arms, legs, contact, weave },
     p: root.position,
     hp: 3,
     wait: 0.7,
@@ -1955,11 +1955,193 @@ missions[-3] = "Ride through the gold rings";
 missions[-4] = "Recover the dispatch";
 missions[-5] = "Repeat the lantern signal";
 points[-4] = [-9, 28];
+// Fictional epilogue. The assault runs only during active gameplay.
+missions[8] = "Defend Kalyan Darwaza";
+missions[9] = "Defeat the commander";
+const defendingFort = () => stage === 8 || stage === 9;
+let integrity = 100,
+  waveDelay = 0,
+  filmTime = 0,
+  shotIndex = -1;
+const lines = [
+  [
+    "I   /   The lower trail",
+    "Under cover of darkness, a Mughal column climbs towards Kalyan Darwaza.",
+  ],
+  [
+    "II   /   Bhiku",
+    "“Keshav! The last families are still on the steps. If that gate falls, they have nowhere to run.”",
+  ],
+  [
+    "III   /   Keshav",
+    "“Get them inside, Bhiku. I’ll hold the road. Har Har Mahadev!”",
+  ],
+];
+const firelight = new T.PointLight(0xff913e, 2.1, 6);
+scene.add(firelight);
+firelight.visible = false;
+function beginFilm() {
+  checkpoint(8);
+  stopKeys();
+  mode = "film";
+  filmTime = 0;
+  shotIndex = -1;
+  $("hud").hidden = $("menu").hidden = true;
+  $("film").hidden = false;
+  firelight.visible = true;
+  scout.p.set(-0.86, height(-0.86, 6), 6);
+  scout.root.rotation.y = 3.76;
+  if (window.AudioContext) {
+    sound ??= new AudioContext();
+    sound.resume();
+  }
+}
+function finishFilm() {
+  if (mode !== "film") return;
+  $("film").hidden = true;
+  firelight.visible = false;
+  scout.p.set(-20, height(-20, 29), 29);
+  scout.root.rotation.y = PI;
+  checkpoint(8);
+  panel(
+    "story",
+    "Fictional epilogue   /   Kondhana",
+    "SWARAJYA",
+    "Hold Kalyan Darwaza",
+    "Intercept the two soldiers before they break the gate. Get within five metres to draw them into combat. Then face their commander. If you retreat, they will return to the gate.",
+    "Defend the gate",
+  );
+}
+$("defendStart").onclick = beginFilm;
+$("skip").onclick = finishFilm;
+function filmFrame(dt) {
+  filmTime += dt;
+  if (filmTime >= 16) {
+    finishFilm();
+    return;
+  }
+  const i = filmTime < 5 ? 0 : filmTime < 11 ? 1 : 2;
+  if (shotIndex !== i) {
+    shotIndex = i;
+    $("slate").textContent = lines[i][0];
+    $("dialogue").textContent = lines[i][1];
+    effect(0.7, i === 2 ? 720 : 145, 0.65);
+  }
+  const u = (filmTime - [0, 5, 11][i]) / [5, 6, 5][i],
+    s = u * u * (3 - 2 * u);
+  $("film").style.boxShadow =
+    "inset 0 0 0 100vmax rgba(0,0,0," + max(0, 1 - 12 * min(u, 1 - u)) + ")";
+  hero.pose(clock, 0, 0, 0, false, false, true);
+  scout.pose(clock, 0, 0, 0, false, false);
+  if (i === 0) {
+    for (let j = 0; j < 2; j++) {
+      const a = guards[j],
+        x = j ? 1.1 : -0.7,
+        z = 26 + 2 * j - 8 * u;
+      a.p.set(x, height(x, z), z);
+      a.root.rotation.y = 0;
+      a.pose(clock, filmTime * 7 + j, 0.68, 0, false, false, true);
+    }
+    const a = guards[0].p;
+    firelight.position.copy(a).add(new V(-1, 2, -1));
+    camera.position.set(-3 + 4 * s, a.y + 1.95 - 1.3 * s, a.z - 4);
+    camera.lookAt(-0.35, a.y + 1.23, a.z);
+  } else if (i === 1) {
+    const b = scout.p;
+    hero.root.visible = false;
+    camera.position.set(0.5 - 0.55 * s, b.y + 1.64, b.z + 2.1 - 0.6 * s);
+    camera.lookAt(b.x + 0.12, b.y + 1.48, b.z);
+    firelight.position.copy(b).add(new V(1, 2, 1.3));
+    scout.head.rotation.x = 0.13 * sin(u * PI * 4);
+    scout.rig.arms[0][0].rotation.x = 1.35 * sin(PI * u);
+  } else {
+    firelight.position.copy(p).add(new V(-1, 2, 1.4));
+    camera.position.set(
+      -0.85 + 2 * s,
+      p.y + 1.51 - 0.58 * s,
+      p.z + 1.7 + 1.4 * s,
+    );
+    camera.lookAt(p.x, p.y + 1.49 - 0.21 * s, p.z);
+    hero.rig.arms[1][0].rotation.x = 0.45 + 1.65 * sin(PI * u);
+    hero.rig.arms[1][1].rotation.x = 0.64;
+    hero.blade.rotation.x = -0.9;
+  }
+}
+function deployRaid(n) {
+  integrity = 100;
+  waveDelay = 0;
+  yaw = PI;
+  hero.root.rotation.y = PI;
+  guards.forEach((a, i) => {
+    const x = [-2, 3, 0][i],
+      z = [18, 22, 21][i];
+    a.p.set(x, height(x, z), z);
+    a.root.rotation.y = 0;
+    a.hp = (n === 8 ? i < 2 : i === 2) ? a.maximum : 0;
+    a.root.visible = a.hp > 0;
+    a.name = ["Vanguard", "Raider", "Commander"][i];
+    a.rig.weave.color.set([0x49314e, 0x115656, 0x7b2129][i]);
+    a.breach = 0;
+  });
+}
+// Soldiers abandon their march to engage a nearby defender.
+function advanceRaid(a, dt) {
+  const d = hypot(a.p.x, a.p.z - 1.65);
+  a.root.rotation.y = atan2(a.p.x, a.p.z - 1.65);
+  a.phase += dt * 8;
+  if (d > 1.25) {
+    const step = min(d - 1.25, dt * (stage === 9 ? 3.2 : 2.35)) / d;
+    a.p.x *= 1 - step;
+    a.p.z += (1.65 - a.p.z) * step;
+    a.p.y = height(a.p.x, a.p.z);
+    a.pose(clock, a.phase, 0.76, 0, false, false, true);
+  } else {
+    a.breach += dt;
+    a.pose(clock, 0, 0, sin(PI * a.breach), false, false, true);
+    if (a.breach >= 1) {
+      a.breach = 0;
+      integrity = max(0, integrity - (stage === 9 ? 25 : 12));
+      effect(0.38, 175, 0.95);
+      flash("Gate under attack!");
+      if (!integrity)
+        lose(
+          "The gate was breached. Close the distance to pull attackers away from the doors.",
+        );
+    }
+  }
+}
+function raidStep(dt) {
+  if (!defendingFort() || mode !== "play" || living().length) return;
+  waveDelay += dt;
+  if (waveDelay < 1.38) return;
+  if (stage === 8) {
+    checkpoint(9);
+    panel(
+      "story",
+      "Swarajya   /   Second wave",
+      "THE COMMANDER",
+      "Bhiku has barred the gate",
+      "The families are inside. Bhiku braces the doors with a fresh beam. One last attacker climbs the road. Watch for his sweep and dodge sideways.",
+      "Face the commander",
+    );
+  } else {
+    checkpoint(6);
+    panel(
+      "victory",
+      "Swarajya   /   Dawn",
+      "GATE HELD",
+      "The families are safe",
+      "As the last sword falls silent, Bhiku lifts the bar. A child hands Keshav a brass cup of water. For the first time all night, he lets go of his sword.",
+      "Explore Kondhana",
+    );
+  }
+}
+
 const saveKey = "mavala.chapter1.v2";
 function readSave() {
   try {
     let n = Number(localStorage.getItem(saveKey));
-    return [-5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6].includes(n) ? n : 0;
+    return [-5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6, 8, 9].includes(n) ? n : 0;
   } catch {
     return 0;
   }
@@ -2016,7 +2198,11 @@ function checkpoint(n) {
                 [0, -5],
                 [0, -26],
                 [0, -28],
-              ][stage];
+              ][defendingFort() ? 0 : stage];
+  if (defendingFort()) {
+    x = 0;
+    z = 7;
+  }
   p.set(x, height(x, z), z);
   hero.root.rotation.set(0, 0, 0);
   vel.set(0, 0, 0);
@@ -2030,6 +2216,8 @@ function checkpoint(n) {
       [1, -7],
       [4, -23],
     ][i];
+    a.name = cast[a.id][0];
+    a.rig.weave.color.set(cast[a.id][3]);
     a.p.set(x, 0, z);
     a.maximum = [4, 5, 10][i];
     a.hp = stage >= (i === 2 ? 5 : 3) ? 0 : a.maximum;
@@ -2053,8 +2241,9 @@ function checkpoint(n) {
     a.rig.body.position.z = 0;
     a.pose(0, 0, 0, 0, false, false);
   });
-  gate.position.y = stage >= 4 ? 5 : 0;
-  banner.visible = stage === 6;
+  gate.position.y = stage >= 4 && !defendingFort() ? 5 : 0;
+  banner.visible = stage >= 6;
+  if (defendingFort()) deployRaid(n);
 }
 function effect(duration, freq, gain = 0.18) {
   if (!sound) return;
@@ -2080,7 +2269,7 @@ function stopKeys() {
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
-  $("rideStart").hidden = true;
+  $("rideStart").hidden = $("defendStart").hidden = true;
   mode = type;
   stopKeys();
   document.exitPointerLock?.();
@@ -2114,6 +2303,10 @@ function title() {
   $("reset").hidden = !readSave();
 }
 $("play").onclick = () => {
+  if (mode === "end") {
+    beginFilm();
+    return;
+  }
   if (mode === "title") {
     let n = readSave();
     checkpoint(n === 7 ? 0 : n || -1);
@@ -2154,7 +2347,9 @@ function distance(x, z) {
 function living() {
   return guards
     .filter(
-      (a, i) => a.hp > 0 && (stage === 2 ? i < 2 : stage === 4 && i === 2),
+      (a, i) =>
+        a.hp > 0 &&
+        (defendingFort() || (stage === 2 ? i < 2 : stage === 4 && i === 2)),
     )
     .sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p));
 }
@@ -2165,6 +2360,7 @@ function target() {
   return a ? [a.p.x, a.p.z] : points[stage];
 }
 function interact() {
+  if (defendingFort()) return;
   if (mounted || stage === -3) {
     toggleHorse();
     return;
@@ -2233,7 +2429,7 @@ function interact() {
       "SWARAJYA",
       "The fort is taken",
       "Bhiku counts the knots in silence. One length of rope stays curled in his palm. The Marathas recaptured Kondhana, but Tanaji Malusare died in the battle. Keshav, Bhiku and their story are fictional.",
-      "Explore the fort",
+      "Next · Defend Swarajya",
     );
   }
 }
@@ -2412,7 +2608,7 @@ function connect() {
   if (!a.hp) {
     a.fall = 0.001;
     a.windup = a.follow = a.stun = 0;
-    if (!living().length) {
+    if (!living().length && !defendingFort()) {
       progress(stage + 1);
       energy = 100;
       health = min(100, health + 40);
@@ -2456,7 +2652,7 @@ function lose(reason) {
     "lost",
     "Kondhana  /  1670",
     "FALLEN",
-    "The watch holds",
+    defendingFort() ? "Kalyan Darwaza is lost" : "The watch holds",
     reason,
     "Retry checkpoint",
   );
@@ -2476,6 +2672,11 @@ function enemies(dt, guard) {
     a.stun = max(0, a.stun - dt);
     a.recoil = max(0, a.recoil - dt);
     a.recovery = max(0, a.recovery - dt);
+    if (defendingFort() && d > 5 && !a.windup && !a.stun && !a.recovery) {
+      advanceRaid(a, dt);
+      if (mode !== "play") return;
+      continue;
+    }
     if (active && !a.stun && !a.recovery) {
       let angle = atan2(p.x - a.p.x, p.z - a.p.z);
       if (!a.windup) a.root.rotation.y = angle + PI;
@@ -2554,6 +2755,7 @@ function enemies(dt, guard) {
         }
       }
     }
+    if (defendingFort()) a.p.y = height(a.p.x, a.p.z);
     a.pose(
       clock,
       a.phase,
@@ -2584,6 +2786,11 @@ function enemies(dt, guard) {
 }
 
 window.onkeydown = (e) => {
+  if (mode === "film") {
+    if (!e.repeat && ["Escape", "Space", "Enter"].includes(e.code))
+      finishFilm();
+    return;
+  }
   if (e.code === "Escape") {
     if (mode === "play") pause();
     else if (mode === "pause") start();
@@ -2717,7 +2924,10 @@ function drawMap() {
 
 function update(dt) {
   if (mode !== "play" || !$("map").hidden) return;
-  gate.position.y = min(stage >= 4 ? 5 : 0, gate.position.y + dt * 3);
+  gate.position.y = min(
+    stage >= 4 && !defendingFort() ? 5 : 0,
+    gate.position.y + dt * 3,
+  );
   const key = (k) => Number(keys.has(k));
   yaw += (key("ArrowRight") - key("ArrowLeft")) * dt * 2;
   pitch = clamp(pitch + (key("ArrowDown") - key("ArrowUp")) * dt, -0.27, 0.78);
@@ -2865,6 +3075,8 @@ function update(dt) {
     if (evade) hero.root.position.y -= 0.125 * sin((evade * PI) / 0.46);
     enemies(dt, guard);
   }
+  raidStep(dt);
+  if (mode !== "play") return;
   fieldStep(dt);
   if (mode !== "play") return;
   hit = max(0, hit - dt * 1.6);
@@ -2903,6 +3115,11 @@ function update(dt) {
       ? "Watch the four flashes"
       : "Repeat the signal   " + entered + "/4";
   }
+  if (defendingFort()) {
+    $("chapter").textContent = "Swarajya   /   Wave " + (stage - 7) + " of 2";
+    $("task").textContent =
+      "Hold the gate  ·  " + integrity + "%  ·  " + living().length + " left";
+  }
   let a = living()[0],
     threat = living()
       .filter((b) => b.windup)
@@ -2922,9 +3139,13 @@ function update(dt) {
   }
   $("cue").textContent = threat
     ? threat.sweep
-      ? "SWEEP  ·  Q"
+      ? mobile
+        ? "SWEEP · DODGE"
+        : "SWEEP  ·  Q"
       : threat.windup < 0.2
-        ? "DEFLECT  ·  K"
+        ? mobile
+          ? "TAP GUARD"
+          : "DEFLECT  ·  K"
         : "READY"
     : messageTime
       ? message
@@ -3073,7 +3294,8 @@ function frame(dt) {
     camera.position.copy(scout.p).add(new V(-0.31, 1.51, 1.18));
     camera.lookAt(scout.p.x - 0.52, scout.p.y + 1.5, scout.p.z);
   }
-  scout.pose(clock, 0, 0, 0, false, false);
+  if (mode === "film") filmFrame(dt);
+  else scout.pose(clock, 0, 0, 0, false, false);
   sky.position.copy(camera.position);
   dust.position.set(sin(clock * 0.24) * 4, sin(clock * 0.33), 0);
   northGate.visible = stage !== 6;
@@ -3213,6 +3435,7 @@ function touchUI(d) {
     mounted ||
     stage === -3 ||
     stage === 6 ||
+    defendingFort() ||
     stage === 2 ||
     stage === 4;
   $("jump").hidden = solving || mounted;

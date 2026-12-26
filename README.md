@@ -6,6 +6,16 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
+## Defend Swarajya
+
+Select **Defend Swarajya · New mission** on the title screen, or continue after raising the standard at Kondhana. Starting this mission replaces the active checkpoint.
+
+Three in-engine scenes follow the advancing Mughal soldiers, Bhiku’s warning and Keshav’s decision to hold the road. Press Space or tap Skip to go straight to the briefing.
+
+Intercept the first two attackers within five metres. They turn back to the doors if you retreat. Watch gate integrity and defeat both soldiers to reach the second checkpoint. Bhiku reinforces the gate before the commander attacks. Dodge his sweep and counter after a deflection.
+
+This counterattack and the families on the steps are a fictional epilogue to the 1670 story.
+
 ## The ride to Kondhana
 
 You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders on Padmavati Machi at Rajgad and leave by the southern passage. Complete three field missions on the way to Kondhana. Find Bhiku by torchlight and climb the ladder. You have **45 seconds** from landing to defeat the watch and open Kalyan Darwaza. Survive the captain, raise the standard and explore both gates of Kondhana.
@@ -71,7 +81,7 @@ python pack.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test simulates touch gestures, mounted travel, patrol detection, lantern input, mission retries, departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
+Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test checks cinematic progression, skipping, a gate breach, both defence waves, touch gestures, mounted travel, patrol detection, lantern input, mission retries, departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
 
 To recreate the shield, run `blender -b -P dhal.py` using Blender 4.3, then `magick dhal.png -resize 512 -quality 83 dhal.jpg`. Rebuild with pack.py after editing source or art.
 

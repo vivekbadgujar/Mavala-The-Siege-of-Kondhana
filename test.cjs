@@ -52,6 +52,10 @@ function run() {
     let deflections = 0,
       dodges = 0;
     for (let n = 0; n < 2500 && stage === prev && mode === "play"; n++) {
+      if (!living().length) {
+        tick(1);
+        continue;
+      }
       let a = living()[0],
         d = distance(a.p.x, a.p.z);
       yaw = atan2(a.p.x - p.x, p.z - a.p.z);
@@ -82,7 +86,7 @@ function run() {
     if (prev === 4) assert.ok(dodges > 0);
     console.log(prev, stage, mode, health, deflections, dodges);
     keys.clear();
-    assert.equal(stage, prev + 1);
+    assert.equal(stage, prev === 9 ? 6 : prev + 1);
   }
   $("play").onclick();
   assert.equal(mode, "play");
@@ -180,6 +184,34 @@ function run() {
   assert.equal(stage, 6);
   assert.equal(mode, "end");
   assert.equal(readSave(), 6);
+  $("play").onclick();
+  assert.equal(mode, "film");
+  for (let i = 0; i < 3; i++) {
+    filmFrame(5);
+    assert.equal(shotIndex, i === 0 ? 1 : i === 1 ? 1 : 2);
+  }
+  filmFrame(1.1);
+  assert.equal(mode, "story");
+  start();
+  p.set(12, height(12, 10), 10);
+  tick(1100);
+  assert.equal(mode, "lost");
+  assert.equal(integrity, 0);
+  $("play").onclick();
+  assert.equal(integrity, 100);
+  fight();
+  assert.equal(readSave(), 9);
+  assert.equal(mode, "story");
+  start();
+  fight();
+  assert.equal(mode, "victory");
+  assert.equal(readSave(), 6);
+  $("defendStart").onclick();
+  filmFrame(0.5);
+  assert.equal(shotIndex, 0);
+  $("skip").onclick();
+  assert.equal(stage, 8);
+  assert.equal(mode, "story");
   checkpoint(6);
   start();
   assert.ok(free(0, 0));
