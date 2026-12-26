@@ -4,7 +4,13 @@
 
 **Third-person historical action adventure · Browser prototype · JavaScript, WebGL, Three.js, Blender**
 
-![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
+![Keshav at sunset in the V9 title screen](sunset.jpg)
+
+## V9 · Sunset and steel
+
+Use **X** or tap **Spin** to start a turning cut. It costs 32 stamina and needs space to wind up. Deflect a strike first to create an opening. Hold a direction and press **Q** or tap **Roll** to evade. The last defeat in a fight briefly slows the action. The browser’s reduced motion setting disables the slowdown and camera shake.
+
+The sunset sky, clouds, ink contours and colour grading run in WebGL. The character rig samples motion curves baked in Blender for the roll, spinning cut, jump, landing and parry. The embedded samples ship with the game. To rebake them after editing motion.py, run `blender -b -t 2 -P motion.py` with Blender 4.3, then rebuild the portable page.
 
 **Game developer and project owner · Vivek Badgujar**
 
@@ -44,7 +50,7 @@ Follow the lanterns downhill. Draw the scout, swordsman and officer into separat
 
 ## Defend Swarajya
 
-Select **Defend Swarajya · New mission** on the title screen, or continue after raising the standard at Kondhana. Starting this mission replaces the active checkpoint.
+Select **Defend Swarajya** on the title screen, or continue after raising the standard at Kondhana. Starting this mission replaces the active checkpoint.
 
 Three in-engine scenes follow the advancing Mughal soldiers, Bhiku’s warning and Keshav’s decision to hold the road. Press Space or tap Skip to go straight to the briefing.
 
@@ -60,7 +66,7 @@ You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders 
 | --- | --- |
 | ![Rajgad](raj.jpg) | ![Duel](duel.jpg) |
 
-These are in-engine renders with the interface hidden. The lineup below stages the five character models together for comparison.
+These earlier images are in-engine renders with the interface hidden. The lineup below stages the five character models together for comparison.
 
 ![Keshav, Bhiku, Rafiq, Hamid and the watch captain](cast.jpg)
 
@@ -88,7 +94,8 @@ Download the raw **[Mavala.html](Mavala.html)** file or extract the repository Z
 | Sword attack | Tap left click or J once, or hold for a four-hit combo |
 | Guard | Hold right click or K |
 | Deflect | Tap right click or K in the last 190 ms before impact |
-| Dodge | Q with a direction, or Q alone to step back |
+| Spin | X or Spin on touch screens |
+| Roll | Q with a direction, or Q alone to roll back |
 | Toggle camera lock | L |
 | Field map | M |
 | Pause | Esc |
@@ -101,10 +108,10 @@ The red bar tracks health. The gold bar shows how near an opponent is to losing 
 
 ## Engineering notes
 
-- **Rendering** — Procedural gravel and basalt textures, a GLSL sky, instanced foliage, wind deformation, moonlight and torch halos and a player-centered shadow map.
+- **Rendering** — Procedural gravel and basalt textures, a GLSL sky, instanced foliage, wind deformation, sunset lighting and torch halos and a player-centered shadow map.
 - **Character animation** — Five parameterized facial meshes with different jaws, brows, noses, hair, clothing and equipment share an articulated rig. Hierarchical joints blend stride, breathing, shield guard, sword strikes and climbing. The four-boss dhal uses a Blender Cycles render.
 - **Gameplay** — Camera-relative acceleration, jump physics, obstacle collision, sentry pursuit, timed deflections, guard breaks, active strike frames, blade trails, evasive movement, stamina, checkpoint restoration and a field map driven by world coordinates.
-- **Scope** — Two compact, stylized environments with a playable approach to the fort. The buildings, moonlight and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
+- **Scope** — Two compact, stylized environments with a playable approach to the fort. The buildings, sunset lighting and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
 
 ## Develop and test
 

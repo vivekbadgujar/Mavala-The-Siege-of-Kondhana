@@ -300,7 +300,8 @@
         width: 72px;
         border-radius: 14px;
       }
-      #watchStart, #descentStart,
+      #watchStart,
+      #descentStart,
       #defendStart,
       #rideStart {
         color: #ffce8e;
@@ -479,7 +480,8 @@
           margin: 3px 0;
         }
         #extra button,
-        #watchStart, #descentStart,
+        #watchStart,
+        #descentStart,
         #defendStart,
         #rideStart {
           font-size: 10px;
@@ -582,7 +584,8 @@
         overflow-y: auto;
         justify-content: safe center;
       }
-      #watchStart, #descentStart {
+      #watchStart,
+      #descentStart {
         border-bottom: 1px solid #b8895355;
       }
       #menu.orders p {
@@ -608,14 +611,98 @@
         }
       }
 
-      #rainStart {color:#ffce8e;background:linear-gradient(95deg,#701f13,#411c1690);border:1px solid #e3894e99;min-width:240px;padding:15px 18px;margin-bottom:10px;font:bold 13px Georgia;letter-spacing:1.3px}
-      #rainStart:hover {background:#8b351d;color:white}
-      #charge {position:absolute;bottom:112px;left:32px;background:#251a17dc;border:1px solid #d49d60;color:#ffd180;padding:10px 15px;pointer-events:auto;z-index:4;font-size:12px}
-      #menu.watch h1 {font-size:clamp(27px,6vw,74px)}
-      @media (pointer:coarse),(any-pointer:coarse),(max-width:800px){
-        #charge{bottom:24px;left:33%;padding:9px;font-size:10px}
-        #rainStart{padding:10px;margin-bottom:5px}
-        #hud:has(#charge:not([hidden])) #prompt{bottom:67px}
+      #rainStart {
+        color: #ffce8e;
+        background: linear-gradient(95deg, #701f13, #411c1690);
+        border: 1px solid #e3894e99;
+        min-width: 240px;
+        padding: 15px 18px;
+        margin-bottom: 10px;
+        font: bold 13px Georgia;
+        letter-spacing: 1.3px;
+      }
+      #rainStart:hover {
+        background: #8b351d;
+        color: white;
+      }
+      #charge {
+        position: absolute;
+        bottom: 112px;
+        left: 32px;
+        background: #251a17dc;
+        border: 1px solid #d49d60;
+        color: #ffd180;
+        padding: 10px 15px;
+        pointer-events: auto;
+        z-index: 4;
+        font-size: 12px;
+      }
+      #menu.watch h1 {
+        font-size: clamp(27px, 6vw, 74px);
+      }
+      @media (pointer: coarse), (any-pointer: coarse), (max-width: 800px) {
+        #charge {
+          bottom: 24px;
+          left: 33%;
+          padding: 9px;
+          font-size: 10px;
+        }
+        #rainStart {
+          padding: 10px;
+          margin-bottom: 5px;
+        }
+        #hud:has(#charge:not([hidden])) #prompt {
+          bottom: 67px;
+        }
+      }
+      #controls #spin {
+        right: 150px;
+        bottom: 109px;
+        background: #842719e6;
+        border-color: #ffc875;
+      }
+      #menu {
+        background: linear-gradient(
+          90deg,
+          #060d17ed,
+          #0d15269e 39%,
+          transparent 77%
+        );
+      }
+      #play {
+        background: #9d301c;
+        color: #fff3cf;
+        border-left: 3px solid #ffc377;
+      }
+      #play:hover {
+        background: #bd4829;
+      }
+      #shade {
+        box-shadow: inset 0 0 9vw #09071988;
+      }
+      @media (max-width: 600px) {
+        #menu {
+          background: linear-gradient(
+            0deg,
+            #080c15fa 17%,
+            #0b1019bd 55%,
+            transparent
+          );
+          justify-content: safe flex-end;
+        }
+      }
+      #prompt {
+        max-width: 90vw;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+      }
+      @media (min-width: 801px) {
+        #prompt {
+          width: max-content;
+        }
+      }
+      #controls button {
+        -webkit-tap-highlight-color: transparent;
       }
     </style>
   </head>
@@ -623,7 +710,8 @@
     <canvas id="view"></canvas>
     <div id="shade"></div>
     <section id="hud" hidden>
-      <button id="charge" hidden>Charge</button><div id="hit"></div>
+      <button id="charge" hidden>Charge</button>
+      <div id="hit"></div>
       <div id="duel" hidden>
         <span id="foe"></span><i><b id="life"></b></i
         ><i><b id="balance"></b></i>
@@ -637,8 +725,8 @@
       </div>
       <div id="prompt"></div>
       <div id="help">
-        WASD Move　 H Horse　 Shift Sprint　 Space Jump　 E Interact<br />Hold J
-        / Click Combo　 Right click Guard　 Q Dodge　 M Map　 Esc Pause
+        X Spin　 WASD Move　 H Horse　 Shift Sprint　 Space Jump　 E Interact<br />Hold
+        J / Click Combo　 Right click Guard　 Q Dodge　 M Map　 Esc Pause
       </div>
       <div id="signals" hidden>
         <button id="lamp0">1</button><button id="lamp1">2</button
@@ -647,9 +735,10 @@
       <div id="controls">
         <div id="stick"><div id="thumb"></div></div>
         <button id="use">Use</button><button id="ride">Ride</button
-        ><button id="jump">Jump</button> <button id="slash">Strike</button
-        ><button id="guard">Guard</button><button id="roll">Dodge</button
-        ><button id="aim">Lock</button> <button id="atlas">Map</button
+        ><button id="spin">Spin</button><button id="jump">Jump</button>
+        <button id="slash">Strike</button><button id="guard">Guard</button
+        ><button id="roll">Roll</button><button id="aim">Lock</button>
+        <button id="atlas">Map</button
         ><button id="freeze" aria-label="Pause">Ⅱ</button>
       </div>
       <canvas id="map" hidden width="520" height="560"></canvas>
@@ -659,9 +748,10 @@
       <h1 id="title">MAVALA</h1>
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
-      <button id="rainStart">BLACK RAIN　 /　 NEW RAID　 ❯</button>
+      <button id="rainStart">BLACK RAIN　 /　 RESCUE　 ❯</button>
       <button id="play" disabled>Begin story</button>
-      <button id="watchStart">The Missing Cart · V7 · Hard</button><button id="descentStart">The Descent</button
+      <button id="watchStart">The Missing Cart · V7 · Hard</button
+      ><button id="descentStart">The Descent</button
       ><button id="defendStart">Defend Swarajya</button
       ><button id="rideStart">Start from the horse mission</button>
       <div id="extra">
@@ -676,6 +766,6 @@
       <button id="skip">Skip ▸</button>
     </section>
     <script src="three.min.js"></script>
-    <script src="game.js?v=8"></script>
+    <script src="game.js?v=9"></script>
   </body>
 </html>

@@ -324,6 +324,66 @@ function run() {
   assert.equal(living().length, 0);
   checkpoint(8);
   assert.ok(!village.visible);
+  // Spin must be playable through both input paths, with one hit per swing.
+  for (const input of ["keyboard", "touch"]) {
+    checkpoint(2);
+    start();
+    const sentry = guards[0];
+    sentry.wait = 2;
+    p.set(sentry.p.x, 0, sentry.p.z + 1.75);
+    if (input === "touch") {
+      $("spin").onpointerdown(touch(21));
+      $("spin").onpointerup(touch(21));
+    } else {
+      window.onkeydown({ code: "KeyX" });
+      window.onkeyup({ code: "KeyX" });
+    }
+    assert.equal(combo, 4);
+    assert.equal(energy, 68);
+    tick(34);
+    assert.equal(sentry.hp, 1);
+    tick(12);
+    assert.equal(sentry.hp, 1);
+  }
+  checkpoint(2);
+  energy = 31;
+  strike(true);
+  assert.equal(attack, 0);
+  checkpoint(0);
+  keys.add("KeyD");
+  dodge();
+  tick(14);
+  assert.ok(
+    hero.rig.body.rotation.x ** 2 +
+      hero.rig.body.rotation.z ** 2 +
+      hero.rig.body.rotation.y ** 2 >
+      1,
+  );
+  keys.clear();
+  tick(24);
+  assert.equal(evade, 0);
+  assert.equal(hero.blade.rotation.y, 0);
+  window.onkeydown({ code: "Space" });
+  window.onkeyup({ code: "Space" });
+  tick(16);
+  assert.ok(airTime > 0.1);
+  tick(31);
+  assert.ok(landing > 0);
+  tick(30);
+  assert.equal(landing, 0);
+  checkpoint(4);
+  start();
+  const leader = guards[2];
+  leader.hp = 1;
+  p.copy(leader.p);
+  p.z += 1.55;
+  strike();
+  tick(14);
+  assert.equal(leader.hp, 0);
+  if (!reduceMotion) assert.ok(finishTime > 0);
+  frame(0.025);
+  checkpoint(4);
+  assert.equal(finishTime, 0);
   // A miss must not damage the target, and a fresh guarded hit must cost HP.
   checkpoint(4);
   const captain = guards[2];
@@ -355,7 +415,7 @@ function run() {
         .join(","),
     );
   });
-  assert.equal(poses.size, 4);
+  assert.equal(poses.size, 5);
   $("watchStart").onclick();
   frame(1 / 60);
   assert.equal(stage, 17);
