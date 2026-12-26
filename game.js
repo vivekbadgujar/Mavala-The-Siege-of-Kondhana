@@ -1,4 +1,7 @@
 "use strict";
+const mobile = !!window.matchMedia?.(
+  "(pointer:coarse),(any-pointer:coarse),(max-width:800px)",
+).matches;
 const $ = (id) => document.getElementById(id);
 if (!window.THREE)
   $("story").textContent =
@@ -10,7 +13,7 @@ const T = THREE,
   canvas = $("view");
 let renderer;
 try {
-  renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  renderer = new T.WebGLRenderer({ canvas, antialias: !mobile });
 } catch (e) {
   $("story").textContent =
     "Enable hardware acceleration and WebGL in your browser to play.";
@@ -18,8 +21,11 @@ try {
 }
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
-let high = true;
+let high = !mobile;
+renderer.shadowMap.enabled = high;
+$("quality").textContent = high ? "Graphics · High" : "Graphics · Low";
 function resize() {
+  camera.fov = innerWidth < innerHeight ? 72 : 56;
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.75);
@@ -57,9 +63,9 @@ function mat(c) {
   return materials.get(c);
 }
 const unit = new T.BoxGeometry(),
-  sphere = new T.SphereGeometry(1, 20, 14),
+  sphere = new T.SphereGeometry(1, mobile ? 12 : 20, mobile ? 8 : 14),
   rock = new T.DodecahedronGeometry(1),
-  tube = new T.CylinderGeometry(1, 1, 1, 24);
+  tube = new T.CylinderGeometry(1, 1, 1, mobile ? 12 : 24);
 function place(p, o, x, y, z) {
   p.add(o);
   o.position.set(x, y, z);
@@ -260,7 +266,8 @@ for (let i = 0; i < 72000; i++) {
   if (i % 31 === 0) {
     let r = rnd() ** 4 * 0.85 + 0.07;
     stones.push([x, y - 0.03, z, r, r * 0.69, r * 0.9, rnd() * 6, 0x655950]);
-    if (r > 0.6) solid(x, z, r, r);
+    if (abs(x) < 13 && z > 7) stones[stones.length - 1][4] *= 0.13;
+    else if (r > 0.6) solid(x, z, r, r);
   }
   if (
     i % 294 === 0 &&
@@ -291,6 +298,7 @@ blade.setAttribute(
 );
 blade.computeVertexNormals();
 const grass = batch(blade, 0xffffff, blades);
+if (mobile) grass.count = Math.ceil(grass.count * 0.46);
 grass.material.onBeforeCompile = (s) => {
   s.uniforms.breeze = wind;
   s.vertexShader =
@@ -1239,7 +1247,7 @@ for (let [x, y, z, w, h, d, a, tint] of leaves)
       tint,
     ]);
   }
-batch(leafGeo, 0xffffff, twigs);
+batch(leafGeo, 0xffffff, mobile ? twigs.filter((_, i) => i % 2 === 0) : twigs);
 const dustGeo = new T.BufferGeometry(),
   motes = [];
 for (let i = 0; i < 1200; i++)
@@ -1527,18 +1535,438 @@ missions[-1] = "Read the sealed orders";
 points[-1] = [0, 1];
 missions[-2] = "Leave by the southern passage";
 points[-2] = [0, 22];
+// The courier route is part of the same terrain as Kondhana.
+const route = [
+  [9, 44],
+  [-8, 35],
+  [9, 24],
+  [0, 11],
+];
+const road = group(kondhana),
+  stealth = group(kondhana),
+  station = group(kondhana);
+const horse = group(kondhana),
+  barrel = group(horse, 0, 1.22, 0);
+const bay = 0x89442b,
+  black = 0x201916,
+  leather = 0x42241b,
+  clothRed = 0x902e20;
+oval(barrel, bay, 0, 0.01, 0, 0.365, 0.417, 0.91);
+oval(barrel, bay, 0, 0.036, 0.57, 0.373, 0.411, 0.457);
+oval(barrel, bay, 0, 0.052, -0.56, 0.348, 0.434, 0.41);
+const neck = group(barrel, 0, 0.19, -0.56);
+oval(neck, bay, 0, 0.31, -0.178, 0.202, 0.54, 0.258).rotation.x = -0.51;
+for (let i = 0; i < 9; i++)
+  oval(
+    neck,
+    black,
+    0,
+    0.15 + 0.075 * i,
+    0.026 - 0.043 * i,
+    0.081,
+    0.135,
+    0.112,
+  ).rotation.x = -0.48;
+const muzzle = group(neck, 0, 0.679, -0.362);
+muzzle.rotation.x = -0.61;
+oval(muzzle, bay, 0, 0, -0.135, 0.161, 0.203, 0.309);
+oval(muzzle, bay, 0, -0.039, -0.33, 0.134, 0.134, 0.27);
+oval(muzzle, black, 0, -0.044, -0.509, 0.134, 0.106, 0.13);
+oval(muzzle, cream, 0, 0.119, -0.298, 0.034, 0.05, 0.175).rotation.x = -0.32;
+for (let side of [-1, 1]) {
+  oval(
+    muzzle,
+    bay,
+    0.086 * side,
+    0.197,
+    0.046,
+    0.052,
+    0.156,
+    0.061,
+  ).rotation.x = 0.28;
+  oval(muzzle, black, 0.148 * side, 0.054, -0.164, 0.024, 0.031, 0.042);
+  oval(muzzle, brass, 0.167 * side, 0.061, -0.175, 0.007, 0.009, 0.014);
+  oval(muzzle, 0x0d0c0a, 0.095 * side, -0.007, -0.592, 0.026, 0.029, 0.033);
+  cord(
+    muzzle,
+    leather,
+    [
+      [0.12 * side, 0.1, -0.04],
+      [0.16 * side, -0.012, -0.2],
+      [0.128 * side, -0.1, -0.451],
+    ],
+    0.013,
+  );
+  oval(muzzle, brass, 0.128 * side, -0.087, -0.457, 0.027, 0.027, 0.027);
+  cord(
+    barrel,
+    leather,
+    [
+      [0.14 * side, 0.487, -1.35],
+      [0.24 * side, 0.658, -0.94],
+      [0.21 * side, 0.865, -0.41],
+    ],
+    0.014,
+  );
+  oval(barrel, clothRed, 0.313 * side, 0.143, 0.07, 0.083, 0.288, 0.459);
+  oval(barrel, brass, 0.391 * side, 0.082, 0.09, 0.011, 0.065, 0.067);
+}
+oval(barrel, leather, 0, 0.409, 0.04, 0.324, 0.083, 0.434);
+oval(barrel, leather, 0, 0.467, 0.345, 0.29, 0.102, 0.1);
+const tail = group(barrel, 0, 0.22, 0.88);
+cord(
+  tail,
+  black,
+  [
+    [0, 0, 0],
+    [0, -0.31, 0.204],
+    [0, -0.79, 0.28],
+    [0, -1.07, 0.407],
+  ],
+  0.078,
+);
+const feet = [];
+for (let side of [-1, 1])
+  for (let front of [-1, 1]) {
+    const hip = group(barrel, 0.216 * side, 0, 0.603 * front),
+      knee = group(hip, 0, -0.593, 0);
+    oval(hip, bay, 0, -0.18, 0, 0.139, 0.414, 0.161);
+    cyl(hip, bay, 0, -0.43, 0, 0.081, 0.335, 0.08);
+    oval(knee, black, 0, 0, 0, 0.083, 0.097, 0.091);
+    cyl(knee, black, 0, -0.245, 0, 0.056, 0.497, 0.059);
+    cyl(knee, cream, 0, -0.454, 0, 0.065, 0.101, 0.068);
+    oval(knee, black, 0, -0.543, -0.036, 0.089, 0.086, 0.123);
+    feet.push({ side, front, hip, knee });
+  }
+let mounted = false,
+  saddle = 0,
+  gait = 0,
+  hoof = 0,
+  rideTime = 0,
+  post = 0,
+  ridingStarted = false,
+  patrolTime = 0,
+  alarm = 0;
+function parkHorse(x, z) {
+  horse.position.set(x, height(x, z), z);
+  horse.rotation.y = 0;
+}
+parkHorse(3, 44);
+function canRide() {
+  return stage === -3 || stage === 0 || stage === 1 || stage === 6;
+}
+function toggleHorse() {
+  if (
+    !canRide() ||
+    climb ||
+    vertical ||
+    attack ||
+    evade ||
+    (saddle > 0 && saddle < 1)
+  )
+    return;
+  if (mounted) {
+    const exits = [1, -1].map((s) => [
+      p.x + s * cos(horse.rotation.y) * 1.25,
+      p.z - s * sin(horse.rotation.y) * 1.25,
+    ]);
+    const to = exits.find(([x, z]) => free(x, z));
+    if (!to) return;
+    mounted = false;
+    p.set(to[0], height(...to), to[1]);
+  } else {
+    if (distance(horse.position.x, horse.position.z) > 3.4) {
+      const choices = [1, -1, 0].map((s) => [
+        p.x + 1.6 * s,
+        p.z + (s ? 0 : 1.75),
+      ]);
+      const spot = choices.find(([x, z]) => free(x, z));
+      if (!spot) return;
+      parkHorse(...spot);
+    }
+    if (stage === -3 && !ridingStarted)
+      yaw = atan2(
+        route[0][0] - horse.position.x,
+        horse.position.z - route[0][1],
+      );
+    mounted = true;
+    ridingStarted = true;
+    p.copy(horse.position);
+    hero.root.rotation.y = horse.rotation.y = -yaw;
+  }
+  vel.set(0, 0, 0);
+  effect(0.19, 290, 0.55);
+}
+function animateHorse(dt) {
+  horse.visible = canRide();
+  const pace = mounted ? min(1, vel.length() / 10) : 0;
+  saddle = clamp(saddle + dt * (mounted ? 2.5 : -3), 0, 1);
+  if (mounted) {
+    horse.position.copy(p);
+    horse.rotation.y = hero.root.rotation.y;
+  }
+  gait += dt * pace * 15;
+  let beat = Math.floor(gait / PI);
+  if (beat !== hoof) {
+    effect(0.125, 130, 0.86);
+    hoof = beat;
+  }
+  barrel.position.y =
+    1.22 + 0.008 * sin(clock * 2) + 0.068 * pace * abs(sin(gait));
+  neck.rotation.x = 0.04 * sin(clock * 1.79) + pace * 0.097 * sin(gait);
+  tail.rotation.z = 0.19 * sin(clock * 3.1) + 0.12 * pace * sin(gait);
+  tail.rotation.x = -pace * 0.4;
+  for (let { side, front, hip, knee } of feet) {
+    const a = gait + (side * front > 0 ? PI : 0) + (front > 0 ? 0.35 : 0);
+    hip.rotation.x = 0.565 * pace * sin(a);
+    knee.rotation.x = front * max(0, cos(a)) * pace * 0.78;
+  }
+  const { arms, legs, body, contact } = hero.rig;
+  legs.forEach(([thigh, shin], i) => {
+    thigh.rotation.z = (i ? 1 : -1) * 0.51 * saddle;
+    if (saddle) {
+      thigh.rotation.x = 0.91 * saddle;
+      shin.rotation.x = -1.21 * saddle;
+      arms[i][0].rotation.x = 0.73 * saddle;
+      arms[i][1].rotation.x = 0.69 * saddle;
+    }
+  });
+  if (saddle) {
+    contact.visible = false;
+    body.position.y = 0.97 + saddle * (barrel.position.y - 0.34);
+    body.rotation.x = -0.2 * saddle - 0.09 * pace;
+    body.rotation.z = 0.24 * sin(PI * saddle);
+    hero.blade.visible = false;
+  } else hero.blade.visible = true;
+}
+const arches = route.map(([x, z]) => {
+  const g = group(road, x, height(x, z) + 1.85, z);
+  const ring = mesh(
+    g,
+    new T.TorusGeometry(1.91, 0.048, 8, 48),
+    new T.MeshBasicMaterial({ color: 0xffc669 }),
+    0,
+    0,
+    0,
+  );
+  for (let s of [-1, 1]) cyl(g, wood, s * 1.93, -0.47, 0, 0.055, 3.52, 0.055);
+  return g;
+});
+// Patrol discs follow the ground directly below the moving sentries.
+const patrols = [2, 3].map((id, i) => {
+  const a = actor(0, 15, id);
+  stealth.add(a.root);
+  const disc = mesh(
+    stealth,
+    new T.RingGeometry(0, 3.45, 48, 7),
+    new T.MeshBasicMaterial({
+      color: 0xff6231,
+      side: T.DoubleSide,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    }),
+    0,
+    0,
+    0,
+  );
+  disc.rotation.x = -PI / 2;
+  disc.castShadow = false;
+  return { a, disc, i };
+});
+const parcel = group(stealth, -9, height(-9, 28), 28);
+box(parcel, leather, 0, 0.33, 0, 1.12, 0.66, 0.68);
+box(parcel, cream, 0, 0.69, 0, 0.74, 0.059, 0.47);
+for (let s of [-1, 1]) box(parcel, brass, s * 0.402, 0.34, 0, 0.06, 0.7, 0.7);
+let signal = [],
+  playback = 0,
+  entered = 0,
+  lit = -1,
+  lightTime = 0;
+const lamps = [-1, 0, 1].map((i) => {
+  const g = group(station, i * 1.67, height(i * 1.67, 30), 30);
+  cyl(g, wood, 0, 0.72, 0, 0.105, 1.51, 0.105);
+  cyl(g, brass, 0, 1.51, 0, 0.33, 0.21, 0.33);
+  const lamp = oval(
+    g,
+    new T.MeshBasicMaterial({ color: 0xffbd54 }),
+    0,
+    1.91,
+    0,
+    0.19,
+    0.39,
+    0.19,
+  );
+  return lamp;
+});
+function resetField(n) {
+  mounted = false;
+  saddle = 0;
+  rideTime = 32;
+  post = 0;
+  ridingStarted = false;
+  patrolTime = alarm = 0;
+  hero.blade.visible = true;
+  hero.rig.legs.forEach(([l]) => (l.rotation.z = 0));
+  road.visible = n === -3;
+  stealth.visible = n === -4;
+  station.visible = n === -5;
+  horse.visible = canRide();
+  parkHorse(
+    n === -3 ? -1.55 : n === 6 ? 2 : 3,
+    n === -3 ? 56 : n === 6 ? -28 : 43,
+  );
+  signal = [0, 1, 2, Math.floor(Math.random() * 3)];
+  for (let i = 3; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [signal[i], signal[j]] = [signal[j], signal[i]];
+  }
+  playback = n === -5 ? 4 : 0;
+  entered = 0;
+  lit = -1;
+  lightTime = 0;
+  $("signals").hidden = true;
+}
+function fieldIntro() {
+  checkpoint(-3);
+  panel(
+    "story",
+    "The pass  /  I",
+    "COURIER",
+    "Ride the ridge",
+    "Bhiku’s runner has gone missing. Mount the bay horse and ride through four gold rings in order. The 32-second clock starts when you mount. Steer with movement controls and turn the camera to follow the arrow.",
+    "Find the horse",
+  );
+}
+function signalPress(i) {
+  if (stage !== -5 || mode !== "play" || playback > 0 || !$("map").hidden)
+    return;
+  lit = i;
+  lightTime = 0.24;
+  effect(0.15, 490 + i * 180, 0.58);
+  if (i !== signal[entered]) {
+    entered = 0;
+    playback = 4;
+    flash("Try again");
+    return;
+  }
+  entered++;
+  if (entered === 4) {
+    checkpoint(0);
+    panel(
+      "story",
+      "The pass  /  Clear",
+      "ANSWERED",
+      "The grove",
+      "A lamp answers from the trees. Bhiku has the message. Ride to the grove and dismount to speak to him.",
+      "Find Bhiku",
+    );
+  }
+}
+function fieldStep(dt) {
+  animateHorse(dt);
+  if (stage === -3) {
+    if (ridingStarted) rideTime -= dt;
+    if (rideTime <= 0) {
+      panel(
+        "lost",
+        "The pass  /  I",
+        "TOO LATE",
+        "The courier",
+        "Follow the gold rings in order. Sprint on the straight stretches.",
+        "Retry ride",
+      );
+      return;
+    }
+    if (mounted && distance(...route[post]) < 2.66) {
+      effect(0.22, 870, 0.65);
+      post++;
+      if (post === route.length) {
+        checkpoint(-4);
+        panel(
+          "story",
+          "The pass  /  II",
+          "SILENCE",
+          "Recover the dispatch",
+          "The runner left his satchel beyond two patrols. Slip past the moving red circles. Stay inside one too long and the watch will spot you. Reach the chest and take the dispatch.",
+          "Move quietly",
+        );
+        return;
+      }
+    }
+    arches.forEach((g, i) => {
+      g.visible = i === post;
+      g.rotation.y = atan2(p.x - g.position.x, p.z - g.position.z);
+      g.scale.setScalar(1 + 0.042 * sin(clock * 4));
+    });
+  } else if (stage === -4) {
+    patrolTime += dt;
+    let danger = false;
+    for (const { a, disc, i } of patrols) {
+      const t = patrolTime * (i ? 0.82 : 0.64) + i * PI,
+        x = -4 + 8 * sin(t),
+        z = 16 + 6 * i;
+      a.p.set(x, height(x, z), z);
+      a.root.rotation.y = (-PI / 2) * Math.sign(cos(t));
+      a.pose(clock, patrolTime * 9, 0.72, 0, false, false);
+      disc.position.set(x, 0, z);
+      const pos = disc.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k++)
+        pos.setZ(k, height(x + pos.getX(k), z - pos.getY(k)) + 0.088);
+      pos.needsUpdate = true;
+      if (distance(x, z) < 3.45) danger = true;
+    }
+    alarm = clamp(alarm + (danger ? dt * 0.9 : -dt * 0.5), 0, 1);
+    if (alarm >= 1)
+      panel(
+        "lost",
+        "The pass  /  II",
+        "SPOTTED",
+        "Patrol alerted",
+        "Wait for the patrols to separate or circle around the edges of the red zones.",
+        "Retry crossing",
+      );
+  } else if (stage === -5) {
+    playback = max(0, playback - dt);
+    lightTime = max(0, lightTime - dt);
+    const elapsed = 3.4 - playback,
+      active =
+        playback > 0
+          ? elapsed >= 0 && elapsed % 0.85 < 0.57
+            ? signal[Math.floor(elapsed / 0.85)]
+            : -1
+          : lightTime
+            ? lit
+            : -1;
+    lamps.forEach((lamp, i) => {
+      lamp.visible = i === active;
+      lamp.scale.y = 0.35 + 0.08 * sin(clock * 17);
+      $("lamp" + i).className = i === active ? "lit" : "";
+    });
+    const { arms, body } = hero.rig;
+    if (!playback && lightTime) {
+      arms[1][0].rotation.x = 1.5;
+      body.rotation.y = (1 - lit) * 0.48;
+    }
+  }
+}
+
+missions[-3] = "Ride through the gold rings";
+missions[-4] = "Recover the dispatch";
+missions[-5] = "Repeat the lantern signal";
+points[-4] = [-9, 28];
 const saveKey = "mavala.chapter1.v2";
 function readSave() {
   try {
     let n = Number(localStorage.getItem(saveKey));
-    return [-2, 7, 1, 2, 3, 4, 5, 6].includes(n) ? n : 0;
+    return [-5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6].includes(n) ? n : 0;
   } catch {
     return 0;
   }
 }
 function progress(n) {
   stage = n;
-  prologue = n < 0;
+  prologue = n === -1 || n === -2;
   rajgad.visible = prologue;
   kondhana.visible = !prologue;
   dispatch.visible = n === -1;
@@ -1561,30 +1989,39 @@ function checkpoint(n) {
   impact = false;
   queued = 0;
   drag = false;
+  clearHands();
   keys.clear();
   block = false;
   damageTime = 0;
   gateTime = 45;
   lock = true;
   sparks.forEach((o) => (o.visible = false));
-  let [x, z] = prologue
-    ? n === -1
-      ? [0, 14]
-      : [0, 3]
-    : [
-        [0, 46],
-        [-20, 30],
-        [-14, -6],
-        [0, -4],
-        [0, -5],
-        [0, -26],
-        [0, -28],
-      ][stage];
+  resetField(n);
+  let [x, z] =
+    n === -3
+      ? [0, 58]
+      : n === -4
+        ? [0, 11]
+        : n === -5
+          ? [0, 35]
+          : prologue
+            ? n === -1
+              ? [0, 14]
+              : [0, 3]
+            : [
+                [0, 46],
+                [-20, 30],
+                [-14, -6],
+                [0, -4],
+                [0, -5],
+                [0, -26],
+                [0, -28],
+              ][stage];
   p.set(x, height(x, z), z);
   hero.root.rotation.set(0, 0, 0);
   vel.set(0, 0, 0);
   yaw = vertical = attack = hit = stride = climb = 0;
-  if (n === -2) yaw = PI;
+  if (n === -2 || n === -4) yaw = PI;
   pitch = prologue ? 0.025 : 0.18;
   health = energy = 100;
   guards.forEach((a, i) => {
@@ -1637,11 +2074,13 @@ function effect(duration, freq, gain = 0.18) {
   s.start();
 }
 function stopKeys() {
+  clearHands();
   keys.clear();
   queued = 0;
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
+  $("rideStart").hidden = true;
   mode = type;
   stopKeys();
   document.exitPointerLock?.();
@@ -1663,7 +2102,7 @@ function start() {
     sound ??= new AudioContext();
     sound.resume();
   }
-  canvas.requestPointerLock?.()?.catch?.(() => {});
+  if (!mobile && stage !== -5) canvas.requestPointerLock?.()?.catch?.(() => {});
 }
 function title() {
   mode = "title";
@@ -1693,13 +2132,21 @@ function pause() {
       "Kondhana  /  1670",
       "PAUSED",
       missions[stage],
-      "Move with WASD. Turn with the mouse or arrow keys. Hold J or left click for a four-hit combo. Hold K or right click to guard. Tap K on impact to deflect, Q to evade, L to toggle lock, M for the field map.",
+      mobile
+        ? "Move with the left stick. Drag anywhere else to turn. Push the stick fully to sprint. Hold Strike to chain cuts, tap Guard to deflect and use Dodge to evade."
+        : "Move with WASD. Turn with the mouse or arrow keys. Hold J or left click for a four-hit combo. Hold K or right click to guard. Tap K on impact to deflect, Q to evade, L to toggle lock, M for the field map.",
       "Resume",
     );
 }
 window.onblur = pause;
 document.addEventListener("pointerlockchange", () => {
-  if (!document.pointerLockElement && mode === "play") pause();
+  if (
+    !mobile &&
+    !document.pointerLockElement &&
+    mode === "play" &&
+    stage !== -5
+  )
+    pause();
 });
 function distance(x, z) {
   return hypot(x - p.x, z - p.z);
@@ -1712,13 +2159,31 @@ function living() {
     .sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p));
 }
 function target() {
+  if (stage === -3)
+    return mounted ? route[post] : [horse.position.x, horse.position.z];
   let a = living()[0];
   return a ? [a.p.x, a.p.z] : points[stage];
 }
 function interact() {
+  if (mounted || stage === -3) {
+    toggleHorse();
+    return;
+  }
   let t = target();
   if (!t || distance(...t) > 3.2 || climb || p.y > height(p.x, p.z) + 0.2)
     return;
+  if (stage === -4) {
+    checkpoint(-5);
+    panel(
+      "story",
+      "The pass  /  III",
+      "BEACONS",
+      "Answer the lookout",
+      "The dispatch contains the lookout’s code. Watch the four flashes, then repeat the sequence with 1, 2 and 3 or tap the matching lantern buttons. Replay the sequence whenever you need.",
+      "Watch the lights",
+    );
+    return;
+  }
   if (stage === -1) {
     progress(-2);
     yaw = PI;
@@ -1732,15 +2197,7 @@ function interact() {
       "Leave the table",
     );
   } else if (stage === -2) {
-    checkpoint(0);
-    panel(
-      "story",
-      "The march   /   Sahyadris",
-      "KONDHANA",
-      "A night assault",
-      "Bhiku once told you that every stone on this ridge has an ear. Somewhere above the trees, two guards are waiting for the watch bell. Find the torch in the grove to your left.",
-      "Enter the grove",
-    );
+    fieldIntro();
   } else if (stage === 0) {
     progress(1);
     panel(
@@ -1823,6 +2280,7 @@ function defendNow() {
   }
 }
 function dodge() {
+  if (mounted || stage <= -3) return;
   if (evade || attack > 0.27 || energy < 21 || climb || stagger || vertical)
     return;
   const lateral = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
@@ -1898,6 +2356,7 @@ function queueStrike() {
   if (!attack) strike();
 }
 function strike() {
+  if (mounted || stage <= -3) return;
   if (
     attack ||
     evade ||
@@ -2143,6 +2602,15 @@ window.onkeydown = (e) => {
   if (!$("map").hidden) return;
   keys.add(e.code);
   if (e.repeat) return;
+  if (e.code === "KeyH") toggleHorse();
+  if (stage === -5) {
+    if (/^Digit[123]$/.test(e.code)) signalPress(Number(e.code.at(-1)) - 1);
+    if (e.code === "KeyR") {
+      playback = 4;
+      entered = 0;
+    }
+    return;
+  }
   if (e.code === "KeyE") interact();
   if (e.code === "KeyJ") queueStrike();
   if (e.code === "KeyK" && !block) defendNow();
@@ -2150,6 +2618,7 @@ window.onkeydown = (e) => {
   if (e.code === "KeyL") lock = !lock;
   if (
     e.code === "Space" &&
+    !mounted &&
     !climb &&
     p.y <= height(p.x, p.z) + 0.01 &&
     energy > 14
@@ -2225,6 +2694,7 @@ function drawMap() {
     g.arc(x, z, 1.9, 0, PI * 2);
     g.fill();
   }
+  if (canRide()) dot(horse.position.x, horse.position.z, "#8fe5c2");
   if (target()) dot(...target(), "#ffb441");
   dot(p.x, p.z, "white");
   g.restore();
@@ -2303,11 +2773,27 @@ function update(dt) {
       progress(2);
     }
   } else {
-    let f = key("KeyW") - key("KeyS"),
-      r = key("KeyD") - key("KeyA"),
+    let f = stage === -5 ? 0 : key("KeyW") - key("KeyS") + stick.y,
+      r = stage === -5 ? 0 : key("KeyD") - key("KeyA") + stick.x,
       moving = f || r;
-    let sprint = moving && keys.has("ShiftLeft") && !guard && energy > 1;
-    let speed = stagger ? 0 : attack ? 1.45 : guard ? 1.95 : sprint ? 7.5 : 4.1;
+    let sprint =
+      moving &&
+      (keys.has("ShiftLeft") || hypot(stick.x, stick.y) > 0.87) &&
+      !guard &&
+      energy > 1;
+    let speed = mounted
+      ? sprint
+        ? 14
+        : 9
+      : stagger
+        ? 0
+        : attack
+          ? 1.45
+          : guard
+            ? 1.95
+            : sprint
+              ? 7.5
+              : 4.1;
     energy = clamp(
       energy + dt * (sprint ? -14 : guard ? 2 : attack > 0 ? 0 : 21),
       0,
@@ -2348,7 +2834,11 @@ function update(dt) {
       hero.root.rotation.y = -yaw;
     let old = stride;
     stride += vel.length() * dt * 2.14;
-    if (!vertical && Math.floor(old / PI) !== Math.floor(stride / PI))
+    if (
+      !mounted &&
+      !vertical &&
+      Math.floor(old / PI) !== Math.floor(stride / PI)
+    )
       effect(0.12, 230, 0.37);
     attack = max(0, attack - dt);
     if (
@@ -2375,6 +2865,8 @@ function update(dt) {
     if (evade) hero.root.position.y -= 0.125 * sin((evade * PI) / 0.46);
     enemies(dt, guard);
   }
+  fieldStep(dt);
+  if (mode !== "play") return;
   hit = max(0, hit - dt * 1.6);
   $("hit").style.opacity = hit;
   $("hp").style.width = max(health, 0) + "%";
@@ -2393,6 +2885,24 @@ function update(dt) {
   $("task").textContent =
     missions[stage] +
     (stage === 2 || stage === 3 ? "  •  " + Math.ceil(gateTime) + " s" : "");
+  if (stage === -3) {
+    $("chapter").textContent = "I   /   Courier";
+    $("task").textContent = mounted
+      ? "Rings " + post + "/4   ·   " + Math.ceil(rideTime) + " s"
+      : "Mount the horse";
+  }
+  if (stage === -4) {
+    $("chapter").textContent = "II   /   Silence";
+    $("task").textContent = alarm
+      ? "Detection   " + Math.round(alarm * 100) + "%"
+      : "Avoid patrols • Take the dispatch";
+  }
+  if (stage === -5) {
+    $("chapter").textContent = "III   /   Beacons";
+    $("task").textContent = playback
+      ? "Watch the four flashes"
+      : "Repeat the signal   " + entered + "/4";
+  }
   let a = living()[0],
     threat = living()
       .filter((b) => b.windup)
@@ -2449,6 +2959,16 @@ function update(dt) {
             : "E   Travel to Kondhana"
           : "E   " + ["Talk", "Climb", "", "Open gate", "", "Raise flag"][stage]
         : "";
+  if (stage === -3)
+    $("prompt").textContent = mounted
+      ? "Shift   Gallop   •   H   Dismount"
+      : "H   Mount";
+  else if (stage === -4)
+    $("prompt").textContent =
+      d <= 3.2 ? "E   Take dispatch" : "Stay outside the red circles";
+  else if (stage === -5) $("prompt").textContent = "";
+  else if (canRide() && mounted) $("prompt").textContent = "H   Dismount";
+  touchUI(d);
 }
 const trails = [hero, ...guards].map((a) => {
   const g = new T.BufferGeometry(),
@@ -2501,21 +3021,22 @@ function frame(dt) {
   update(dt);
   hero.root.visible = true;
   if (mode === "title") {
+    horse.visible = road.visible = stealth.visible = station.visible = false;
     hero.pose(clock, 0, 0, 0, false, false);
     camera.position.set(-0.45 + 0.075 * sin(clock * 0.27), p.y + 1.28, 48.65);
-    camera.lookAt(-1.37, p.y + 1.62, 46);
+    camera.lookAt(camera.aspect < 1 ? 0 : -1.37, p.y + 1.62, 46);
   } else if (climb) {
     let u = clamp((climb - 2.6) / 1.5, 0, 1);
     camera.position.set(-11 - 2 * u, p.y + 1.75 + 4 * u, 6 - 7.65 * u);
     camera.lookAt(p.x, p.y + 1, p.z);
   } else {
-    let focus = p.clone().add(new V(0, 1.37, 0)),
+    let focus = p.clone().add(new V(0, mounted ? 1.92 : 1.37, 0)),
       back = new V(-sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
     if (lock && living().length) {
       focus.add(new V(0.64 * cos(yaw), -0.09, 0.64 * sin(yaw)));
       back.y += 0.11;
     }
-    let length = lock && living().length ? 3.52 : 4.35;
+    let length = mounted ? 5.8 : lock && living().length ? 3.52 : 4.35;
     for (let l = 0.25; l < length; l += 0.13) {
       let x = p.x + back.x * l,
         z = p.z + back.z * l;
@@ -2532,6 +3053,15 @@ function frame(dt) {
       height(camera.position.x, camera.position.z) + 0.32,
     );
     camera.lookAt(focus);
+  }
+  if (stage === -5) {
+    camera.position.set(
+      0,
+      height(0, 30) + 2.36,
+      camera.aspect < 1 ? 37.8 : 34.7,
+    );
+    camera.lookAt(0, height(0, 30) + 1.64, 30);
+    hero.root.visible = false;
   }
   if (mode !== "play") marker.visible = false;
   if (sparkTime > 0 && mode === "play") {
@@ -2579,6 +3109,133 @@ function frame(dt) {
   trails.forEach((track) => track());
   renderer.render(scene, camera);
 }
+// Each pointer owns one control until it is released or cancelled.
+const stick = { x: 0, y: 0 },
+  hands = new Map();
+function clearHands() {
+  hands.clear();
+  stick.x = stick.y = 0;
+  $("thumb").style.transform = "";
+}
+function moveTouch(e) {
+  const hand = hands.get(e.pointerId);
+  if (!hand) return;
+  if (hand.code === "look") {
+    yaw += (e.clientX - hand.x) * 0.007;
+    pitch = clamp(pitch + (e.clientY - hand.y) * 0.005, -0.27, 0.78);
+    hand.x = e.clientX;
+    hand.y = e.clientY;
+  } else if (hand.code === "stick") {
+    const dx = e.clientX - hand.x,
+      dy = e.clientY - hand.y,
+      len = hypot(dx, dy),
+      scale = max(hand.radius, len);
+    stick.x = len < 6 ? 0 : dx / scale;
+    stick.y = len < 6 ? 0 : -dy / scale;
+    $("thumb").style.transform =
+      "translate(" +
+      stick.x * hand.radius +
+      "px," +
+      -stick.y * hand.radius +
+      "px)";
+  }
+}
+function endTouch(e) {
+  const hand = hands.get(e.pointerId);
+  if (!hand) return;
+  hands.delete(e.pointerId);
+  if (hand.code === "stick") {
+    stick.x = stick.y = 0;
+    $("thumb").style.transform = "";
+  } else if (hand.code !== "look") window.onkeyup({ code: hand.code });
+}
+function bind(id, code) {
+  const el = $(id);
+  el.onpointerdown = (e) => {
+    if (
+      mode !== "play" ||
+      (!$("map").hidden && code !== "KeyM" && code !== "Escape")
+    )
+      return;
+    if (id === "view" && e.pointerType === "mouse") return;
+    e.preventDefault();
+    el.setPointerCapture?.(e.pointerId);
+    if ([...hands.values()].some((h) => h.code === code)) return;
+    let hand = { code, x: e.clientX, y: e.clientY };
+    if (code === "stick") {
+      const rect = el.getBoundingClientRect();
+      hand.x = rect.left + rect.width / 2;
+      hand.y = rect.top + rect.height / 2;
+      hand.radius = rect.width * 0.36;
+    }
+    hands.set(e.pointerId, hand);
+    if (code === "look" || code === "stick") moveTouch(e);
+    else window.onkeydown({ code, repeat: false });
+  };
+  el.onpointermove = moveTouch;
+  el.onpointerup = el.onlostpointercapture = el.onpointercancel = endTouch;
+  el.oncontextmenu = (e) => e.preventDefault();
+}
+for (const [id, key] of Object.entries({
+  view: "look",
+  stick: "stick",
+  use: "KeyE",
+  ride: "KeyH",
+  slash: "KeyJ",
+  guard: "KeyK",
+  roll: "KeyQ",
+  jump: "Space",
+  atlas: "KeyM",
+  freeze: "Escape",
+  aim: "KeyL",
+}))
+  bind(id, key);
+for (let i = 0; i < 3; i++) $("lamp" + i).onclick = () => signalPress(i);
+$("replay").onclick = () => {
+  if (stage === -5 && mode === "play") {
+    playback = 4;
+    entered = 0;
+  }
+};
+$("rideStart").onclick = fieldIntro;
+function touchUI(d) {
+  const solving = stage === -5;
+  $("signals").hidden = !solving || !$("map").hidden;
+  $("stick").hidden = solving;
+  $("ride").hidden = !canRide();
+  $("ride").textContent = mounted
+    ? "Off"
+    : distance(horse.position.x, horse.position.z) < 3.4
+      ? "Ride"
+      : "Call";
+  $("use").hidden =
+    solving ||
+    mounted ||
+    stage === -3 ||
+    stage === 6 ||
+    stage === 2 ||
+    stage === 4;
+  $("jump").hidden = solving || mounted;
+  for (const id of ["roll", "slash", "guard", "aim"])
+    $(id).hidden = !living().length;
+  if (!mobile) return;
+  $("prompt").textContent = climb
+    ? "Climbing"
+    : solving
+      ? ""
+      : stage === -3 && !mounted
+        ? "Tap Ride"
+        : stage === -4 && alarm
+          ? "Spotted " + Math.round(alarm * 100) + "%"
+          : mounted && stage !== -3 && d < 4
+            ? "Tap Off"
+            : !$("use").hidden && d < 3.2
+              ? "Tap Use"
+              : stage === 2 || stage === 4
+                ? ""
+                : "Swipe to look";
+}
+
 let last = performance.now();
 function animate(now) {
   frame(clamp((now - last) * 0.001, 0, 0.06));

@@ -1,14 +1,14 @@
 # Mavala — The Siege of Kondhana
 
-**[Play Mavala in your browser](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/)** · Desktop keyboard and mouse required. No download or login needed.
+**[Play Mavala in your browser](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/)** · Keyboard, mouse and touch controls. Turn your phone sideways for a wider view. No download or login needed.
 
-**Third-person historical action adventure · PC prototype · JavaScript, WebGL, Three.js, Blender**
+**Third-person historical action adventure · Browser prototype · JavaScript, WebGL, Three.js, Blender**
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
-## Night Assault · Combat update
+## The ride to Kondhana
 
-You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders on Padmavati Machi at Rajgad and leave by the southern passage. The march to Kondhana takes place between levels. Find Bhiku by torchlight and climb the ladder. You have **45 seconds** from landing to defeat the watch and open Kalyan Darwaza. Survive the captain, raise the standard and explore both gates of Kondhana.
+You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders on Padmavati Machi at Rajgad and leave by the southern passage. Complete three field missions on the way to Kondhana. Find Bhiku by torchlight and climb the ladder. You have **45 seconds** from landing to defeat the watch and open Kalyan Darwaza. Survive the captain, raise the standard and explore both gates of Kondhana.
 
 | Rajgad departure | Captain duel |
 | --- | --- |
@@ -18,13 +18,25 @@ These are in-engine renders with the interface hidden. The lineup below stages t
 
 ![Keshav, Bhiku, Rafiq, Hamid and the watch captain](cast.jpg)
 
+## Three missions on the approach
+
+Choose **Start from the horse mission** to skip Rajgad and begin a new run. Each mission has its own retry point. These encounters are fictional.
+
+1. **Courier** — Mount the bay horse and pass through four gold rings in order. The 32-second clock starts when you mount.
+2. **Silence** — Wait for the patrols to turn, slip past the red circles and recover the dispatch before the detection meter fills.
+3. **Beacons** — Watch four flashes across three lanterns. Repeat the sequence to reach Bhiku.
+
+On phones, steer with the left stick and drag on the scene to look around. Push the stick fully to sprint. Tap Ride to mount and Off to dismount. Hold Strike to chain cuts. Tap Guard just before impact to deflect. Phones start at lower graphics settings.
+
 ## Play offline
 
-Download the raw **[Mavala.html](Mavala.html)** file or extract the repository ZIP. Open Mavala.html in a desktop browser with WebGL enabled. No installation, server or network connection is needed for this build. Choose High for dynamic shadows or Low for a lower rendering resolution. Progress saves locally when browser storage is available.
+Download the raw **[Mavala.html](Mavala.html)** file or extract the repository ZIP. Open Mavala.html in a browser with WebGL enabled. No installation, server or network connection is needed for this build. Choose High for dynamic shadows or Low for a lower rendering resolution. Progress saves locally when browser storage is available.
 
 | Action | Input |
 | --- | --- |
 | Move and look | WASD and mouse, or arrow keys to look |
+| Call, mount or dismount the horse in riding areas | H |
+| Repeat lantern flashes or replay the signal | 1, 2, 3 or R to replay |
 | Sprint and jump | Left Shift and Space |
 | Talk, climb or operate gate | E |
 | Sword attack | Tap left click or J once, or hold for a four-hit combo |
@@ -46,7 +58,7 @@ The red bar tracks health. The gold bar shows how near an opponent is to losing 
 - **Rendering** — Procedural gravel and basalt textures, a GLSL sky, instanced foliage, wind deformation, moonlight and torch halos and a player-centered shadow map.
 - **Character animation** — Five parameterized facial meshes with different jaws, brows, noses, hair, clothing and equipment share an articulated rig. Hierarchical joints blend stride, breathing, shield guard, sword strikes and climbing. The four-boss dhal uses a Blender Cycles render.
 - **Gameplay** — Camera-relative acceleration, jump physics, obstacle collision, sentry pursuit, timed deflections, guard breaks, active strike frames, blade trails, evasive movement, stamina, checkpoint restoration and a field map driven by world coordinates.
-- **Scope** — Two compact, stylized levels linked by a story transition. The buildings, moonlight and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
+- **Scope** — Two compact, stylized environments with a playable approach to the fort. The buildings, moonlight and mission choreography are artistic interpretations. There is no full historical campaign or geographically accurate reconstruction.
 
 ## Develop and test
 
@@ -54,11 +66,12 @@ Run these commands from the repository root. Node.js runs the smoke test and Pyt
 
 ```sh
 node test.cjs
+TOUCH=1 node test.cjs
 python pack.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test simulates departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
+Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test simulates touch gestures, mounted travel, patrol detection, lantern input, mission retries, departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
 
 To recreate the shield, run `blender -b -P dhal.py` using Blender 4.3, then `magick dhal.png -resize 512 -quality 83 dhal.jpg`. Rebuild with pack.py after editing source or art.
 

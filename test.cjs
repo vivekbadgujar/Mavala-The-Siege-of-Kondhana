@@ -2,6 +2,7 @@
 const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const THREE = require("./three.min.js");
+global.matchMedia = () => ({ matches: process.env.TOUCH === "1" });
 const window = global,
   elements = {},
   document = {
@@ -93,8 +94,73 @@ function run() {
   start();
   approach(0, 22);
   interact();
+  assert.equal(stage, -3);
+  const touch = (id, x = 0, y = 0) => ({
+    pointerId: id,
+    clientX: x,
+    clientY: y,
+    pointerType: "touch",
+    preventDefault() {},
+  });
+  start();
+  $("ride").onpointerdown(touch(4));
+  $("ride").onpointerup(touch(4));
+  assert.ok(mounted);
+  $("stick").getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 100,
+  });
+  $("stick").onpointerdown(touch(1, 50, 8));
+  canvas.onpointerdown(touch(2, 100, 100));
+  canvas.onpointermove(touch(2, 130, 104));
+  tick(9);
+  assert.ok(yaw > 0 && p.z < 56);
+  $("stick").onpointercancel(touch(1));
+  canvas.onpointerup(touch(2));
+  assert.equal(stick.y, 0);
+  rideTime = 0.02;
+  tick(3);
+  assert.equal(mode, "lost");
+  $("play").onclick();
+  assert.equal(post, 0);
+  window.onkeydown({ code: "KeyH" });
+  window.onkeyup({ code: "KeyH" });
+  assert.ok(mounted);
+  for (let i = 0; i < 4; i++) {
+    const [x, z] = route[i];
+    keys.add("KeyW");
+    for (let k = 0; k < 300 && stage === -3 && post === i; k++) {
+      yaw = atan2(x - p.x, p.z - z);
+      tick(1);
+    }
+    keys.clear();
+    assert.ok(post === i + 1 || stage === -4);
+  }
+  assert.equal(stage, -4);
+  start();
+  for (let i = 0; i < 95; i++) {
+    p.copy(patrols[0].a.p);
+    tick(1);
+  }
+  assert.equal(mode, "lost");
+  $("play").onclick();
+  approach(10, 11);
+  approach(10, 29);
+  approach(-9, 28);
+  $("use").onpointerdown(touch(5));
+  $("use").onpointerup(touch(5));
+  assert.equal(stage, -5);
+  start();
+  tick(250);
+  signalPress((signal[0] + 1) % 3);
+  assert.ok(playback > 0);
+  tick(250);
+  for (const k of signal) $("lamp" + k).onclick();
   assert.equal(stage, 0);
   start();
+
   approach(-20, 29);
   interact();
   assert.equal(stage, 1);
@@ -131,7 +197,7 @@ function run() {
   assert.equal(stage, 2);
   assert.equal(health, 100);
   for (const fps of [24, 60, 120]) {
-    for (const input of ["keyboard", "mouse"]) {
+    for (const input of ["keyboard", "mouse", "touch"]) {
       for (const level of [2, 4]) {
         checkpoint(level);
         start();
@@ -139,11 +205,15 @@ function run() {
         const press = () =>
           input === "keyboard"
             ? window.onkeydown({ code: "KeyJ" })
-            : canvas.onmousedown({ button: 0 });
+            : input === "touch"
+              ? $("slash").onpointerdown(touch(6))
+              : canvas.onmousedown({ button: 0 });
         const release = () =>
           input === "keyboard"
             ? window.onkeyup({ code: "KeyJ" })
-            : window.onmouseup({ button: 0 });
+            : input === "touch"
+              ? $("slash").onpointerup(touch(6))
+              : window.onmouseup({ button: 0 });
         const movesSeen = new Set();
         let holding = false;
         for (
