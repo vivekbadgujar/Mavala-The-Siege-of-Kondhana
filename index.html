@@ -607,13 +607,23 @@
           padding: 12px;
         }
       }
+
+      #rainStart {color:#ffce8e;background:linear-gradient(95deg,#701f13,#411c1690);border:1px solid #e3894e99;min-width:240px;padding:15px 18px;margin-bottom:10px;font:bold 13px Georgia;letter-spacing:1.3px}
+      #rainStart:hover {background:#8b351d;color:white}
+      #charge {position:absolute;bottom:112px;left:32px;background:#251a17dc;border:1px solid #d49d60;color:#ffd180;padding:10px 15px;pointer-events:auto;z-index:4;font-size:12px}
+      #menu.watch h1 {font-size:clamp(27px,6vw,74px)}
+      @media (pointer:coarse),(any-pointer:coarse),(max-width:800px){
+        #charge{bottom:24px;left:33%;padding:9px;font-size:10px}
+        #rainStart{padding:10px;margin-bottom:5px}
+        #hud:has(#charge:not([hidden])) #prompt{bottom:67px}
+      }
     </style>
   </head>
   <body>
     <canvas id="view"></canvas>
     <div id="shade"></div>
     <section id="hud" hidden>
-      <div id="hit"></div>
+      <button id="charge" hidden>Charge</button><div id="hit"></div>
       <div id="duel" hidden>
         <span id="foe"></span><i><b id="life"></b></i
         ><i><b id="balance"></b></i>
@@ -649,6 +659,7 @@
       <h1 id="title">MAVALA</h1>
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
+      <button id="rainStart">BLACK RAIN　 /　 NEW RAID　 ❯</button>
       <button id="play" disabled>Begin story</button>
       <button id="watchStart">The Missing Cart · V7 · Hard</button><button id="descentStart">The Descent</button
       ><button id="defendStart">Defend Swarajya</button
@@ -665,6 +676,6 @@
       <button id="skip">Skip ▸</button>
     </section>
     <script src="three.min.js"></script>
-    <script src="game.js?v=7"></script>
+    <script src="game.js?v=8"></script>
   </body>
 </html>

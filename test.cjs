@@ -86,6 +86,7 @@ function run() {
     if (prev === 4) assert.ok(dodges > 0);
     console.log(prev, stage, mode, health, deflections, dodges);
     keys.clear();
+    if (prev === 22) return;
     assert.equal(stage, prev === 20 ? 16 : prev === 9 ? 6 : prev + 1);
   }
   $("play").onclick();
@@ -384,5 +385,90 @@ function run() {
   assert.equal(readSave(), 16);
   assert.equal(mode, "watch");
   console.log("Story, navigation, combat, checkpoint and retry passed");
+  $("rainStart").onclick();
+  frame(1 / 60);
+  assert.equal(stage, 21);
+  assert.equal(readSave(), 16);
+  start();
+  tick(1);
+  const west = guards[0];
+  p.copy(west.p).add(
+    new V(1.5 * sin(west.root.rotation.y), 0, 1.5 * cos(west.root.rotation.y)),
+  );
+  assert.equal(raidAction(), "Silent strike");
+  interact();
+  tick(60);
+  assert.equal(west.hp, 0);
+  assert.ok(!sortie.alert);
+  approach(-11, -15);
+  interact();
+  assert.ok(sortie.dark);
+  approach(-4, -21);
+  approach(6, -22);
+  assert.ok(!sortie.alert);
+  interact();
+  assert.equal(stage, 22);
+  start();
+  lose("retry");
+  $("play").onclick();
+  assert.ok(sortie.dark && sortie.quiet);
+  $("charge").onpointerdown(touch(11));
+  $("charge").onpointerup(touch(11));
+  tick(206);
+  assert.ok(sortie.connected);
+  fight();
+  assert.equal(mode, "raidEnd");
+  $("play").onclick();
+  assert.equal(stage, 21);
+  start();
+  tick(1);
+  p.copy(west.p).add(
+    new V(-2 * sin(west.root.rotation.y), 0, -2 * cos(west.root.rotation.y)),
+  );
+  tick(60);
+  assert.ok(sortie.alert);
+  window.onkeydown({ code: "KeyF" });
+  window.onkeyup({ code: "KeyF" });
+  assert.ok(sortie.called);
+  $("rainStart").onclick();
+  start();
+  keys.add("ShiftLeft");
+  approach(11, -7);
+  keys.add("ShiftLeft");
+  approach(11, -22);
+  approach(6, -22);
+  assert.ok(!sortie.alert);
+  interact();
+  assert.equal(stage, 22);
+  start();
+  tick(245);
+  assert.ok(volley.visible);
+  const hp0 = guards[2].hp;
+  const center = volley.position.clone();
+  p.x += 3.5;
+  guards[2].p.copy(center);
+  guards[2].stun = 2;
+  tick(94);
+  assert.equal(guards[2].hp, hp0 - 4);
+  assert.ok(guards[2].stun > 1);
+  checkpoint(22);
+  start();
+  const enemy = guards[2];
+  enemy.hp = 8;
+  enemy.p.set(p.x, 0, p.z - 1.6);
+  tick(60);
+  assert.ok(shock.visible);
+  window.onkeydown({ code: "Space" });
+  window.onkeyup({ code: "Space" });
+  tick(31);
+  assert.equal(health, 100);
+  assert.ok(enemy.recovery > 1);
+  frame(1 / 60);
+  assert.equal(readSave(), 16);
+  checkpoint(16);
+  assert.ok(!storm.visible);
+  console.log(
+    "Black Rain stealth, alarm, rescue, charge, captain, friendly fire and save isolation passed",
+  );
 }
 eval(fs.readFileSync("game.js", "utf8") + "\n;(" + run.toString() + ")()");

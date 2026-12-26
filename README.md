@@ -6,9 +6,20 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
-## V7 · The Missing Cart
-
 **Game developer and project owner · Vivek Badgujar**
+
+## V8 · Black Rain
+
+Choose **Black Rain** on the title screen for a standalone fictional rescue in Kondhana’s courtyard. Keshav’s brother is tied to an eastern post. A signal fire burns to the west. There is no mission countdown. The rescue creates an in-session checkpoint and leaves the main campaign save alone.
+
+- **Infiltrate.** Watch the sentries turn. Use **E** or **Use** behind a guard for a silent strike. If spotted, defeat the guards before cutting the ropes.
+- **Choose the battlefield.** Extinguish the signal to stop arrow volleys, or draw the captain into a red circle and dodge out. Arrows can stagger him, but Keshav must land the final hit.
+- **Command the squad.** Press **F** or tap **Charge** to send four Mavlas in from the flanks. Calling them breaks stealth. Their first contact interrupts an attack. The command refreshes when the captain enters fury.
+- **Read the captain.** Deflect normal strikes, dodge sweeps and jump when the gold ring is half full. A missed slam leaves him vulnerable.
+
+The raid uses procedural rain, lightning, directional vision checks, conditional dialogue and camera changes. It shares the campaign’s models, terrain and combat controller. The raid and its dialogue are fictional.
+
+## V7 · The Missing Cart
 
 After the warning in *The Descent*, Soma discovers that one family is missing. Keshav and four Mavlas retrace the mountain road. This optional epilogue, its characters and its Marathi and Hindi dialogue are fictional. Choose **The Missing Cart** on the title screen or after warning Patil. Starting it replaces the current checkpoint.
 
