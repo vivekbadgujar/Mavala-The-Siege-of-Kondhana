@@ -4,7 +4,7 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
-## Night Assault
+## Night Assault · Combat update
 
 You are Keshav, a fictional Mavala in Tanaji Malusare’s force. Collect orders on Padmavati Machi at Rajgad and leave by the southern passage. The march to Kondhana takes place between levels. Find Bhiku by torchlight and climb the ladder. You have **45 seconds** from landing to defeat the watch and open Kalyan Darwaza. Survive the captain, raise the standard and explore both gates of Kondhana.
 
@@ -25,7 +25,7 @@ Download the raw **[Mavala.html](Mavala.html)** file or extract the repository Z
 | Move and look | WASD and mouse, or arrow keys to look |
 | Sprint and jump | Left Shift and Space |
 | Talk, climb or operate gate | E |
-| Sword attack | Left click or J |
+| Sword attack | Tap left click or J once, or hold for a four-hit combo |
 | Guard | Hold right click or K |
 | Deflect | Tap right click or K in the last 190 ms before impact |
 | Dodge | Q with a direction, or Q alone to step back |
@@ -35,7 +35,9 @@ Download the raw **[Mavala.html](Mavala.html)** file or extract the repository Z
 
 ## Fighting the captain
 
-The red bar tracks health. The gold bar shows how near an opponent is to losing their guard. A deflection creates an opening for a counter. Release guard and strike immediately. Watch for a low sweep after the first cut and dodge it. Below half health the captain attacks more quickly. A failed gate run restarts at the top of the climb.
+Close the gap and hold J or the left mouse button. Keshav chains a cross cut, backhand, thrust and overhead attack. Each connecting strike removes at least one HP, even against a guard. The thrust has extra reach and the overhead can interrupt the captain. The captain enters the fight after Kalyan Darwaza opens.
+
+The red bar tracks health. The gold bar shows how near an opponent is to losing their guard. A deflection creates an opening for a counter. Release guard and strike immediately. Watch for a low sweep after the first cut and dodge it. At six HP or less the captain attacks more quickly. A failed gate run restarts at the top of the climb.
 
 ## Engineering notes
 
@@ -54,7 +56,7 @@ python pack.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The smoke test simulates departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
+Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test simulates departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
 
 To recreate the shield, run `blender -b -P dhal.py` using Blender 4.3, then `magick dhal.png -resize 512 -quality 83 dhal.jpg`. Rebuild with pack.py after editing source or art.
 

@@ -1104,6 +1104,9 @@ function actor(x, z, id = 0) {
     contact.position.y =
       0.027 + height(root.position.x, root.position.z) - root.position.y;
     let cycle = sin(stride) * speed;
+    body.position.z = 0;
+    body.rotation.z = 0;
+    head.rotation.x = 0;
     body.position.y = 0.97 + abs(cycle) * 0.055 + 0.006 * sin(3 * t);
     body.rotation.x = -speed * 0.14;
     body.rotation.y =
@@ -1156,15 +1159,38 @@ function actor(x, z, id = 0) {
         arms[1][0].rotation.y = 0.23 * strike + 0.58 * follow;
         arms[1][0].rotation.x = 0.49 + 1.52 * strike + 0.64 * follow;
         blade.rotation.x = -0.54 - strike * 0.76 - follow * 0.96;
-      } else if (strike) {
-        let sign = combo === 1 ? -1 : 1;
-        let swing = clamp((0.42 - attack) / 0.27, 0, 1);
-        body.rotation.y += sign * strike * (swing * 1.26 - 1.1);
-        arms[1][0].rotation.x = 0.72 + strike * 0.66;
-        arms[1][0].rotation.y = sign * strike * (1.88 * swing - 0.85);
-        blade.rotation.x = -0.85 - strike * 0.97;
       }
     } else head.rotation.y = 0;
+    if (id === 0 && attack > 0 && !climb) {
+      const move = moves[combo],
+        u = 1 - attack / move.duration;
+      const arm = arms[1][0],
+        forearm = arms[1][1];
+      const rest = [body.rotation.y, arm.rotation.x, 0, 0.19, 0.47, -0.63, 0];
+      const frames = [
+        [0, rest],
+        [0.24, move.wind],
+        [move.hit, move.contact],
+        [0.73, move.finish],
+        [1, rest],
+      ];
+      const k = frames.findIndex(([t]) => t > u);
+      const [start, left] = frames[Math.max(0, k - 1)],
+        [end, right] = frames[k < 1 ? 1 : k];
+      const t = clamp((u - start) / (end - start), 0, 1),
+        blend = t * t * (3 - 2 * t);
+      const q = left.map((v, i) => v + (right[i] - v) * blend);
+      body.rotation.y = q[0];
+      arm.rotation.set(q[1], q[2], q[3]);
+      forearm.rotation.x = q[4];
+      blade.rotation.set(q[5], 0, 0);
+      body.rotation.x -= q[6];
+      head.rotation.y = -q[0] * 0.68;
+      body.position.z = -move.lunge * sin(PI * u);
+      legs[0][0].rotation.x += 0.32 * sin(PI * u);
+      legs[0][1].rotation.x -= 0.28 * sin(PI * u);
+      arms[0][0].rotation.x = 0.52 - q[0] * 0.32;
+    }
     if (defend && dhal.parent !== arms[0][1]) {
       arms[0][1].add(dhal);
       dhal.position.set(0.13, -0.28, -0.11);
@@ -1183,6 +1209,7 @@ function actor(x, z, id = 0) {
     name,
     id,
     blade,
+    rig: { body, arms, legs, contact },
     p: root.position,
     hp: 3,
     wait: 0.7,
@@ -1515,6 +1542,7 @@ function progress(n) {
   rajgad.visible = prologue;
   kondhana.visible = !prologue;
   dispatch.visible = n === -1;
+  if (n === 4) guards[2].root.visible = true;
   try {
     localStorage.setItem(saveKey, String(n === 0 ? 7 : n === -1 ? 0 : n));
   } catch {}
@@ -1531,6 +1559,11 @@ function checkpoint(n) {
     sparkTime =
       0;
   impact = false;
+  queued = 0;
+  drag = false;
+  keys.clear();
+  block = false;
+  damageTime = 0;
   gateTime = 45;
   lock = true;
   sparks.forEach((o) => (o.visible = false));
@@ -1561,7 +1594,7 @@ function checkpoint(n) {
       [4, -23],
     ][i];
     a.p.set(x, 0, z);
-    a.maximum = [4, 5, 12][i];
+    a.maximum = [4, 5, 10][i];
     a.hp = stage >= (i === 2 ? 5 : 3) ? 0 : a.maximum;
     Object.assign(a, {
       windup: 0,
@@ -1573,11 +1606,15 @@ function checkpoint(n) {
       posture: 0,
       sweep: false,
     });
-    a.root.visible = a.hp > 0;
+    a.root.visible = a.hp > 0 && (i !== 2 || stage === 4);
     a.root.rotation.set(0, PI, 0);
     a.wait = 0.35;
     a.phase = 0;
     a.fall = 0;
+    a.head.rotation.x = 0;
+    a.rig.body.rotation.z = 0;
+    a.rig.body.position.z = 0;
+    a.pose(0, 0, 0, 0, false, false);
   });
   gate.position.y = stage >= 4 ? 5 : 0;
   banner.visible = stage === 6;
@@ -1601,6 +1638,7 @@ function effect(duration, freq, gain = 0.18) {
 }
 function stopKeys() {
   keys.clear();
+  queued = 0;
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
@@ -1655,7 +1693,7 @@ function pause() {
       "Kondhana  /  1670",
       "PAUSED",
       missions[stage],
-      "Move with WASD. Turn with the mouse or arrow keys. Strike with J or left click. Hold K or right click to guard. Tap K on impact to deflect, Q to evade, L to toggle lock, M for the field map.",
+      "Move with WASD. Turn with the mouse or arrow keys. Hold J or left click for a four-hit combo. Hold K or right click to guard. Tap K on impact to deflect, Q to evade, L to toggle lock, M for the field map.",
       "Resume",
     );
 }
@@ -1801,8 +1839,63 @@ function dodge() {
   evade = 0.46;
   vel.set(0, 0, 0);
   attack = 0;
+  impact = false;
+  queued = 0;
   parry = 0;
   effect(0.29, 570);
+}
+// Poses store spine yaw, three shoulder angles, elbow flex, blade pitch and lean.
+const moves = [
+  {
+    name: "Cross cut",
+    duration: 0.43,
+    hit: 0.43,
+    reach: 2.55,
+    power: 1,
+    lunge: 0.11,
+    wind: [-0.62, 0.78, -0.81, 0.92, 0.53, -1.12, -0.06],
+    contact: [0.08, 1.22, 0.12, 0.24, 0.22, -1.49, 0.1],
+    finish: [0.84, 1.05, 0.95, -0.18, 0.48, -1.56, 0.12],
+  },
+  {
+    name: "Backhand",
+    duration: 0.46,
+    hit: 0.45,
+    reach: 2.55,
+    power: 1,
+    lunge: 0.13,
+    wind: [0.73, 1.45, 1.04, -0.35, 0.79, -1.29, 0.08],
+    contact: [-0.08, 1.57, 0.17, 0.17, 0.18, -1.8, 0.13],
+    finish: [-0.78, 1.2, -1, 0.82, 0.42, -1.44, 0.03],
+  },
+  {
+    name: "Thrust",
+    duration: 0.5,
+    hit: 0.43,
+    reach: 2.92,
+    power: 2,
+    lunge: 0.28,
+    wind: [-0.38, 0.12, 0.21, 0.19, 1.36, -1.55, -0.09],
+    contact: [0.32, 1.49, -0.12, 0.06, 0.06, -1.49, 0.17],
+    finish: [0.36, 1.42, -0.09, 0.09, 0.12, -1.55, 0.18],
+  },
+  {
+    name: "Overhead",
+    duration: 0.69,
+    hit: 0.5,
+    reach: 2.68,
+    power: 3,
+    lunge: 0.19,
+    wind: [-0.2, 2.74, 0.02, 0.12, 0.57, -1.76, -0.18],
+    contact: [0.21, 1.39, 0.06, 0.02, 0.22, -1.41, 0.22],
+    finish: [0.52, 0.61, 0.41, 0.16, 0.36, -1.65, 0.32],
+  },
+];
+let queued = 0,
+  damageTime = 0;
+function queueStrike() {
+  queued = 0.32;
+  if (!attack) strike();
 }
 function strike() {
   if (
@@ -1812,13 +1905,14 @@ function strike() {
     climb ||
     block ||
     keys.has("KeyK") ||
-    energy < 12
+    energy < 8
   )
     return;
-  energy -= 12;
-  combo = comboTime > 0 ? (combo + 1) % 3 : 0;
-  comboTime = 0.92;
-  attack = 0.52;
+  queued = 0;
+  energy -= 8;
+  combo = comboTime > 0 ? (combo + 1) % moves.length : 0;
+  comboTime = moves[combo].duration + 0.74;
+  attack = moves[combo].duration;
   impact = true;
   effect(0.29, 980, 0.48);
   let a = living()[0];
@@ -1826,32 +1920,77 @@ function strike() {
     hero.root.rotation.y = atan2(p.x - a.p.x, p.z - a.p.z);
 }
 function connect() {
-  let a = living()[0];
-  if (!a || a.p.distanceTo(p) > 2.38) return;
-  let captain = a.id === 4;
-  if (a.stun <= 0 && a.recovery <= 0 && (captain || a.sequence % 2 === 0)) {
-    clash(a);
-    a.posture += combo === 2 ? 19 : 10;
-    if (a.posture >= 100) {
-      a.stun = 1.6;
-      a.windup = 0;
-      a.posture = 0;
-      flash("Guard broken • strike");
-    } else flash("Blocked");
+  const a = living()[0],
+    move = moves[combo];
+  if (!a) return;
+  if (a.p.distanceTo(p) > move.reach) {
+    flash("Move closer");
     return;
   }
-  a.hp = max(0, a.hp - (a.stun > 0 ? 2 : 1));
-  a.recoil = 0.21;
+  const open = a.stun > 0 || a.recovery > 0;
+  const defending = !open && !a.windup && (a.id === 4 || a.sequence % 2 === 0);
+  let damage = move.power + (a.stun > 0 ? 1 : 0);
+  if (defending) {
+    clash(a);
+    a.posture += combo === 3 ? 48 : 28;
+    damage = max(1, damage - 1);
+  }
+  const broken = a.posture >= 100;
+  if (broken) {
+    a.posture = 0;
+    a.stun = 1.25;
+    a.windup = 0;
+    damage++;
+  }
+  damage = min(a.hp, damage);
+  a.hp -= damage;
+  a.recoil = 0.22;
+  if (combo === 3 || (a.id !== 4 && combo >= 2)) {
+    a.windup = 0;
+    a.recovery = 0.36;
+  }
   effect(0.18, 240, 0.95);
-  flash(a.stun > 0 ? "Riposte" : "Cut");
   if (!a.hp) {
     a.fall = 0.001;
+    a.windup = a.follow = a.stun = 0;
     if (!living().length) {
       progress(stage + 1);
       energy = 100;
-      health = min(100, health + 25);
+      health = min(100, health + 40);
     }
   }
+  damageTime = a.hp ? 0.54 : 1.25;
+  $("damage").textContent = a.hp
+    ? (broken ? "Guard broken" : move.name) + "  −" + damage + " HP"
+    : a.name + " defeated";
+}
+function fallDown(a, dt) {
+  if (a.fall >= 1) return;
+  a.fall = min(1, a.fall + dt / (a.id === 4 ? 1.12 : 0.78));
+  const u = a.fall,
+    kneel = sin(PI * min(u / 0.77, 1)),
+    v = clamp((u - 0.19) / 0.81, 0, 1),
+    drop = v * v * (3 - 2 * v);
+  const { body, arms, legs, contact } = a.rig;
+  a.pose(clock, 0, 0, 0, false, false);
+  contact.visible = false;
+  body.position.y = 0.96 - 0.48 * kneel;
+  body.rotation.x = -0.53 * kneel;
+  a.head.rotation.x = -0.31 * kneel;
+  const side = a.id === 2 ? 1 : -1;
+  for (let i = 0; i < 2; i++) {
+    legs[i][0].rotation.x = (i ? 0.42 : 0.92) * kneel + 0.12 * drop;
+    legs[i][1].rotation.x = -(i ? 1.45 : 1.12) * kneel - 0.19 * drop;
+    arms[i][0].rotation.z = (i ? 1 : -1) * (0.3 + 0.79 * drop);
+    arms[i][0].rotation.x = 0.42 * kneel;
+    arms[i][1].rotation.x = 0.22;
+  }
+  a.blade.rotation.x = -0.42 - 1.1 * drop;
+  a.root.rotation.order = "YXZ";
+  a.root.rotation.x = ((a.id === 3 ? -1 : 1) * drop * PI) / 2;
+  a.root.rotation.z = side * 0.17 * kneel;
+  a.p.y =
+    height(a.p.x, a.p.z) + drop * (a.id === 3 ? 0.25 : 0.22) * a.root.scale.y;
 }
 function lose(reason) {
   panel(
@@ -1866,11 +2005,7 @@ function lose(reason) {
 function enemies(dt, guard) {
   for (let a of guards) {
     if (!a.hp) {
-      if (a.fall) {
-        a.fall = min(1, a.fall + dt * 1.8);
-        a.root.rotation.x = -a.fall * a.fall * 1.54;
-        a.p.y = a.fall * 0.23;
-      }
+      if (a.fall) fallDown(a, dt);
       continue;
     }
     let d = distance(a.p.x, a.p.z),
@@ -1947,6 +2082,8 @@ function enemies(dt, guard) {
             hit = 0.78;
             stagger = 0.28;
             attack = 0;
+            impact = false;
+            queued = 0;
             effect(0.3, 170, 1.1);
             if (health <= 0) {
               lose(
@@ -1969,6 +2106,17 @@ function enemies(dt, guard) {
       a.sweep,
       clamp(a.follow / 0.26, 0, 1),
     );
+    if (active && a.id === 3 && (swing || a.follow)) {
+      // The second guard uses a side cut instead of the vertical chop.
+      let arc = clamp(a.follow / 0.26, 0, 1) - swing;
+      a.rig.body.rotation.y = 0.92 * arc;
+      a.rig.arms[1][0].rotation.set(1.03, 0.68 * arc, 0.53);
+      a.blade.rotation.x = -1.44;
+    }
+    if (a.recoil) {
+      a.rig.body.rotation.x += a.recoil * 1.16;
+      a.head.rotation.x = a.recoil * 0.82;
+    }
     a.follow = max(0, a.follow - dt);
     a.root.rotation.z = -a.recoil * 0.82;
     if (a.stun) a.root.rotation.x = -0.28;
@@ -1996,7 +2144,7 @@ window.onkeydown = (e) => {
   keys.add(e.code);
   if (e.repeat) return;
   if (e.code === "KeyE") interact();
-  if (e.code === "KeyJ") strike();
+  if (e.code === "KeyJ") queueStrike();
   if (e.code === "KeyK" && !block) defendNow();
   if (e.code === "KeyQ") dodge();
   if (e.code === "KeyL") lock = !lock;
@@ -2019,7 +2167,7 @@ canvas.onmousedown = (e) => {
     block = true;
   } else {
     drag = true;
-    strike();
+    queueStrike();
   }
 };
 window.onmouseup = (e) => {
@@ -2131,6 +2279,10 @@ function update(dt) {
       o.userData.v.y -= dt * 17;
     });
   }
+  damageTime = max(0, damageTime - dt);
+  $("damage").style.opacity = min(1, damageTime * 6);
+  queued = max(0, queued - dt);
+  if (!attack && (queued || keys.has("KeyJ") || drag)) strike();
   let guard =
     (block || keys.has("KeyK")) &&
     energy > 2 &&
@@ -2199,7 +2351,12 @@ function update(dt) {
     if (!vertical && Math.floor(old / PI) !== Math.floor(stride / PI))
       effect(0.12, 230, 0.37);
     attack = max(0, attack - dt);
-    if (attack && attack <= 0.325 && impact) {
+    if (
+      impact &&
+      attack <= moves[combo].duration * (1 - moves[combo].hit) &&
+      !stagger &&
+      !evade
+    ) {
       impact = false;
       connect();
     }
@@ -2207,7 +2364,7 @@ function update(dt) {
       clock,
       vertical ? 1.15 : stride,
       min(1, vel.length() / 5),
-      sin((PI * attack) / 0.52),
+      0,
       guard,
       false,
       !!opponent && opponent.p.distanceTo(p) < 7,
@@ -2243,7 +2400,13 @@ function update(dt) {
   $("duel").hidden = !a || d > 12;
   if (a) {
     $("foe").textContent =
-      a.name + (a.id === 4 && a.hp <= 6 ? "  /  Fury" : "");
+      a.name +
+      "   " +
+      a.hp +
+      "/" +
+      a.maximum +
+      " HP" +
+      (a.id === 4 && a.hp <= 6 ? "  /  Fury" : "");
     $("life").style.width = (100 * a.hp) / a.maximum + "%";
     $("balance").style.width = a.posture + "%";
   }
@@ -2277,7 +2440,7 @@ function update(dt) {
   $("prompt").textContent = climb
     ? "Climbing"
     : living().length && d < 8
-      ? "J Strike   •   K Deflect   •   Q Dodge   •   L Lock " +
+      ? "Hold J / Click for combo   •   K Deflect   •   Q Dodge   •   L Lock " +
         (lock ? "on" : "off")
       : t && d <= 3.2
         ? prologue
@@ -2315,7 +2478,8 @@ const trails = [hero, ...guards].map((a) => {
     let on =
       mode === "play" &&
       (a === hero
-        ? attack > 0.075 && attack < 0.46
+        ? attack > 0.12 * moves[combo].duration &&
+          attack < 0.76 * moves[combo].duration
         : (a.windup > 0 && a.windup < 0.18) || a.follow > 0.11);
     if (!on) {
       ribbon.visible = false;

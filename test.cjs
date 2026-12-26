@@ -130,6 +130,102 @@ function run() {
   $("play").onclick();
   assert.equal(stage, 2);
   assert.equal(health, 100);
+  for (const fps of [24, 60, 120]) {
+    for (const input of ["keyboard", "mouse"]) {
+      for (const level of [2, 4]) {
+        checkpoint(level);
+        start();
+        assert.equal(guards[2].root.visible, level === 4);
+        const press = () =>
+          input === "keyboard"
+            ? window.onkeydown({ code: "KeyJ" })
+            : canvas.onmousedown({ button: 0 });
+        const release = () =>
+          input === "keyboard"
+            ? window.onkeyup({ code: "KeyJ" })
+            : window.onmouseup({ button: 0 });
+        const movesSeen = new Set();
+        let holding = false;
+        for (
+          let i = 0;
+          i < fps * 38 && stage === level && mode === "play";
+          i++
+        ) {
+          const a = living()[0];
+          yaw = atan2(a.p.x - p.x, p.z - a.p.z);
+          if (distance(a.p.x, a.p.z) > 1.88) {
+            if (holding) {
+              release();
+              holding = false;
+            }
+            keys.add("KeyW");
+          } else {
+            keys.delete("KeyW");
+            if (!holding) {
+              press();
+              holding = true;
+            }
+          }
+          update(1 / fps);
+          if (attack) movesSeen.add(combo);
+        }
+        release();
+        keys.clear();
+        console.log(
+          fps,
+          input,
+          level,
+          stage,
+          mode,
+          health,
+          guards.map((a) => a.hp),
+          movesSeen.size,
+        );
+        assert.equal(stage, level + 1);
+        assert.equal(mode, "play");
+        tick(90);
+        for (const a of guards.filter((g) =>
+          level === 4 ? g.id === 4 : g.id !== 4,
+        )) {
+          assert.equal(a.hp, 0);
+          assert.equal(a.fall, 1);
+          assert.ok(Math.abs(a.root.rotation.x) > 1.5);
+        }
+      }
+    }
+  }
+  // A miss must not damage the target, and a fresh guarded hit must cost HP.
+  checkpoint(4);
+  const captain = guards[2];
+  window.onkeydown({ code: "KeyJ" });
+  window.onkeyup({ code: "KeyJ" });
+  tick(34);
+  assert.equal(captain.hp, captain.maximum);
+  checkpoint(4);
+  p.set(captain.p.x, 0, captain.p.z + 1.6);
+  canvas.onmousedown({ button: 0 });
+  window.onmouseup({ button: 0 });
+  tick(14);
+  assert.equal(captain.hp, captain.maximum - 1);
+  assert.match($("damage").textContent, /−1 HP/);
+  tick(10);
+  assert.equal(captain.hp, captain.maximum - 1);
+  // Sample the actual weapon pose in each animation, including a thrust.
+  checkpoint(2);
+  const poses = new Set();
+  moves.forEach((move, i) => {
+    combo = i;
+    attack = move.duration * (1 - move.hit);
+    hero.pose(0, 0, 0, 0, false, false, true);
+    const tip = hero.blade.localToWorld(new V(0, 0.22, -1.13));
+    poses.add(
+      tip
+        .toArray()
+        .map((x) => x.toFixed(2))
+        .join(","),
+    );
+  });
+  assert.equal(poses.size, 4);
   console.log("Story, navigation, combat, checkpoint and retry passed");
 }
 eval(fs.readFileSync("game.js", "utf8") + "\n;(" + run.toString() + ")()");
