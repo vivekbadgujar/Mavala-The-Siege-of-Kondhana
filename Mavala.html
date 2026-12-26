@@ -300,7 +300,7 @@
         width: 72px;
         border-radius: 14px;
       }
-      #descentStart,
+      #watchStart, #descentStart,
       #defendStart,
       #rideStart {
         color: #ffce8e;
@@ -479,7 +479,7 @@
           margin: 3px 0;
         }
         #extra button,
-        #descentStart,
+        #watchStart, #descentStart,
         #defendStart,
         #rideStart {
           font-size: 10px;
@@ -582,7 +582,7 @@
         overflow-y: auto;
         justify-content: safe center;
       }
-      #descentStart {
+      #watchStart, #descentStart {
         border-bottom: 1px solid #b8895355;
       }
       #menu.orders p {
@@ -674,7 +674,7 @@ THE SOFTWARE.
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
       <button id="play" disabled>Begin story</button>
-      <button id="descentStart">The Descent · New mission</button
+      <button id="watchStart">The Missing Cart · V7 · Hard</button><button id="descentStart">The Descent</button
       ><button id="defendStart">Defend Swarajya</button
       ><button id="rideStart">Start from the horse mission</button>
       <div id="extra">
@@ -1686,7 +1686,7 @@ function actor(x, z, id = 0) {
       ],
       0.006,
     );
-    if (enemy || id === 0)
+    if (enemy || id <= 1)
       for (let k = 0; k < (id === 4 ? 4 : 2); k++)
         oval(
           body,
@@ -1816,7 +1816,13 @@ function actor(x, z, id = 0) {
     body.position.z = 0;
     body.rotation.z = 0;
     head.rotation.x = 0;
-    body.position.y = 0.97 + abs(cycle) * 0.055 + 0.006 * sin(3 * t);
+    const load = speed * cos(2 * stride - 0.34);
+    body.position.x = 0.032 * cycle;
+    body.rotation.z = -0.042 * cycle;
+    head.rotation.z = 0.032 * cycle;
+    body.position.y =
+      0.991 - 0.033 * load - 0.021 * (1 - speed) + 0.007 * sin(3 * t);
+    head.rotation.x = speed * 0.088 + 0.016 * load;
     body.rotation.x = -speed * 0.14;
     body.rotation.y =
       cycle * 0.106 + strike * (id === 0 && combo === 1 ? -0.95 : 0.91);
@@ -1827,9 +1833,11 @@ function actor(x, z, id = 0) {
     legs.forEach(([hip, knee], i) => {
       let s = i ? 1 : -1,
         step = cycle * s;
-      hip.rotation.x = step * 0.67 + (climb ? 0.6 : 0.04);
+      hip.rotation.x = step * (0.54 + 0.19 * speed) + (climb ? 0.6 : 0.04);
       knee.rotation.x =
-        -0.1 - max(0, cos(stride) * speed * s) * 0.94 - (climb ? 0.7 : 0);
+        -0.1 -
+        max(0, cos(stride - 0.21) * speed * s) * (0.67 + 0.43 * speed) -
+        (climb ? 0.7 : 0);
       let [a, b] = arms[i];
       a.rotation.x = climb
         ? 2.4 + step * 0.61
@@ -1899,6 +1907,19 @@ function actor(x, z, id = 0) {
       legs[0][0].rotation.x += 0.32 * sin(PI * u);
       legs[0][1].rotation.x -= 0.28 * sin(PI * u);
       arms[0][0].rotation.x = 0.52 - q[0] * 0.32;
+    }
+    if (id === 0 && !climb) {
+      const lunge =
+        attack > 0
+          ? sin(PI * clamp(attack / moves[combo].duration, 0, 1)) ** 2
+          : 0;
+      body.position.z -= 0.108 * lunge;
+      body.rotation.x -= 0.13 * lunge;
+      head.rotation.x += 0.09 * lunge;
+      if (vertical) {
+        legs[0][0].rotation.x += 0.49;
+        legs[1][1].rotation.x -= 0.66;
+      }
     }
     if (defend && dhal.parent !== arms[0][1]) {
       arms[0][1].add(dhal);
@@ -3072,14 +3093,16 @@ function villageStep() {
     const [x, z] = a.home;
     const t = clock * 0.85 + i * 2,
       near = distance(x, z) < 4;
-    const walk = i === 1 && !near ? 0.68 : 0;
+    const walk = near ? 0 : [0.42, 0.82, 0.35][i];
     a.p.x = x + walk * sin(t);
     a.p.y = height(a.p.x, z);
-    a.root.rotation.y = near
+    const facing = near
       ? atan2(a.p.x - p.x, z - p.z)
       : walk
         ? (-PI / 2) * Math.sign(cos(t))
         : sin(t) * 0.5;
+    const turn = facing - a.root.rotation.y;
+    a.root.rotation.y += atan2(sin(turn), cos(turn)) * 0.11;
     a.pose(clock, clock * 6, walk * abs(cos(t)), 0, false, false);
     a.rig.arms[0][0].rotation.x = near ? 0.86 + 0.32 * sin(clock * 3) : 0.23;
     a.head.rotation.x = near ? 0.095 * sin(clock * 4) : 0;
@@ -3122,6 +3145,7 @@ function speak() {
       : text,
     done ? "Return" : cta,
   );
+  if (stage === 16) $("watchStart").hidden = false;
 }
 $("descentStart").onclick = () => {
   checkpoint(10);
@@ -3135,12 +3159,181 @@ $("descentStart").onclick = () => {
   );
 };
 
+// A fictional return journey up the existing Kondhana road.
+const watch = () => stage >= 17 && stage <= 20;
+const chapters = [
+  [
+    "The last light",
+    "Soma counts the families twice. One cart is missing. ‘एकही माणूस मागे नको.’ Leave no one behind. Run uphill through all three gold markers before the trail goes dark.",
+    18,
+    [0, 56],
+  ],
+  [
+    "Cut the cordon",
+    "A strip of blue cloth hangs from a thorn. Ganu tied it there to mark the cart’s hiding place. Break the two-man cordon before the patrol returns.",
+    48,
+    [-2, 37],
+  ],
+  [
+    "The narrow road",
+    "The axle has split. Soma leads the children uphill on foot. Hold the gold circle for 12 seconds while they cross. Leaving it costs progress. ‘रास्ता खुला रखो!’",
+    36,
+    [2, 14],
+  ],
+  [
+    "Before the bell",
+    "The last child reaches the gate, clutching Ganu’s blue cloth. A captain and two guards still bar the way. Defeat all three before the gate shuts.",
+    85,
+    [0, 3],
+  ],
+];
+chapters.forEach(([name], i) => (missions[17 + i] = name));
+const marks = [
+  [-3, 38],
+  [3, 14],
+  [0, 3],
+];
+const band = [0xb64a23, 0x526849, 0x9c6e38, 0x426071].map((color, i) => {
+  const a = actor(0, 0, 1);
+  a.root.visible = false;
+  a.root.scale.setScalar(0.95 + 0.025 * i);
+  a.rig.weave.color.set(color);
+  // A blue ribbon identifies the search party.
+  const arm = a.rig.arms[i % 2][0];
+  cyl(arm, 0x29689b, 0, -0.14, 0, 0.09, 0.068, 0.09);
+  cyl(arm, brass, 0, -0.175, 0, 0.091, 0.009, 0.091);
+  return a;
+});
+const circle = mesh(
+  scene,
+  new T.RingGeometry(3.8, 4, 64),
+  new T.MeshBasicMaterial({ color: 0xffbb48, side: T.DoubleSide }),
+  0,
+  0,
+  0,
+);
+circle.rotation.x = -PI / 2;
+circle.visible = false;
+let remaining, markIndex, held;
+function setupWatch() {
+  const [, , limit, [x, z]] = chapters[stage - 17];
+  p.set(x, height(x, z), z);
+  remaining = limit;
+  markIndex = held = 0;
+  circle.position.set(2, 0, 12);
+  const edge = circle.geometry.attributes.position;
+  for (let j = 0; j < edge.count; j++)
+    edge.setZ(j, height(2 + edge.getX(j), 12 - edge.getY(j)) + 0.09);
+  edge.needsUpdate = true;
+  circle.geometry.computeBoundingSphere();
+  guards.forEach((a, i) => {
+    const [gx, gz] = [
+      [0, 0],
+      [0, 26],
+      [3, 6],
+      [0, -7],
+    ][stage - 17];
+    a.p.set(
+      gx + i * 2 - 1,
+      height(gx + i * 2 - 1, gz - i * (stage === 20 ? 6 : 2)),
+      gz - i * (stage === 20 ? 6 : 2),
+    );
+    a.maximum = [6, 7, 14][i];
+    a.hp = stage === 17 || (stage === 18 && i === 2) ? 0 : a.maximum;
+    a.root.visible = !!a.hp;
+    a.root.rotation.y = PI;
+  });
+  band.forEach((a, i) => {
+    const bx = x + (i % 2 ? 1 : -1) * (1.6 + i * 0.23),
+      bz = z + 1 + Math.floor(i / 2) * 1.6;
+    a.p.set(bx, height(bx, bz), bz);
+    a.phase = i;
+    a.wait = i * 0.6;
+    a.root.rotation.y = 0;
+  });
+}
+function briefing(n) {
+  checkpoint(n);
+  const [title, line, limit] = chapters[n - 17];
+  panel(
+    "watch",
+    "FICTIONAL EPILOGUE   /   HARD   " + (n - 16) + " OF 4",
+    title.toUpperCase(),
+    "The Missing Cart   ·   " + limit + " seconds",
+    line,
+    "Move out",
+  );
+}
+$("watchStart").onclick = () => briefing(17);
+function watchStep(dt) {
+  remaining -= dt;
+  if (remaining <= 0)
+    return lose("Time ran out. Regroup and try the crossing again.");
+  if (stage === 17 && distance(...marks[markIndex]) < 3) {
+    if (++markIndex === 3) return briefing(18);
+    flash("Trail marked  ·  " + markIndex + "/3");
+  }
+  if (stage === 19) {
+    held = clamp(held + dt * (distance(2, 12) <= 4 ? 1 : -0.6), 0, 12);
+    if (held >= 12) return briefing(20);
+  }
+  if ((stage === 18 || stage === 20) && !living().length) {
+    if (stage === 18) return briefing(19);
+    checkpoint(16);
+    ringBell();
+    return panel(
+      "watch",
+      "THE MISSING CART   /   COMPLETE",
+      "ALL ACCOUNTED FOR",
+      "Lower village · Dawn",
+      "Ganu knots the blue cloth around the bell rope. This time Soma counts every family. ‘सगळे सुखरूप आहेत.’ Everyone is safe. Keshav passes the rope to the youngest child, and the valley answers.",
+      "Explore the village",
+    );
+  }
+  const foes = living();
+  band.forEach((a, i) => {
+    const foe = foes.length > 1 ? foes[1 + (i % (foes.length - 1))] : null;
+    const x = foe ? foe.p.x : p.x + (i % 2 ? 1 : -1) * (1.5 + i * 0.32),
+      z = foe ? foe.p.z : p.z + 1.8 + Math.floor(i / 2) * 1.6;
+    const dx = x - a.p.x,
+      dz = z - a.p.z,
+      d = hypot(dx, dz);
+    const step = min(dt * 6.9, max(0, d - (foe ? 1.45 : 0.18)));
+    if (d > 0.2) {
+      const angle = atan2(-dx, -dz) - a.root.rotation.y;
+      a.root.rotation.y += atan2(sin(angle), cos(angle)) * min(1, dt * 9);
+    }
+    const nx = a.p.x + (dx * step) / (d || 1),
+      nz = a.p.z + (dz * step) / (d || 1);
+    if (free(nx, a.p.z)) a.p.x = nx;
+    if (free(a.p.x, nz)) a.p.z = nz;
+    a.p.y = height(a.p.x, a.p.z);
+    a.phase += step * 2;
+    a.wait = max(0, a.wait - dt);
+    if (foe && d < 2 && a.wait <= 0) {
+      if (i === 0 || i === 1) foe.hp = max(1, foe.hp - 1);
+      foe.posture = min(100, foe.posture + 16);
+      a.wait = 2.6;
+    }
+    a.pose(
+      clock + i,
+      a.phase,
+      min(1, step / (dt * 5 || 1)),
+      foe && d < 2 && a.wait > 2 ? sin(((2.6 - a.wait) * PI) / 0.6) : 0,
+      false,
+      false,
+      !!foe,
+    );
+  });
+}
+
 const saveKey = "mavala.chapter1.v2";
 function readSave() {
   try {
     let n = Number(localStorage.getItem(saveKey));
     return [
-      -5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      -5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+      18, 19, 20,
     ].includes(n)
       ? n
       : 0;
@@ -3150,8 +3343,10 @@ function readSave() {
 }
 function progress(n) {
   stage = n;
-  village.visible = descending();
-  scout.root.visible = !descending();
+  village.visible = descending() || watch();
+  circle.visible = n === 19;
+  band.forEach((a) => (a.root.visible = watch()));
+  scout.root.visible = !descending() && !watch();
   prologue = n === -1 || n === -2;
   rajgad.visible = prologue;
   kondhana.visible = !prologue;
@@ -3250,6 +3445,7 @@ function checkpoint(n) {
   banner.visible = stage >= 6;
   if (defendingFort()) deployRaid(n);
   if (descending()) setupDescent();
+  if (watch()) setupWatch();
 }
 function effect(duration, freq, gain = 0.18) {
   if (!sound) return;
@@ -3275,7 +3471,8 @@ function stopKeys() {
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
-  $("descentStart").hidden =
+  $("watchStart").hidden =
+    $("descentStart").hidden =
     $("rideStart").hidden =
     $("defendStart").hidden =
       true;
@@ -3319,6 +3516,7 @@ $("play").onclick = () => {
   }
   if (mode === "title") {
     let n = readSave();
+    if (n >= 17) return briefing(n);
     checkpoint(n === 7 ? 0 : n || -1);
   }
   if (mode === "lost") checkpoint(stage === 3 ? 2 : stage);
@@ -3359,13 +3557,16 @@ function living() {
     .filter(
       (a, i) =>
         a.hp > 0 &&
-        (stage === 10 + i ||
+        (watch() ||
+          stage === 10 + i ||
           defendingFort() ||
           (stage === 2 ? i < 2 : stage === 4 && i === 2)),
     )
     .sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p));
 }
 function target() {
+  if (stage === 17) return marks[markIndex];
+  if (stage === 19) return [2, 12];
   if (descending() && stage >= 13) {
     const a = localTarget();
     return [a.p.x, a.p.z];
@@ -3376,6 +3577,7 @@ function target() {
   return a ? [a.p.x, a.p.z] : points[stage];
 }
 function interact() {
+  if (watch()) return;
   if (descending()) {
     speak();
     return;
@@ -3496,7 +3698,7 @@ function defendNow() {
   }
 }
 function dodge() {
-  if (mounted || stage <= -3 || stage >= 13) return;
+  if (mounted || stage <= -3 || (stage >= 13 && stage <= 17)) return;
   if (evade || attack > 0.27 || energy < 21 || climb || stagger || vertical)
     return;
   const lateral = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
@@ -3572,7 +3774,7 @@ function queueStrike() {
   if (!attack) strike();
 }
 function strike() {
-  if (mounted || stage <= -3 || stage >= 13) return;
+  if (mounted || stage <= -3 || (stage >= 13 && stage <= 17)) return;
   if (
     attack ||
     evade ||
@@ -3628,7 +3830,7 @@ function connect() {
   if (!a.hp) {
     a.fall = 0.001;
     a.windup = a.follow = a.stun = 0;
-    if (!living().length && !defendingFort()) {
+    if (!living().length && !defendingFort() && !watch()) {
       progress(stage + 1);
       energy = 100;
       health = min(100, health + 40);
@@ -3775,7 +3977,8 @@ function enemies(dt, guard) {
         }
       }
     }
-    if (defendingFort() || descending()) a.p.y = height(a.p.x, a.p.z);
+    if (defendingFort() || descending() || watch())
+      a.p.y = height(a.p.x, a.p.z);
     a.pose(
       clock,
       a.phase,
@@ -3882,7 +4085,7 @@ window.onmousemove = (e) => {
   }
 };
 function free(x, z) {
-  if (descending()) {
+  if (descending() || watch()) {
     if (huts.some(([a, b, w, d]) => abs(x - a) < w && abs(z - b) < d))
       return false;
     if (stage <= 12 && z > roadStops[stage - 10][1] + 3) return false;
@@ -3928,7 +4131,8 @@ function drawMap() {
     g.arc(x, z, 1.9, 0, PI * 2);
     g.fill();
   }
-  if (descending()) {
+  if (watch()) for (const a of band) dot(a.p.x, a.p.z, "#76ccff");
+  if (descending() || watch()) {
     for (const [x, z, w, d] of huts) g.fillRect(x - w, z - d, 2 * w, 2 * d);
     for (const a of residents) dot(a.p.x, a.p.z, "#8fe5c2");
   }
@@ -4106,6 +4310,7 @@ function update(dt) {
     if (evade) hero.root.position.y -= 0.125 * sin((evade * PI) / 0.46);
     enemies(dt, guard);
   }
+  if (watch() && mode === "play") watchStep(dt);
   raidStep(dt);
   if (mode !== "play") return;
   fieldStep(dt);
@@ -4228,6 +4433,25 @@ function update(dt) {
   else if (stage === -5) $("prompt").textContent = "";
   else if (canRide() && mounted) $("prompt").textContent = "H   Dismount";
   touchUI(d);
+  if (watch()) {
+    $("chapter").textContent = stage - 16 + "/4 · " + chapters[stage - 17][0];
+    $("task").textContent =
+      (stage === 17
+        ? "Reach markers " + markIndex + "/3"
+        : stage === 19
+          ? "Hold circle " + Math.floor(held) + "/12"
+          : living().length + " enemies") +
+      " · " +
+      Math.ceil(remaining) +
+      " s";
+    $("prompt").textContent =
+      stage === 17
+        ? "Follow the gold marker"
+        : stage === 19
+          ? "Stay within 4 m"
+          : "Break their guard · Your squad assists";
+    $("use").hidden = true;
+  }
   if (descending() && stage >= 13)
     $("prompt").textContent =
       d <= 3.2
@@ -4361,6 +4585,14 @@ function frame(dt) {
       hero.root.visible = false;
       a.root.rotation.y = 0;
     }
+  }
+  if (watch()) villageStep();
+  if (mode === "watch") {
+    camera.position.set(p.x + 3.5 * sin(clock * 0.32), p.y + 2.2, p.z - 3.8);
+    camera.lookAt(p.x, p.y + 1.2, p.z + 1);
+    hero.pose(clock, 0, 0, 0, false, false);
+    if (watch())
+      band.forEach((a, i) => a.pose(clock + i, 0, 0, 0, false, false, true));
   }
   sky.position.copy(camera.position);
   dust.position.set(sin(clock * 0.24) * 4, sin(clock * 0.33), 0);

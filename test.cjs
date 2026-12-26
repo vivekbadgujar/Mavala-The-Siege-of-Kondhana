@@ -76,7 +76,7 @@ function run() {
         }
       } else {
         block = false;
-        if (d > 1.9) keys.add("KeyW");
+        if (d > 1.9 && prev !== 19) keys.add("KeyW");
         else if (a.stun > 0.22 || a.recovery > 0.25) strike();
       }
       tick(1);
@@ -86,7 +86,7 @@ function run() {
     if (prev === 4) assert.ok(dodges > 0);
     console.log(prev, stage, mode, health, deflections, dodges);
     keys.clear();
-    assert.equal(stage, prev === 9 ? 6 : prev + 1);
+    assert.equal(stage, prev === 20 ? 16 : prev === 9 ? 6 : prev + 1);
   }
   $("play").onclick();
   assert.equal(mode, "play");
@@ -355,6 +355,34 @@ function run() {
     );
   });
   assert.equal(poses.size, 4);
+  $("watchStart").onclick();
+  frame(1 / 60);
+  assert.equal(stage, 17);
+  assert.ok(camera.position.toArray().every(Number.isFinite));
+  assert.equal(band.filter((a) => a.root.visible).length, 4);
+  start();
+  tick(1100);
+  assert.equal(mode, "lost");
+  $("play").onclick();
+  approach(...marks[0]);
+  approach(...marks[1]);
+  keys.add("KeyW");
+  yaw = atan2(-p.x, p.z - 3);
+  tick(200);
+  keys.clear();
+  assert.equal(stage, 18);
+  start();
+  frame(1 / 60);
+  fight();
+  start();
+  frame(1 / 60);
+  fight();
+  start();
+  frame(1 / 60);
+  fight();
+  frame(1 / 60);
+  assert.equal(readSave(), 16);
+  assert.equal(mode, "watch");
   console.log("Story, navigation, combat, checkpoint and retry passed");
 }
 eval(fs.readFileSync("game.js", "utf8") + "\n;(" + run.toString() + ")()");

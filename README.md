@@ -6,6 +6,25 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
+## V7 · The Missing Cart
+
+**Game developer and project owner · Vivek Badgujar**
+
+After the warning in *The Descent*, Soma discovers that one family is missing. Keshav and four Mavlas retrace the mountain road. This optional epilogue, its characters and its Marathi and Hindi dialogue are fictional. Choose **The Missing Cart** on the title screen or after warning Patil. Starting it replaces the current checkpoint.
+
+| Mission | Objective | Limit |
+| --- | --- | --- |
+| The Last Light | Follow three markers uphill | 18 s |
+| Cut the Cordon | Defeat two patrolmen | 48 s |
+| The Narrow Road | Hold the circle for 12 seconds. Leaving costs progress. | 36 s |
+| Before the Bell | Defeat the guards and captain | 85 s |
+
+The squad pressures secondary opponents and leaves the finishing blow to the player. Blue dots track allies on the map. Each briefing saves a checkpoint. Victory brings Keshav back to the village.
+
+The procedural rig combines weight shifts, head stabilization, knee flexion and a forward sword lunge. The village residents turn toward the player and walk near their homes. The game remains a stylized WebGL prototype.
+
+Run `node test.cjs` and `TOUCH=1 node test.cjs` to simulate the campaign with a mock renderer. These tests cover progression, combat, timeout and retry. Check rendering and input on real devices separately. Run `python pack.py` to regenerate the portable HTML.
+
 ## The Descent · A separate mission
 
 Choose **The Descent** on the title screen to start inside Kalyan Darwaza. Starting the mission replaces the active checkpoint. The opening letter imagines counsel from Chhatrapati Shivaji Maharaj. Its wording and the events of this chapter are fictional.
