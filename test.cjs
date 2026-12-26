@@ -296,6 +296,33 @@ function run() {
       }
     }
   }
+  $("descentStart").onclick();
+  assert.equal(mode, "orders");
+  assert.equal(stage, 10);
+  start();
+  for (let i = 10; i <= 12; i++) {
+    assert.equal(readSave(), i);
+    assert.equal(living().length, 1);
+    fight();
+  }
+  assert.equal(stage, 13);
+  assert.ok(!free(8.5, 44));
+  for (let i = 0; i < 3; i++) {
+    checkpoint(13 + i);
+    start();
+    const a = localTarget();
+    approach(a.p.x, a.p.z);
+    $("use").onpointerdown(touch(8));
+    $("use").onpointerup(touch(8));
+    assert.equal(mode, "conversation");
+    assert.equal(readSave(), 14 + i);
+    start();
+  }
+  checkpoint(16);
+  assert.ok(village.visible);
+  assert.equal(living().length, 0);
+  checkpoint(8);
+  assert.ok(!village.visible);
   // A miss must not damage the target, and a fresh guarded hit must cost HP.
   checkpoint(4);
   const captain = guards[2];

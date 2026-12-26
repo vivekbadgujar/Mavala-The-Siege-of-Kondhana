@@ -6,6 +6,12 @@
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
 
+## The Descent · A separate mission
+
+Choose **The Descent** on the title screen to start inside Kalyan Darwaza. Starting the mission replaces the active checkpoint. The opening letter imagines counsel from Chhatrapati Shivaji Maharaj. Its wording and the events of this chapter are fictional.
+
+Follow the lanterns downhill. Draw the scout, swordsman and officer into separate fights along the path. Each cleared encounter saves a checkpoint. In the village, find Ganu at the kiln, Soma near the well and Patil at the bell. Get within three metres and press **E** or tap **Use**. When the warning bell rings, the lane stays open for exploration and further conversations.
+
 ## Defend Swarajya
 
 Select **Defend Swarajya · New mission** on the title screen, or continue after raising the standard at Kondhana. Starting this mission replaces the active checkpoint.
@@ -81,7 +87,7 @@ python pack.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test checks cinematic progression, skipping, a gate breach, both defence waves, touch gestures, mounted travel, patrol detection, lantern input, mission retries, departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
+Open [localhost](http://127.0.0.1:8000/) to develop with index.html and game.js. The combat tests check keyboard and mouse inputs at simulated 24, 60 and 120 FPS, distinct blade positions, misses, guarded damage and enemy defeats. The smoke test checks downhill combat, conversations and village collision as well as cinematic progression, skipping, a gate breach, both defence waves, touch gestures, mounted travel, patrol detection, lantern input, mission retries, departure, climbing, deflections, dodges, the ending, gate timeout and checkpoint recovery with the renderer stubbed. It does not measure GPU performance. The bundled Three.js r160 classic build is deprecated upstream. See [its MIT license](THREE-LICENSE.txt).
 
 To recreate the shield, run `blender -b -P dhal.py` using Blender 4.3, then `magick dhal.png -resize 512 -quality 83 dhal.jpg`. Rebuild with pack.py after editing source or art.
 

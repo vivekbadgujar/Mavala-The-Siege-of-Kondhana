@@ -300,6 +300,7 @@
         width: 72px;
         border-radius: 14px;
       }
+      #descentStart,
       #defendStart,
       #rideStart {
         color: #ffce8e;
@@ -478,6 +479,7 @@
           margin: 3px 0;
         }
         #extra button,
+        #descentStart,
         #defendStart,
         #rideStart {
           font-size: 10px;
@@ -575,6 +577,36 @@
         background: #000a;
         font-size: 12px;
       }
+
+      #menu {
+        overflow-y: auto;
+        justify-content: safe center;
+      }
+      #descentStart {
+        border-bottom: 1px solid #b8895355;
+      }
+      #menu.orders p {
+        background: linear-gradient(110deg, #ffe1a8, #c99960);
+        padding: 20px;
+        color: #392014;
+        border-left: 4px double #872f19;
+        font-style: italic;
+        box-shadow: 0 6px 25px #0007;
+        text-shadow: none;
+      }
+      #menu.conversation h1,
+      #menu.orders h1 {
+        font-size: clamp(28px, 6vw, 78px);
+      }
+      @media (max-width: 600px) {
+        #menu.conversation,
+        #menu.orders {
+          justify-content: safe flex-end;
+        }
+        #menu.orders p {
+          padding: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -618,7 +650,8 @@
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
       <button id="play" disabled>Begin story</button>
-      <button id="defendStart">Defend Swarajya · New mission</button
+      <button id="descentStart">The Descent · New mission</button
+      ><button id="defendStart">Defend Swarajya</button
       ><button id="rideStart">Start from the horse mission</button>
       <div id="extra">
         <button id="quality">Graphics · High</button
@@ -632,6 +665,6 @@
       <button id="skip">Skip ▸</button>
     </section>
     <script src="three.min.js"></script>
-    <script src="game.js?v=5"></script>
+    <script src="game.js?v=6"></script>
   </body>
 </html>

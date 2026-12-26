@@ -300,6 +300,7 @@
         width: 72px;
         border-radius: 14px;
       }
+      #descentStart,
       #defendStart,
       #rideStart {
         color: #ffce8e;
@@ -478,6 +479,7 @@
           margin: 3px 0;
         }
         #extra button,
+        #descentStart,
         #defendStart,
         #rideStart {
           font-size: 10px;
@@ -575,6 +577,36 @@
         background: #000a;
         font-size: 12px;
       }
+
+      #menu {
+        overflow-y: auto;
+        justify-content: safe center;
+      }
+      #descentStart {
+        border-bottom: 1px solid #b8895355;
+      }
+      #menu.orders p {
+        background: linear-gradient(110deg, #ffe1a8, #c99960);
+        padding: 20px;
+        color: #392014;
+        border-left: 4px double #872f19;
+        font-style: italic;
+        box-shadow: 0 6px 25px #0007;
+        text-shadow: none;
+      }
+      #menu.conversation h1,
+      #menu.orders h1 {
+        font-size: clamp(28px, 6vw, 78px);
+      }
+      @media (max-width: 600px) {
+        #menu.conversation,
+        #menu.orders {
+          justify-content: safe flex-end;
+        }
+        #menu.orders p {
+          padding: 12px;
+        }
+      }
     </style>
   <!--
 The MIT License
@@ -642,7 +674,8 @@ THE SOFTWARE.
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
       <button id="play" disabled>Begin story</button>
-      <button id="defendStart">Defend Swarajya · New mission</button
+      <button id="descentStart">The Descent · New mission</button
+      ><button id="defendStart">Defend Swarajya</button
       ><button id="rideStart">Start from the horse mission</button>
       <div id="extra">
         <button id="quality">Graphics · High</button
@@ -1399,7 +1432,7 @@ function sculpt(body, id) {
     let X = s * (id === 1 ? 0.049 : 0.045);
     oval(h, skin, s * 0.119, -0.016, 0, 0.022, 0.044, 0.021);
     oval(h, 0x713c2a, s * 0.127, -0.015, -0.013, 0.011, 0.026, 0.01);
-    if (id < 2 || id === 4)
+    if (id < 2 || id >= 5 || id === 4)
       mesh(
         h,
         new T.TorusGeometry(0.015, 0.003, 8, 18),
@@ -1446,7 +1479,9 @@ function sculpt(body, id) {
         ],
         0.016,
       );
-    const tip = [-0.048, -0.101, -0.036, -0.091, -0.054][id];
+    const tip = [
+      -0.048, -0.101, -0.036, -0.091, -0.054, -0.072, -0.048, -0.094,
+    ][id];
     cord(
       h,
       hair,
@@ -1459,7 +1494,7 @@ function sculpt(body, id) {
       id === 2 ? 0.006 : 0.011,
     );
   }
-  if (id < 2) {
+  if (id < 2 || id >= 5) {
     oval(h, 0xb63712, 0, 0.069, -0.134, 0.005, 0.019, 0.002);
     oval(h, belt, 0, 0.142, 0, 0.159, 0.102, 0.176);
     for (let i = 0; i < 7; i++) {
@@ -1546,7 +1581,7 @@ function actor(x, z, id = 0) {
     arms = [],
     legs = [];
   const [name, skin, hair, cloth, belt] = cast[id],
-    enemy = id >= 2;
+    enemy = id >= 2 && id < 5;
   root.scale.setScalar(cast[id][9]);
 
   const taper = (p, c, y, top, base, h, d) =>
@@ -1883,7 +1918,7 @@ function actor(x, z, id = 0) {
     name,
     id,
     blade,
-    rig: { body, arms, legs, contact, weave },
+    rig: { body, arms, legs, contact, weave, dhal },
     p: root.position,
     hp: 3,
     wait: 0.7,
@@ -2803,17 +2838,320 @@ function raidStep(dt) {
   }
 }
 
+// The descent shares the fort terrain. Village collision and actors belong only to this chapter.
+const descending = () => stage >= 10 && stage <= 16;
+const village = group(scene),
+  huts = [],
+  residents = [];
+village.visible = false;
+const lampGlow = new T.MeshBasicMaterial({ color: 0xffbc58 });
+function house(x, z, side, tint) {
+  const h = group(village, x, height(x, z), z);
+  h.rotation.y = (-side * PI) / 2;
+  huts.push([x, z, 2.65, 3.18]);
+  box(h, 0x514339, 0, -0.46, 0, 5.95, 1.55, 4.75);
+  box(h, tint, 0, 1.49, 0, 5.7, 2.54, 4.4);
+  for (let sign of [-1, 1]) {
+    box(h, 0x813926, 0, 3.17, sign * 1.36, 6.48, 0.18, 3.08).rotation.x =
+      sign * 0.44;
+    for (let j = -8; j <= 8; j++)
+      box(
+        h,
+        0x9c482e,
+        j * 0.38,
+        3.26,
+        sign * 1.36,
+        0.074,
+        0.084,
+        3.06,
+      ).rotation.x = sign * 0.44;
+    box(h, wood, sign * 2.65, 1.37, 2.48, 0.15, 2.8, 0.15);
+    box(h, wood, sign * 1.71, 1.67, 2.23, 1.15, 1.07, 0.09);
+    box(h, lampGlow, sign * 1.71, 1.67, 2.29, 0.88, 0.79, 0.05);
+    for (let j = -1; j <= 1; j++)
+      box(h, wood, sign * 1.71 + j * 0.24, 1.67, 2.34, 0.052, 0.84, 0.045);
+  }
+  box(h, wood, 0, 3.91, 0, 6.54, 0.2, 0.22);
+  box(h, wood, 0, 1.3, 2.23, 1.36, 2.18, 0.14);
+  box(h, 0x211915, 0, 1.25, 2.31, 1.05, 1.99, 0.055);
+  box(h, 0x685345, 0, 0.06, 2.59, 1.93, 0.49, 0.87);
+  for (let j = 0; j < 3; j++)
+    oval(h, 0xab5636, 1.1 + j * 0.45, 0.48, 2.61, 0.21, 0.3, 0.2);
+}
+for (let s of [-1, 1])
+  for (let i = 0; i < 3; i++)
+    house(
+      8.5 * s,
+      43 + i * 8 + s,
+      s,
+      [0xd8a669, 0xc3794f, 0xd3b888][(i + (s > 0 ? 1 : 0)) % 3],
+    );
+const kiln = group(village, -4.6, height(-4.6, 41), 41);
+huts.push([-4.6, 41, 1.15, 1.15]);
+cyl(kiln, 0x9c5234, 0, 0.09, 0, 0.91, 1.24, 0.91);
+oval(kiln, 0xc07142, 0, 0.7, 0, 0.91, 0.62, 0.91);
+cyl(kiln, 0x633c2f, 0, 1.41, 0, 0.22, 0.54, 0.22);
+oval(kiln, 0x36241d, 0.83, 0.36, 0, 0.14, 0.42, 0.42);
+oval(kiln, lampGlow, 0.91, 0.28, 0, 0.12, 0.23, 0.3);
+for (let side of [-1, 1]) {
+  for (let j = 0; j < 7; j++) {
+    const z = 14 + j * 3.3,
+      x = side * 5.9 + 3 * sin(z * 0.12);
+    for (let k = 0; k < 3; k++)
+      oval(
+        village,
+        0x605954,
+        x + 0.15 * k,
+        height(x, z + k) - 0.28,
+        z + k,
+        1,
+        0.65 + k * 0.2,
+        0.9,
+      );
+  }
+}
+function ringBell() {
+  if (!sound) return;
+  for (const hz of [485, 985, 1430]) {
+    const o = sound.createOscillator(),
+      gain = sound.createGain();
+    o.frequency.value = hz;
+    gain.gain.setValueAtTime(0.065, sound.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, sound.currentTime + 2);
+    o.connect(gain).connect(sound.destination);
+    o.start();
+    o.stop(sound.currentTime + 2);
+  }
+}
+
+const well = group(village, 3.6, height(3.6, 52), 52);
+huts.push([3.6, 52, 1.39, 1.39]);
+cyl(well, 0x69615a, 0, -0.1, 0, 1.06, 1.74, 1.06);
+cyl(well, 0x17363a, 0, 0.78, 0, 0.86, 0.04, 0.86);
+for (let i = 0; i < 14; i++) {
+  const a = (i * PI) / 7;
+  box(
+    well,
+    0x897567,
+    0.96 * sin(a),
+    0.89,
+    0.96 * cos(a),
+    0.415,
+    0.23,
+    0.28,
+  ).rotation.y = a;
+}
+for (const s of [-1, 1]) box(well, wood, s * 0.93, 1.54, 0, 0.14, 2.48, 0.15);
+box(well, wood, 0, 2.76, 0, 2.36, 0.14, 0.2);
+cyl(well, 0x996739, 0, 1.97, 0, 0.024, 1.55, 0.024);
+cyl(well, wood, 0, 1.22, 0, 0.21, 0.34, 0.21);
+for (let z of [12, 23, 34, 43, 50, 58]) {
+  const x = z < 40 ? 3 * sin(z * 0.12) + 2.8 : -4.65;
+  const post = group(village, x, height(x, z), z);
+  cyl(post, wood, 0, 0.87, 0, 0.065, 1.86, 0.065);
+  box(post, lampGlow, 0, 1.92, 0, 0.27, 0.38, 0.27);
+  box(post, wood, 0, 2.14, 0, 0.4, 0.07, 0.4);
+  if (z >= 43) place(post, new T.PointLight(0xffb459, 1.45, 8), 0, 1.9, 0);
+}
+const villageLight = new T.HemisphereLight(0xffe0b2, 0xd79c84, 0.67);
+village.add(villageLight);
+cast.push(
+  [
+    "Ganu",
+    0xad6242,
+    0x281715,
+    0xc07736,
+    0xe1c495,
+    0.083,
+    0.014,
+    0.043,
+    0.035,
+    0.99,
+  ],
+  [
+    "Soma",
+    0x965738,
+    0x241911,
+    0x46817b,
+    0x9d3026,
+    0.069,
+    0.003,
+    0.049,
+    0.011,
+    1.04,
+  ],
+  [
+    "Patil",
+    0xb0764d,
+    0xb6aea2,
+    0xe7d6af,
+    0xb45d20,
+    0.092,
+    0.008,
+    0.052,
+    0.085,
+    0.94,
+  ],
+);
+const conversations = [
+  [
+    "Ganu",
+    "The potter",
+    "I spotted the patrol from my kiln. Soma is gathering the last grain sacks near the well. Tell him the road to the fort is clear.",
+    "Find Soma",
+  ],
+  [
+    "Soma",
+    "The farmer",
+    "The grain can wait. I’ll take the families up the trail. Patil is at the far end of the lane. Tell him to ring the bell.",
+    "Find Patil",
+  ],
+  [
+    "Patil",
+    "The village head",
+    "Hear that bell? Every household knows to leave by the upper path. You gave us time to get everyone out. The village will remember.",
+    "Explore the village",
+  ],
+];
+for (const [i, [x, z]] of [
+  [-3, 43],
+  [2, 49],
+  [-1, 58],
+].entries()) {
+  const a = actor(x, z, i + 5);
+  village.add(a.root);
+  a.blade.visible = a.rig.dhal.visible = false;
+  a.home = [x, z];
+  residents.push(a);
+}
+const bell = group(village, -2.8, height(-2.8, 58), 58);
+box(bell, wood, -0.6, 1.35, 0, 0.13, 2.9, 0.13);
+box(bell, wood, 0, 2.73, 0, 1.45, 0.12, 0.14);
+const chime = group(bell, 0, 2.7, 0);
+mesh(chime, new T.CylinderGeometry(0.13, 0.38, 0.49, 16), brass, 0, -0.35, 0);
+oval(chime, brass, 0, -0.65, 0, 0.078, 0.107, 0.078);
+let talking = -1;
+const roadStops = [
+  [1.6, 10],
+  [0.3, 25],
+  [-2.8, 38],
+];
+const descentSpawns = [
+  [0, -4],
+  [2, 12],
+  [0, 26],
+  [0, 39],
+  [0, 44],
+  [0, 50],
+  [0, 56],
+];
+const directions = [
+  "Clear the Mughal scout at the gate",
+  "Break the hillside ambush",
+  "Defeat the officer at the village",
+  "Speak to Ganu by the kiln",
+  "Find Soma near the well",
+  "Warn Patil at the bell",
+  "Explore the village",
+];
+directions.forEach((line, i) => (missions[10 + i] = line));
+function setupDescent() {
+  yaw = PI;
+  hero.root.rotation.y = PI;
+  guards.forEach((a, i) => {
+    const [x, z] = roadStops[i];
+    a.p.set(x, height(x, z), z);
+    a.root.rotation.y = 0;
+    a.name = ["Mughal scout", "Hill swordsman", "Mughal officer"][i];
+    a.hp = stage <= 10 + i ? a.maximum : 0;
+    a.root.visible = !!a.hp;
+  });
+}
+function villageStep() {
+  residents.forEach((a, i) => {
+    const [x, z] = a.home;
+    const t = clock * 0.85 + i * 2,
+      near = distance(x, z) < 4;
+    const walk = i === 1 && !near ? 0.68 : 0;
+    a.p.x = x + walk * sin(t);
+    a.p.y = height(a.p.x, z);
+    a.root.rotation.y = near
+      ? atan2(a.p.x - p.x, z - p.z)
+      : walk
+        ? (-PI / 2) * Math.sign(cos(t))
+        : sin(t) * 0.5;
+    a.pose(clock, clock * 6, walk * abs(cos(t)), 0, false, false);
+    a.rig.arms[0][0].rotation.x = near ? 0.86 + 0.32 * sin(clock * 3) : 0.23;
+    a.head.rotation.x = near ? 0.095 * sin(clock * 4) : 0;
+  });
+  chime.rotation.z = stage === 16 ? 0.47 * sin(clock * 5) : 0;
+}
+function localTarget() {
+  return stage === 16
+    ? residents.reduce((a, b) =>
+        a.p.distanceTo(p) < b.p.distanceTo(p) ? a : b,
+      )
+    : residents[stage - 13];
+}
+function speak() {
+  if (stage < 13) return;
+  const a = localTarget();
+  if (distance(a.p.x, a.p.z) > 3.2) return;
+  talking = residents.indexOf(a);
+  const [name, role, text, cta] = conversations[talking];
+  const done = stage === 16;
+  if (!done) {
+    progress(stage + 1);
+    if (stage === 16) ringBell();
+  }
+  panel(
+    "conversation",
+    role,
+    name.toUpperCase(),
+    done
+      ? "The lower village"
+      : stage === 16
+        ? "The road is safe"
+        : "The warning",
+    done
+      ? [
+          "My kiln will still be here when we return.",
+          "We can sow again after the rains.",
+          "You kept the upper trail open. Thank you, Keshav.",
+        ][talking]
+      : text,
+    done ? "Return" : cta,
+  );
+}
+$("descentStart").onclick = () => {
+  checkpoint(10);
+  panel(
+    "orders",
+    "Fictional dispatch  /  Kondhana",
+    "THE DESCENT",
+    "Counsel from Chhatrapati Shivaji Maharaj",
+    "Keshav, look down from the gate. Every lamp is a family. Draw the soldiers up the narrow path one at a time. Keep the road open, then carry word to the village. Victory means bringing our people home.",
+    "Descend to the village",
+  );
+};
+
 const saveKey = "mavala.chapter1.v2";
 function readSave() {
   try {
     let n = Number(localStorage.getItem(saveKey));
-    return [-5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6, 8, 9].includes(n) ? n : 0;
+    return [
+      -5, -4, -3, -2, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    ].includes(n)
+      ? n
+      : 0;
   } catch {
     return 0;
   }
 }
 function progress(n) {
   stage = n;
+  village.visible = descending();
+  scout.root.visible = !descending();
   prologue = n === -1 || n === -2;
   rajgad.visible = prologue;
   kondhana.visible = !prologue;
@@ -2864,7 +3202,8 @@ function checkpoint(n) {
                 [0, -5],
                 [0, -26],
                 [0, -28],
-              ][defendingFort() ? 0 : stage];
+              ][stage >= 8 ? 0 : stage];
+  if (descending()) [x, z] = descentSpawns[n - 10];
   if (defendingFort()) {
     x = 0;
     z = 7;
@@ -2910,6 +3249,7 @@ function checkpoint(n) {
   gate.position.y = stage >= 4 && !defendingFort() ? 5 : 0;
   banner.visible = stage >= 6;
   if (defendingFort()) deployRaid(n);
+  if (descending()) setupDescent();
 }
 function effect(duration, freq, gain = 0.18) {
   if (!sound) return;
@@ -2935,7 +3275,11 @@ function stopKeys() {
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
-  $("rideStart").hidden = $("defendStart").hidden = true;
+  $("descentStart").hidden =
+    $("rideStart").hidden =
+    $("defendStart").hidden =
+      true;
+  $("menu").className = type;
   mode = type;
   stopKeys();
   document.exitPointerLock?.();
@@ -3015,17 +3359,27 @@ function living() {
     .filter(
       (a, i) =>
         a.hp > 0 &&
-        (defendingFort() || (stage === 2 ? i < 2 : stage === 4 && i === 2)),
+        (stage === 10 + i ||
+          defendingFort() ||
+          (stage === 2 ? i < 2 : stage === 4 && i === 2)),
     )
     .sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p));
 }
 function target() {
+  if (descending() && stage >= 13) {
+    const a = localTarget();
+    return [a.p.x, a.p.z];
+  }
   if (stage === -3)
     return mounted ? route[post] : [horse.position.x, horse.position.z];
   let a = living()[0];
   return a ? [a.p.x, a.p.z] : points[stage];
 }
 function interact() {
+  if (descending()) {
+    speak();
+    return;
+  }
   if (defendingFort()) return;
   if (mounted || stage === -3) {
     toggleHorse();
@@ -3142,7 +3496,7 @@ function defendNow() {
   }
 }
 function dodge() {
-  if (mounted || stage <= -3) return;
+  if (mounted || stage <= -3 || stage >= 13) return;
   if (evade || attack > 0.27 || energy < 21 || climb || stagger || vertical)
     return;
   const lateral = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
@@ -3218,7 +3572,7 @@ function queueStrike() {
   if (!attack) strike();
 }
 function strike() {
-  if (mounted || stage <= -3) return;
+  if (mounted || stage <= -3 || stage >= 13) return;
   if (
     attack ||
     evade ||
@@ -3330,7 +3684,7 @@ function enemies(dt, guard) {
       continue;
     }
     let d = distance(a.p.x, a.p.z),
-      active = living().includes(a) && d < 15;
+      active = living().includes(a) && d < (descending() ? 7 : 15);
     let run = 0,
       swing = 0,
       boss = a.id === 4,
@@ -3421,7 +3775,7 @@ function enemies(dt, guard) {
         }
       }
     }
-    if (defendingFort()) a.p.y = height(a.p.x, a.p.z);
+    if (defendingFort() || descending()) a.p.y = height(a.p.x, a.p.z);
     a.pose(
       clock,
       a.phase,
@@ -3528,6 +3882,13 @@ window.onmousemove = (e) => {
   }
 };
 function free(x, z) {
+  if (descending()) {
+    if (huts.some(([a, b, w, d]) => abs(x - a) < w && abs(z - b) < d))
+      return false;
+    if (stage <= 12 && z > roadStops[stage - 10][1] + 3) return false;
+    if (z > 1 && z < 40 && abs(x - 3 * sin(z * 0.12)) > 5.7) return false;
+    if (residents.some((a) => hypot(x - a.p.x, z - a.p.z) < 0.65)) return false;
+  }
   if (prologue)
     return (
       abs(x) < 23 &&
@@ -3566,6 +3927,10 @@ function drawMap() {
     g.beginPath();
     g.arc(x, z, 1.9, 0, PI * 2);
     g.fill();
+  }
+  if (descending()) {
+    for (const [x, z, w, d] of huts) g.fillRect(x - w, z - d, 2 * w, 2 * d);
+    for (const a of residents) dot(a.p.x, a.p.z, "#8fe5c2");
   }
   if (canRide()) dot(horse.position.x, horse.position.z, "#8fe5c2");
   if (target()) dot(...target(), "#ffb441");
@@ -3781,6 +4146,13 @@ function update(dt) {
       ? "Watch the four flashes"
       : "Repeat the signal   " + entered + "/4";
   }
+  if (descending()) {
+    $("chapter").textContent =
+      stage <= 12
+        ? "The descent  /  " + (stage - 9) + " of 3"
+        : "Lower village";
+    $("task").textContent = missions[stage];
+  }
   if (defendingFort()) {
     $("chapter").textContent = "Swarajya   /   Wave " + (stage - 7) + " of 2";
     $("task").textContent =
@@ -3856,6 +4228,11 @@ function update(dt) {
   else if (stage === -5) $("prompt").textContent = "";
   else if (canRide() && mounted) $("prompt").textContent = "H   Dismount";
   touchUI(d);
+  if (descending() && stage >= 13)
+    $("prompt").textContent =
+      d <= 3.2
+        ? (mobile ? "Use" : "E") + " · Talk to " + localTarget().name
+        : "Follow the lane";
 }
 const trails = [hero, ...guards].map((a) => {
   const g = new T.BufferGeometry(),
@@ -3927,7 +4304,12 @@ function frame(dt) {
     for (let l = 0.25; l < length; l += 0.13) {
       let x = p.x + back.x * l,
         z = p.z + back.z * l;
-      if (!free(x, z) && abs(x) < 35 && z < 4 && z > -45) {
+      if (
+        !free(x, z) &&
+        abs(x) < 35 &&
+        (z < 4 || (descending() && z > 40)) &&
+        z > -45
+      ) {
         length = max(0.55, l - 0.12);
         break;
       }
@@ -3962,6 +4344,24 @@ function frame(dt) {
   }
   if (mode === "film") filmFrame(dt);
   else scout.pose(clock, 0, 0, 0, false, false);
+  if (descending()) {
+    villageStep();
+    if (mode === "orders") {
+      camera.position.set(2 + sin(clock * 0.22), 4, 27);
+      camera.lookAt(-5, -4, 49);
+    } else if (mode === "conversation") {
+      const a = residents[talking];
+      const side = camera.aspect < 1 ? 0 : 1.05;
+      camera.position.set(a.p.x + 0.25, a.p.y + 1.63, a.p.z - 2.15);
+      camera.lookAt(
+        a.p.x + side,
+        a.p.y + (camera.aspect < 1 ? 0.53 : 1.46),
+        a.p.z,
+      );
+      hero.root.visible = false;
+      a.root.rotation.y = 0;
+    }
+  }
   sky.position.copy(camera.position);
   dust.position.set(sin(clock * 0.24) * 4, sin(clock * 0.33), 0);
   northGate.visible = stage !== 6;
@@ -4101,6 +4501,7 @@ function touchUI(d) {
     mounted ||
     stage === -3 ||
     stage === 6 ||
+    (descending() && stage <= 12) ||
     defendingFort() ||
     stage === 2 ||
     stage === 4;
