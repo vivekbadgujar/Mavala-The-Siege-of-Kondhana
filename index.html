@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mavala — The Siege of Kondhana</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #131516;
+        color: #fff1d4;
+        overflow: hidden;
+        font:
+          16px Georgia,
+          serif;
+        user-select: none;
+      }
+      canvas,
+      #shade,
+      #menu,
+      #hud {
+        position: absolute;
+        inset: 0;
+      }
+      #shade {
+        pointer-events: none;
+        background: radial-gradient(ellipse, transparent 52%, #150f0d77);
+        box-shadow: inset 0 0 6vw #0e101444;
+      }
+      #menu {
+        background: linear-gradient(
+          90deg,
+          #080e13f7,
+          #101419b5 32%,
+          transparent 73%
+        );
+        padding-left: 8vw;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: start;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      small,
+      button,
+      #help,
+      #prompt,
+      #tracker,
+      #stats {
+        font: bold 12px Arial;
+        letter-spacing: 2.6px;
+        text-transform: uppercase;
+      }
+      small {
+        color: #ffc17a;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      small:before {
+        content: "";
+        width: 42px;
+        height: 1px;
+        background: currentColor;
+      }
+      h1 {
+        font-weight: 400;
+        font-size: min(9vw, 16vh);
+        margin: 3vh 0 0;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        background: linear-gradient(#fffcec, #ebc081);
+        color: transparent;
+        background-clip: text;
+      }
+      h2 {
+        font: normal min(1.45vw, 3vh) Georgia;
+        letter-spacing: 0.31em;
+        text-transform: uppercase;
+        margin: 1.6vh 0 2vh;
+      }
+      p {
+        max-width: min(450px, 47vw);
+        font-size: clamp(15px, 1.24vw, 21px);
+        line-height: 1.55;
+        color: #eee1cf;
+        margin: 2vh 0 4vh;
+      }
+      button {
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 16px 0;
+        cursor: pointer;
+        letter-spacing: 2px;
+        text-align: left;
+      }
+      #play {
+        background: #eeb773;
+        color: #211712;
+        min-width: 240px;
+        padding: 17px 24px;
+      }
+      #play:after {
+        content: "❯";
+        float: right;
+      }
+      #play:hover {
+        background: #ffdda2;
+      }
+      button:hover {
+        color: #ffb25a;
+      }
+      #extra {
+        display: flex;
+        gap: 26px;
+        margin-top: 10px;
+      }
+      #extra button {
+        font-size: 11px;
+      }
+      #hud {
+        pointer-events: none;
+        text-shadow: 0 2px 5px #000;
+        background: linear-gradient(
+          #0c121884,
+          transparent 22%,
+          transparent 77%,
+          #090e16ac
+        );
+      }
+      #quest {
+        position: absolute;
+        top: 6%;
+        left: 4%;
+        font-size: 23px;
+      }
+      #quest small {
+        margin-bottom: 10px;
+      }
+      #tracker {
+        position: absolute;
+        top: 6%;
+        right: 4%;
+        color: #ffe0ab;
+      }
+      #stats {
+        position: absolute;
+        bottom: 7%;
+        left: 4%;
+      }
+      i {
+        display: block;
+        height: 5px;
+        margin-top: 10px;
+        width: 190px;
+        background: #080a0d99;
+      }
+      b {
+        display: block;
+        height: 100%;
+        background: #e68152;
+      }
+      #stamina {
+        background: #f3d496;
+      }
+      #prompt {
+        position: absolute;
+        bottom: 19%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #111a20de;
+        padding: 14px 20px;
+        text-align: center;
+      }
+      #prompt:empty {
+        display: none;
+      }
+      #help {
+        position: absolute;
+        right: 4%;
+        bottom: 7%;
+        font-size: 11px;
+        line-height: 2;
+        text-align: right;
+        letter-spacing: 1.4px;
+      }
+      #map {
+        inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid #bb9666;
+        box-shadow: 0 12px 60px #0009;
+        max-height: 85vh;
+      }
+      #hit {
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 15vw #ba2600;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="shade"></div>
+    <section id="hud" hidden>
+      <div id="hit"></div>
+      <div id="quest"><small id="chapter"></small><span id="task"></span></div>
+      <div id="tracker"></div>
+      <div id="stats">
+        Keshav<i><b id="hp"></b></i><i><b id="stamina"></b></i>
+      </div>
+      <div id="prompt"></div>
+      <div id="help">
+        WASD Move　 Shift Sprint　 Space Jump　 E Interact<br />Click Strike　
+        Right click Guard　 M Map　 Esc Pause
+      </div>
+      <canvas id="map" hidden width="520" height="560"></canvas>
+    </section>
+    <section id="menu">
+      <small id="label">Sahyadri mountains　 /　 1670</small>
+      <h1 id="title">MAVALA</h1>
+      <h2 id="sub">The Siege of Kondhana</h2>
+      <p id="story">Lighting the signal fires…</p>
+      <button id="play" disabled>Begin story</button>
+      <div id="extra">
+        <button id="quality">Graphics · High</button
+        ><button id="full">Fullscreen</button
+        ><button id="reset" hidden>Restart</button>
+      </div>
+    </section>
+    <script src="three.min.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
