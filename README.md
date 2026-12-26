@@ -1,5 +1,7 @@
 # Mavala — The Siege of Kondhana
 
+**[Play Mavala in your browser](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/)** · Desktop keyboard and mouse required. No download or login needed.
+
 **Third-person historical action adventure · PC prototype · JavaScript, WebGL, Three.js, Blender**
 
 ![Game engine render of Keshav facing the gate of Kondhana](preview.jpg)
