@@ -1458,6 +1458,7 @@ function soldier(a, z, h) {
   a.blade.visible = true;
 }
 function init() {
+  zone(0);
   for (const m of sparks) m.visible = false;
   p.set(0, 0, 39);
   hero.root.rotation.y = 0;
@@ -1504,7 +1505,7 @@ function panel(kind, title, sub, text, button) {
   $("story").textContent = text;
   $("play").textContent = button;
   $("restart").hidden = kind === "end";
-  $("book").hidden = kind !== "end";
+  $("campaign").hidden = true;
 }
 function pause() {
   if (mode === "pause") {
@@ -1523,6 +1524,7 @@ function pause() {
   panel("pause", "MAVALA", "The Third Bell", "The rain can wait.", "Resume");
 }
 function retry() {
+  if (phase >= 12) return checkpointAt(checkpoint13.n, true);
   mode = "story";
   showGame();
   health = 100;
@@ -1535,8 +1537,25 @@ function retry() {
 }
 $("play").disabled = false;
 $("play").onclick = () =>
-  mode === "pause" ? pause() : mode === "lost" ? retry() : mode==="end"?openNovel(true):start();
+  mode === "pause"
+    ? pause()
+    : mode === "lost"
+      ? retry()
+      : mode === "title" && stored()
+        ? resumeGame()
+        : start();
 $("restart").onclick = start;
+$("campaign").onclick = () => {
+  unlock();
+  init();
+  mercy = ally = true;
+  finish();
+};
+if (stored()) {
+  $("play").textContent = "Continue game";
+  $("restart").hidden = false;
+  $("campaign").hidden = true;
+}
 $("pause").onclick = pause;
 window.onblur = () => {
   if (mode === "story") pause();
@@ -1571,32 +1590,1238 @@ function skip() {
   } else if (phase === 10) finish();
 }
 $("skip").onclick = skip;
+// Beyond the bell. The fort, village, mine and spillway share the same player rig.
+const fortObjects = scene.children.filter(
+  (o) =>
+    !o.isLight &&
+    ![
+      light.target,
+      sky,
+      rain,
+      mountains,
+      hero.root,
+      watch.root,
+      captain.root,
+      boy.root,
+      tara.root,
+      ...sparks,
+    ].includes(o),
+);
+const worlds = [null, group(scene), group(scene), group(scene)];
+worlds.slice(1).forEach((g) => (g.visible = false));
+const [_, town, mine, dam] = worlds;
+const roofMat = new T.MeshStandardMaterial({
+    color: 0x6b2b19,
+    roughness: 0.83,
+  }),
+  plaster = new T.MeshStandardMaterial({
+    color: 0xba8952,
+    bumpMap: blocks,
+    bumpScale: 0.07,
+  });
+const oil = new T.MeshBasicMaterial({ color: 0xffae4e }),
+  goldGlow = new T.MeshBasicMaterial({ color: 0xffd27d });
+const points = [[], [], [], []],
+  props = [],
+  cranks = [],
+  sluices = [],
+  traps = [],
+  banners = [];
+function lamp(zone, x, z, h = 1.65) {
+  const root = worlds[zone];
+  points[zone].push(new V(x, h, z));
+  cyl(root, wood, x, h / 2, z, 0.055, h, 0.055);
+  box(root, oil, x, h, z, 0.24, 0.37, 0.24);
+  for (const t of [-1, 1])
+    box(root, wood, x, h + t * 0.21, z, 0.34, 0.06, 0.34);
+  const sp = new T.Sprite(
+    new T.SpriteMaterial({
+      map: glow,
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  sp.scale.set(3.4, 3.4, 1);
+  place(root, sp, x, h, z);
+}
+function crank(parent, x, z) {
+  const c = wheel.clone();
+  parent.add(c);
+  c.position.set(x, 1.16, z);
+  box(parent, wood, x, 0.6, z - 0.26, 0.39, 1.8, 0.43);
+  return c;
+}
+function trees(root, x, z) {
+  const bark = 0x39281b,
+    crown = group(root, x, 0, z);
+  cyl(crown, bark, 0, 2, 0, 0.19, 4, 0.19);
+  for (let i = 0; i < 5; i++) {
+    let a = i * 2.4,
+      d = 1 + rnd();
+    const b = cyl(
+      crown,
+      bark,
+      0.69 * sin(a),
+      3.48,
+      0.69 * cos(a),
+      0.095,
+      2.3,
+      0.095,
+    );
+    b.rotation.set(0.8 * cos(a), 0, -0.8 * sin(a));
+    mesh(
+      crown,
+      leaves,
+      [0x374023, 0x314430, 0x49532d, 0x592e14, 0x60542a][i],
+      d * sin(a),
+      4.7 + 2 * rnd(),
+      d * cos(a),
+      2.3,
+      1.62,
+      2.4,
+    );
+  }
+}
+const leaves = new T.IcosahedronGeometry(1, 1);
+const lane = stone(24, 80);
+lane.color.set(0xdeb785);
+box(town, lane, 0, -0.18, 0, 50, 0.36, 92);
+for (let side of [-1, 1]) {
+  for (let j = 0; j < 7; j++) {
+    const z = 28 - j * 10,
+      x = 12 * side;
+    let home = group(town, x, 0, z);
+    home.rotation.y = (-side * PI) / 2;
+    box(home, basalt, 0, 0.24, 0, 7.45, 0.48, 5.75);
+    box(home, j % 2 ? plaster : 0xa88c6c, 0, 1.83, 0, 7.3, 2.92, 5.62);
+    box(home, wood, 0, 1.29, 2.84, 1.49, 2.29, 0.1);
+    for (const sign of [-1, 1]) {
+      const roof = box(home, roofMat, 0, 4, sign * 1.69, 8.28, 0.23, 4.17);
+      roof.rotation.x = sign * 0.46;
+      for (let k = -5; k <= 5; k++)
+        box(
+          home,
+          0x783b24,
+          k * 0.78,
+          4.11,
+          sign * 1.69,
+          0.076,
+          0.08,
+          4.17,
+        ).rotation.x = sign * 0.46;
+      box(home, wood, sign * 2.52, 1.91, 2.86, 1.31, 1.1, 0.11);
+      box(home, oil, sign * 2.52, 1.91, 2.93, 1.12, 0.87, 0.038);
+      for (let k = -1; k <= 1; k++)
+        box(home, wood, sign * 2.52 + k * 0.3, 1.91, 2.97, 0.055, 0.92, 0.045);
+      cyl(home, wood, sign * 3.35, 1.53, 3.57, 0.079, 3.1, 0.079);
+    }
+    lamp(1, side * 7.44, z + 1.55);
+    trees(town, side * 9, z - 5);
+  }
+  for (let j = 0; j < 5; j++) trees(town, side * (4 + j * 3), -36 - rnd() * 2);
+}
+for (let z of [24, 7, -11, -23]) {
+  cord(
+    town,
+    wood,
+    [
+      [-9, 4, z],
+      [0, 3.2, z],
+      [9, 4, z],
+    ],
+    0.036,
+  );
+  for (let i = -5; i <= 5; i++) {
+    const f = mesh(
+      town,
+      new T.PlaneGeometry(0.82, 1.24, 4, 8),
+      new T.MeshStandardMaterial({
+        color: [0x88211a, 0xcb7e33, 0x275453][(i + 6) % 3],
+        side: T.DoubleSide,
+      }),
+      i * 1.6,
+      2.62 + 0.026 * i * i,
+      z,
+    );
+    banners.push(f);
+  }
+}
+const well = group(town, 0, 0, -28);
+for (let i = 0; i < 18; i++) {
+  const a = (PI * i) / 9;
+  box(
+    well,
+    basalt,
+    1.64 * sin(a),
+    0.48,
+    1.64 * cos(a),
+    0.6,
+    0.96,
+    0.45,
+  ).rotation.y = a;
+}
+cyl(well, 0x10181b, 0, 0.69, 0, 1.47, 0.05, 1.47);
+for (let x of [-1.6, 1.6]) box(well, wood, x, 1.42, 0, 0.15, 2.84, 0.15);
+box(well, wood, 0, 2.86, 0, 3.7, 0.18, 0.17);
+cyl(well, wood, 0, 1.89, 0, 0.035, 2.09, 0.035);
+const clues = [
+  [-5, 6],
+  [5, -13],
+];
+for (let [i, [x, z]] of clues.entries()) {
+  let stand = group(town, x, 0, z);
+  box(stand, wood, 0, 0.96, 0, 1.92, 0.13, 1.06);
+  for (let side of [-1, 1])
+    box(stand, wood, 0.74 * side, 0.5, 0, 0.12, 0.94, 0.85);
+  const item = box(stand, i ? 0x9b1d13 : 0xeab969, 0, 1.09, 0, 1, 0.1, 0.76);
+  props.push(item);
+}
+box(mine, stone(18, 82), 0, -0.15, 0, 18, 0.3, 85);
+for (let s of [-1, 1]) {
+  box(mine, stone(84, 5), s * 7.6, 1.6, 0, 2, 9, 84);
+  for (let i = 0; i < 14; i++) {
+    const z = 36 - i * 5.65;
+    box(mine, wood, s * 6.31, 2.66, z, 0.33, 5.32, 0.4);
+    if (s === 1) box(mine, wood, 0, 5.13, z, 13, 0.3, 0.46);
+    lamp(2, s * 5.9, z, 2.27);
+    for (let j = 0; j < 2; j++)
+      mesh(
+        mine,
+        rock,
+        0x514841,
+        s * 6.86,
+        1.35 + j * 2.4,
+        z - 2.72,
+        1.1,
+        1.7,
+        3.15,
+      );
+  }
+}
+box(mine, basalt, 0, 2.1, -36, 15, 8, 2);
+for (let i = 0; i < 3; i++) {
+  const z = 19 - 7 * i,
+    bar = group(mine, 0, 0, z);
+  for (let j = 0; j < 13; j++) {
+    const x = j - 6;
+    box(bar, steel, x, 2.71, 0, 0.13, 5.26, 0.18);
+    mesh(bar, new T.ConeGeometry(0.16, 0.5, 7), brass, x, 0.22, 0).rotation.z =
+      PI;
+  }
+  box(bar, wood, 0, 1, 0, 13, 0.31, 0.33);
+  box(bar, wood, 0, 2.17, 0, 13, 0.22, 0.33);
+  const line = box(
+    mine,
+    new T.MeshBasicMaterial({ color: 0xad4324 }),
+    0,
+    0.035,
+    z,
+    12,
+    0.028,
+    0.23,
+  );
+  traps.push({ z, bar, line });
+  const knob = crank(mine, (i - 1) * 4, -5);
+  cranks.push(knob);
+  for (let j = 0; j <= i; j++)
+    box(knob, goldGlow, (j - i / 2) * 0.23, 1.08, 0, 0.12, 0.26, 0.1);
+}
+const port = group(mine, 0, 0, -11);
+for (let i = -10; i <= 10; i++)
+  box(port, wood, i * 0.62, 2.5, 0, 0.605, 5, 0.28);
+for (let y of [0.72, 3.6]) box(port, steel, 0, y, 0.17, 13, 0.24, 0.16);
+box(dam, stone(23, 78), 0, -0.19, 0, 24, 0.38, 82);
+for (let s of [-1, 1]) {
+  box(dam, stone(75, 3), s * 10.5, 0.26, 0, 1.5, 2.36, 80);
+  for (let j = 0; j < 11; j++) {
+    const z = 31 - 6 * j;
+    box(dam, basalt, s * 10, 1.67, z, 2.3, 3.47, 1.6);
+    lamp(3, s * 8.97, z);
+  }
+  sluices.push(crank(dam, s * 6, -17));
+  trees(dam, s * 14, -28);
+}
+for (let x = -12; x <= 12; x += 6) box(dam, basalt, x, 3, -25, 2.35, 9, 6);
+for (const x of [-9, -3, 3, 9]) box(dam, wood, x, 1.9, -24, 4.55, 5, 0.7);
+box(dam, basalt, 0, 6, -24, 30, 1.19, 5);
+const wreck = group(dam),
+  chest = group(dam, 3, 0.57, -18),
+  flotsam = [];
+const timber = box(wreck, wood, -3, 0.6, -18, 3.45, 0.36, 0.46);
+timber.rotation.y = 0.42;
+box(chest, wood, 0, 0, 0, 1.06, 0.61, 0.67);
+for (const x of [-0.41, 0.41]) box(chest, brass, x, 0, 0, 0.097, 0.64, 0.71);
+for (let i = 0; i < 7; i++)
+  box(chest, 0xf0d1a1, 0, 0.34 + i * 0.023, 0, 0.66, 0.024, 0.42).rotation.y =
+    i * 0.13;
+for (let i = 0; i < 3; i++) {
+  const m = cyl(wreck, wood, 0, 0.32, -14 + 4 * i, 0.26, 5, 0.26);
+  m.rotation.z = PI / 2;
+  flotsam.push(m);
+}
+const spill = group(dam);
+for (let i = 0; i < 30; i++)
+  box(
+    spill,
+    new T.MeshStandardMaterial({
+      color: i % 2 ? 0x63889b : 0x92a999,
+      transparent: true,
+      opacity: 0.65,
+    }),
+    -10 + i * 0.69,
+    3.4,
+    -21.93,
+    0.69,
+    6.6,
+    0.3,
+  );
+const water = mesh(
+  scene,
+  new T.PlaneGeometry(31, 82, 36, 90),
+  new T.MeshStandardMaterial({
+    color: 0x387b86,
+    transparent: true,
+    opacity: 0.77,
+    roughness: 0.23,
+    metalness: 0.29,
+  }),
+  0,
+  0.12,
+  0,
+);
+water.rotation.x = -PI / 2;
+water.visible = false;
+const logs = Array.from({ length: 5 }, (_, i) => {
+  const m = group(town, 0, 0, 16 - i * 8);
+  cyl(m, wood, 0, 0, 0, 0.32, 5.4, 0.32).rotation.z = PI / 2;
+  for (let j of [-2, 2])
+    cyl(m, brass, j, 0, 0, 0.343, 0.12, 0.343).rotation.z = PI / 2;
+  return m;
+});
+const guide = group(scene);
+const compass = new T.MeshBasicMaterial({
+  color: 0xffcf75,
+  transparent: true,
+  opacity: 0.86,
+  depthWrite: false,
+});
+mesh(
+  guide,
+  new T.TorusGeometry(0.88, 0.026, 6, 46),
+  compass,
+  0,
+  0.09,
+  0,
+).rotation.x = PI / 2;
+mesh(guide, new T.OctahedronGeometry(0.145), compass, 0, 2.36, 0, 1, 1.6, 1);
+guide.visible = false;
+const cone = mesh(
+  town,
+  new T.CircleGeometry(7.7, 28, -0.52, 1.04),
+  new T.MeshBasicMaterial({
+    color: 0xe58c42,
+    side: T.DoubleSide,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+  }),
+  0,
+  0.04,
+  0,
+);
+cone.rotation.order = "YXZ";
+cone.rotation.x = -PI / 2;
+const villagers = [actor(0, 0, 5), actor(0, 0, 7), actor(0, 0, 1)];
+for (let a of villagers) {
+  a.root.visible = false;
+  a.blade.visible = a.rig.dhal.visible = false;
+}
+const refugee = actor(0, 0, 3);
+refugee.root.visible = false;
+const cast13 = [...villagers, boy, tara, watch, captain, refugee];
+const saveKey = "mavala-fourth-playable-v13";
+let area = 0,
+  journey = {},
+  checkpoint13 = null;
+function zone(n) {
+  $("use").classList.remove("lit");
+  $("alt").classList.remove("lit");
+  boy.root.rotation.set(0, PI, 0);
+  captain.rig.weave.color.set(0x263340);
+  captain.rig.dhal.visible = true;
+  area = n;
+  for (let o of fortObjects) o.visible = n === 0;
+  worlds.slice(1).forEach((w, i) => (w.visible = i + 1 === n));
+  guide.visible = water.visible = false;
+  for (let a of cast13) a.root.visible = false;
+  if (!n) {
+    for (let a of [boy, tara]) a.root.visible = true;
+    hero.rig.dhal.visible = true;
+  }
+}
+function placeNPC(a, x, z, face = PI) {
+  a.root.visible = true;
+  a.p.set(x, 0, z);
+  a.root.rotation.set(0, face, 0);
+  a.blade.visible = a.rig.dhal.visible = false;
+}
+function task(n, msg, seconds = 4.7) {
+  state(n);
+  lines(msg, seconds);
+  journey.motion = 0;
+  journey.heat = 0;
+}
+const milestones = [12, 16, 20, 23, 26];
+function checkpointAt(n, restore = false) {
+  if (!restore) {
+    checkpoint13 = {
+      n,
+      mercy,
+      ally,
+      seal: !!journey.seal,
+      grain: !!journey.grain,
+      quiet: !!journey.quiet,
+      route: !!journey.route,
+      host: !!journey.host,
+    };
+    try {
+      localStorage.setItem(saveKey, JSON.stringify(checkpoint13));
+    } catch {}
+  }
+  const s = checkpoint13;
+  mercy = s.mercy;
+  ally = s.ally;
+  journey = {
+    ...s,
+    t: 0,
+    items: 0,
+    code: 0,
+    carry: false,
+    rescue: 0,
+    hurt: 0,
+    water: 0,
+    turns: 0,
+    bar: 0,
+    balance: 0,
+  };
+  const j = journey;
+  wreck.visible = chest.visible = spill.visible = false;
+  timber.visible = true;
+  for (let t of traps) t.bar.visible = true;
+  port.visible = true;
+  clear();
+  foe = null;
+  health = 100;
+  wound = attack = evade = guard = freeze = 0;
+  hero.blade.visible = false;
+  hero.rig.dhal.visible = true;
+  hero.root.rotation.set(0, 0, 0);
+  mode = "story";
+  showGame();
+  player?.pause();
+  $("flash").style.opacity = 0;
+  zone(n === 16 ? 2 : n === 23 ? 3 : n === 26 ? 0 : 1);
+  p.set(0, 0, 30);
+  cone.visible = false;
+  for (let m of logs) m.visible = n === 20;
+  for (let m of props) m.visible = n === 12;
+  if (n === 12) {
+    task(
+      12,
+      ally
+        ? "TARA   We counted 49 families. The fort only recognises 48."
+        : "GANU   I walked them up at dawn. One family was turned away.",
+    );
+    placeNPC(villagers[0], -3, 20);
+    placeNPC(villagers[1], 4, 16);
+    placeNPC(villagers[2], -4, -19);
+    placeNPC(tara, 2, 26);
+    placeNPC(boy, 3, 22);
+    placeNPC(refugee, 0, -2);
+    refugee.blade.visible = true;
+  } else if (n === 16) {
+    task(
+      16,
+      j.seal
+        ? "TARA   You took the blame. I stole the dam key. Wait for green and sprint."
+        : "BHAIRAV   They shut Tara’s shop. The keeper is distracted. Cross on green.",
+    );
+    port.position.y = 0;
+    cranks.forEach((c) => (c.rotation.z = 0));
+    placeNPC(villagers[2], -3, 27);
+  } else if (n === 20) {
+    task(
+      20,
+      j.route
+        ? "TARA   The mill path bought us time. Get everyone to the well!"
+        : "TARA   The dam broke! Find Ganu and get the families out!",
+    );
+    j.deadline = (j.route ? 78 : 60) + (ally ? 0 : 8);
+    for (let [i, a] of villagers.entries()) placeNPC(a, ...refuges[i]);
+    placeNPC(boy, 1, 1);
+    placeNPC(tara, 3, -26);
+  } else if (n === 23) {
+    task(
+      23,
+      "RAMAJI   Give me the ledger. I kept this fort fed for eight years.",
+    );
+    placeNPC(captain, 0, 10);
+    captain.blade.visible = true;
+    captain.rig.weave.color.set(0x682a19);
+    placeNPC(tara, -4, 25);
+    placeNPC(villagers[2], 7, -12);
+  } else {
+    task(
+      26,
+      j.host
+        ? "AAI   Ramaji will answer for the missing wages. Bring everyone home."
+        : "AAI   We have their names back. Ring for anyone still on the road.",
+    );
+    p.set(0, 0, -30);
+    rope.visible = true;
+    gate.position.y = 4;
+    ties.visible = cordLine.visible = false;
+    placeNPC(tara, -2, -36);
+    placeNPC(boy, 2, -38);
+    villagers.forEach((a, i) => placeNPC(a, -3 + i * 3, -44));
+  }
+}
+const refuges = [
+  [-5, 25],
+  [5, 15],
+  [-5, 7],
+];
 function finish() {
-  panel("end","DAWN",mercy&&ally?"The fourth bell":ally?"The way home":"A long silence",
-  (ally?"The families climb at the third bell. ":"Ganu leads the families up at daybreak. ")+
-  "At the granary, Aai counts forty-eight homes. Tara counts forty-nine. A woman asks for bread. According to the ledger, she died eight years ago.",
-  "Continue in Hindi · Chapter 5 →");
-  $("book").textContent="Replay 3D prologue";
+  journey = {};
+  checkpointAt(12);
 }
-const embeddedNovel=null;
-const reader=$("reader");
-function openNovel(carry){
- const query=carry?"from=game&mercy="+Number(mercy)+"&ally="+Number(ally):"";
- clear();player?.pause();audio?.suspend();reader.hidden=false;
- if(embeddedNovel){
- reader.name=query;
- reader.srcdoc=embeddedNovel.replace('location.protocol==="about:"?window.name:location.search',JSON.stringify(query))
- }else reader.src="Kahani.html?v=12"+(query?"&"+query:"");
- $("menu").inert=true;
+function stored() {
+  try {
+    let s = JSON.parse(localStorage.getItem(saveKey));
+    return milestones.includes(s?.n) ? s : null;
+  } catch {
+    return null;
+  }
 }
-$("book").onclick=()=>mode==="end"?start():openNovel(false);
-window.onmessage=e=>{
- if(e.source!==reader.contentWindow||e.data!=="mavala-close")return;
- reader.hidden=true;reader.removeAttribute("srcdoc");reader.src="about:blank";
- $("menu").inert=false;$("play").focus()
-};
+function resumeGame() {
+  unlock();
+  checkpoint13 = stored();
+  if (checkpoint13) checkpointAt(checkpoint13.n, true);
+  else start();
+}
+const valves = [1, 0, 2];
+function goal() {
+  const j = journey;
+  switch (phase) {
+    case 12:
+      return [-3, 20];
+    case 13:
+      return clues[j.items];
+    case 15:
+      return [0, -26];
+    case 16:
+      return [0, 1.5];
+    case 17:
+      return [(valves[j.code] - 1) * 4, -4.4];
+    case 19:
+      return [0, -31];
+    case 20:
+      return refuges[j.rescue];
+    case 21:
+      return [1, 1];
+    case 22:
+      return [0, -26];
+    case 23:
+      return [0, 12];
+    case 25:
+      return [p.x <= 0 ? -6 : 6, -16.4];
+    case 26:
+      return [0, -41];
+    case 29:
+      return [p.x < 0 ? -3 : 3, -17.7];
+    case 30:
+      return [0, -2];
+    default:
+      return null;
+  }
+}
+function intent() {
+  const j = journey,
+    g = goal();
+  if (journey.motion > 0 && phase !== 28) return [];
+  if (
+    phase === 17 &&
+    abs(p.z + 4.5) < 2.1 &&
+    abs(p.x - Math.round(p.x / 4) * 4) < 1.55
+  )
+    return ["E · Turn valve"];
+  if (phase === 28) return ["E · Pull left", "X · Pull right"];
+
+  if (!g || !near(...g, 2.24) || j.motion > 0) return [];
+  switch (phase) {
+    case 12:
+      return ["E · Speak to Saku"];
+    case 13:
+      return [j.items ? "E · Take cloth" : "E · Take ledger"];
+    case 15:
+      return ["E · Reveal Tara", "X · Take blame"];
+    case 19:
+      return ["E · Warn village", "X · Find Aai"];
+    case 20:
+      return ["E · Send to safety"];
+    case 21:
+      return ["E · Lift Ganu"];
+    case 22:
+      return ["E · Set him down"];
+    case 25:
+      return [p.x < 0 ? "E · Flood granary" : "E · Drain tunnel"];
+    case 29:
+      return [p.x < 0 ? "E · Lift Ramaji" : "E · Grab the chest"];
+    case 30:
+      return ["E · Reach dry ground"];
+    case 26:
+      return ["E · Ring for the missing"];
+    default:
+      return [];
+  }
+}
+function command13(other) {
+  const j = journey;
+  switch (phase) {
+    case 12:
+      task(
+        13,
+        "SAKU   They declared us dead. Find my name in the ledger, then take the red cloth.",
+        6,
+      );
+      j.quiet = true;
+      break;
+    case 13:
+      props[j.items++].visible = false;
+      j.motion = 0.55;
+      if (j.items === 1)
+        lines(
+          "Seventeen names. Someone still collects their wages. Find the payment receipt.",
+          5,
+        );
+      else {
+        cone.visible = false;
+        task(
+          15,
+          "TARA   The receipt is sewn into my cloth. Meet me by the well.",
+          5,
+        );
+        placeNPC(tara, 1, -26);
+      }
+      break;
+    case 15:
+      j.seal = other;
+      checkpointAt(16);
+      break;
+    case 17: {
+      const index = clamp(Math.round(p.x / 4) + 1, 0, 2);
+      if (index === valves[j.code]) {
+        j.code++;
+        j.motion = 0.67;
+        tone(210 + j.code * 84, 0.55);
+        lines(
+          [
+            "",
+            "Water enters the left channel.",
+            "One lock left. Turn the three-mark wheel.",
+            "The floodgate is opening.",
+          ][j.code],
+          2,
+        );
+        if (j.code === 3) {
+          task(18, "The keeper is guarding your father’s seal.");
+          j.motion = 0.45;
+          foe = refugee;
+          soldier(foe, -24, j.seal ? 10 : 7);
+          hero.blade.visible = true;
+        }
+      } else {
+        j.code = 0;
+        hurt(12, "The pressure broke the seal. Try the chamber again.");
+        lines("Pressure surge! Reset. Two marks, one mark, three marks.", 3);
+      }
+      break;
+    }
+    case 19:
+      j.route = !other;
+      checkpointAt(20);
+      break;
+    case 20: {
+      tone(411, 0.3);
+      j.rescue++;
+      j.motion = 0.35;
+      if (j.rescue === 3)
+        task(21, "MUKTA   Ganu went back for my daughter! He’s hurt.");
+      else
+        lines(
+          j.rescue === 1
+            ? "SAKU   There are two more by the flooded street."
+            : "GAURI   Follow the red cloth. Mukta is still trapped.",
+          3,
+        );
+      break;
+    }
+    case 21:
+      j.carry = true;
+      hero.rig.dhal.visible = false;
+      task(22, "GANU   Everyone’s out. Take me to Tai!", 3);
+      j.motion = 0.85;
+      break;
+    case 22:
+      checkpointAt(23);
+      break;
+    case 25:
+      j.grain = p.x < 0;
+      task(28, "Match the pull before the dam bursts.", 2);
+      j.turns = 0;
+      j.bar = 0;
+      j.motion = 0.5;
+      break;
+    case 28:
+      if (j.motion > 0) return;
+      if (other === (j.turns % 2 === 1)) {
+        j.turns++;
+        j.motion = 0.33;
+        tone(98 + j.turns * 18, 0.31);
+        j.bar += 0.23;
+        if (j.turns === 6) {
+          task(
+            29,
+            "Rupture! Ramaji is trapped on the left. The records are on the right. You can carry one.",
+            4.8,
+          );
+          j.deadline = 34;
+          captain.p.set(-3, 0, -18);
+          captain.root.rotation.set(0, PI, 0);
+          chest.position.set(3, 0.6, -18);
+          chest.rotation.set(0, 0, 0);
+          chest.visible = wreck.visible = spill.visible = true;
+          placeNPC(tara, 1, -2);
+          tone(106, 1.9, 0.21, 0, 22);
+        }
+      } else {
+        j.bar = max(0, j.bar - 0.28);
+        tone(120, 0.37, 0.2, 0, 30);
+      }
+      break;
+    case 29:
+      j.host = p.x < 0;
+      j.carry = true;
+      hero.rig.dhal.visible = false;
+      task(
+        30,
+        j.host
+          ? "RAMAJI   Leave me. The names will wash away!"
+          : "BHAIRAV   I’ll get Ramaji. Keep the chest above water.",
+        3.5,
+      );
+      j.motion = 0.85;
+      timber.visible = !j.host;
+      break;
+    case 30:
+      checkpointAt(26);
+      break;
+    case 26:
+      task(27, "A fourth bell for anyone still on the road.", 4);
+      j.motion = 1.5;
+      ring(0.65);
+      break;
+  }
+}
+function hurt(n, text) {
+  if (journey.hurt > 0) return;
+  journey.hurt = 1.2;
+  health = max(0, health - n);
+  wound = 0.45;
+  tone(123, 0.32, 0.19, 0, 39);
+  if (!health)
+    panel("lost", "FALLEN", "Chauthi Ghanti", text, "Retry checkpoint");
+}
+function verdict() {
+  const j = journey;
+  try {
+    localStorage.removeItem(saveKey);
+  } catch {}
+  const who = j.host
+    ? "Ramaji lived to testify. Saku spoke for the families whose papers washed away."
+    : "The petitions survived. Bhairav pulled Ramaji free before the roof fell.";
+  panel(
+    "end",
+    "DAWN",
+    j.grain
+      ? "The price of grain"
+      : j.host
+        ? "A hand in the dark"
+        : "The names return",
+    "All 17 names were restored. " +
+      who +
+      (j.grain
+        ? " The village shared its last grain."
+        : " The granary stood, but Tara lost her workshop."),
+    "New game",
+  );
+  $("campaign").textContent = "Play from village";
+  $("campaign").hidden = false;
+}
+function extraWin() {
+  const j = journey;
+  if (phase === 14) {
+    task(13, "The patrol is down. Get the proof.");
+    j.alarm = true;
+  } else if (phase === 18) {
+    task(
+      19,
+      "BHAIRAV   I told your father everyone was out. I never counted. I won't leave anyone again.",
+      6,
+    );
+    placeNPC(villagers[2], 1, -31);
+  } else {
+    task(
+      25,
+      "TARA   The dam is splitting! Left floods the stores. Right diverts it into the dye works.",
+      6,
+    );
+    hero.blade.visible = false;
+  }
+}
+function afterStep(dt) {
+  const j = journey;
+  j.t += dt;
+  j.motion = max(0, j.motion - dt);
+  j.hurt = max(0, j.hurt - dt);
+  if (![27, 28].includes(phase) && !(j.carry && j.motion)) walk(dt);
+  const w = area === 2 ? 5.65 : area === 3 ? 8.5 : area === 1 ? 7 : 4.75;
+  const lo =
+    phase === 16
+      ? -1
+      : phase === 17
+        ? -8
+        : phase === 18
+          ? -29
+          : phase === 26
+            ? -41.65
+            : area === 3
+              ? -19
+              : area === 1
+                ? -26.2
+                : -33;
+  p.x = clamp(p.x, -w, w);
+  p.z = clamp(p.z, lo, phase === 26 ? -29 : 33);
+  if (fighting()) {
+    if (phase === 18 && port.position.y < 3) {
+      p.z = max(p.z, -9);
+      return;
+    }
+    combat(dt);
+    if (foe) {
+      foe.p.x = clamp(foe.p.x, -w, w);
+      foe.p.z = clamp(foe.p.z, lo, 32);
+    }
+    if (phase === 24 && foe.hp <= 8 && !j.charge) {
+      j.charge = true;
+      foe.stun = 0;
+      foe.n = 2;
+      foe.wait = 0;
+      lines("Ramaji changes stance. Evade the sweep!", 2);
+    }
+    return;
+  }
+  if (phase === 13 && !j.alarm) {
+    const a = refugee,
+      angle = sin(j.t * 1.43) * 1.32;
+    a.p.x = sin(j.t * 0.73) * 3.2;
+    a.root.rotation.y = PI + angle;
+    const dx = p.x - a.p.x,
+      dz = p.z - a.p.z,
+      d = hypot(dx, dz);
+    const seen =
+      d < 1.36 ||
+      (d < 7.7 && dx * sin(angle) + dz * cos(angle) > d * cos(0.52));
+    j.heat = clamp(j.heat + dt * (seen ? 1.85 : -0.82), 0, 1);
+    if (j.heat >= 1) {
+      j.quiet = false;
+      const x = a.p.x;
+      foe = a;
+      soldier(a, -2, 7);
+      a.p.x = x;
+      hero.blade.visible = true;
+      task(14, "Spotted! Deflect the patrol’s blade and counter.");
+      cone.visible = false;
+    }
+  }
+  if (phase === 16) {
+    for (const gate of traps) {
+      if (abs(p.z - gate.z) < 0.71 && gate.bar.position.y < 1.88) {
+        p.z = gate.z + 1.03;
+        velocity.z = 0;
+        hurt(
+          26,
+          "Watch for the green line and sprint through the open shutter.",
+        );
+        break;
+      }
+    }
+    if (p.z <= 2) {
+      task(
+        17,
+        "The notches on the wall read II, I, III. Turn the wheels in that order.",
+        5,
+      );
+    }
+  }
+  if (phase === 23 && p.z < 17) {
+    task(
+      24,
+      "RAMAJI   I fed the fort with their wages. Would you have let it starve?",
+      4,
+    );
+    foe = captain;
+    soldier(foe, 8, 18 - (j.quiet ? 3 : 0) - (j.seal ? 2 : 0));
+    hero.blade.visible = true;
+  }
+  if (phase >= 20 && phase <= 22) {
+    j.deadline -= dt;
+    if (j.deadline <= 0)
+      return panel(
+        "lost",
+        "TOO LATE",
+        "The flood",
+        "The road is under water. Sprint between the moving logs.",
+        "Retry rescue",
+      );
+    for (const l of logs)
+      if (
+        abs(p.z - l.position.z) < 0.54 &&
+        abs(p.x - l.position.x) < 2.94 &&
+        j.hurt <= 0
+      ) {
+        hurt(18, "Slip past the ends of the logs.");
+        p.z += 1.12;
+        velocity.z = 0;
+      }
+  }
+  if (phase === 29 || phase === 30) {
+    j.deadline -= dt;
+    if (j.deadline <= 0) {
+      panel(
+        "lost",
+        "SWEPT AWAY",
+        "The spillway",
+        "Choose one rescue. Carry it back toward Tara before the next wave.",
+        "Retry checkpoint",
+      );
+      return;
+    }
+    for (const m of flotsam)
+      if (
+        abs(p.z - m.position.z) < 0.61 &&
+        abs(p.x - m.position.x) < 2.8 &&
+        j.hurt <= 0
+      ) {
+        hurt(15, "Avoid the floating timbers.");
+        p.z += 1;
+      }
+  }
+  if (phase === 28) {
+    j.bar = max(0, j.bar - dt * 0.055);
+    if (elapsed > j.turns * 0.45 + 10) {
+      task(25, "The winch slipped. Grab either wheel and alternate E and X.");
+      j.turns = 0;
+    }
+  }
+  if (phase === 27 && elapsed > 6.5) verdict();
+}
+function afterPose(dt) {
+  const j = journey;
+  const g = goal();
+  guide.visible = !!g;
+  if (g) {
+    guide.position.set(g[0], water.visible ? water.position.y + 0.04 : 0, g[1]);
+    guide.children[1].position.y = 2.32 + 0.13 * sin(clock * 3);
+    guide.children[1].rotation.y = clock * 2;
+  }
+  cone.visible = phase === 13 && !j.alarm;
+  if (cone.visible) {
+    cone.position.x = refugee.p.x;
+    cone.position.z = refugee.p.z;
+    cone.rotation.y = refugee.root.rotation.y + PI / 2;
+  }
+  if (refugee.root.visible && foe !== refugee)
+    refugee.pose(clock, clock * 6, phase === 13 ? 0.46 : 0, 0, false, false);
+  for (let [i, a] of villagers.entries())
+    if (a.root.visible) {
+      const run = area === 1 && phase >= 20 && i < j.rescue;
+      if (run) {
+        a.p.z = max(-27, a.p.z - dt * 4.7);
+        a.root.rotation.y = 0;
+      }
+      a.pose(
+        clock + i,
+        clock * 8,
+        run && a.p.z > -27 ? 0.85 : 0,
+        0,
+        false,
+        false,
+      );
+      if (phase === 20 && !run) kneel(a, 0.88);
+    }
+  if (area === 1) {
+    for (const b of banners) {
+      b.visible = b.position.z < p.z - 0.92 || b.position.z > p.z + 6.4;
+      const v = b.geometry.attributes.position;
+      for (let i = 0; i < v.count; i++)
+        v.setZ(
+          i,
+          0.22 *
+            (0.62 - v.getY(i)) *
+            sin(clock * 4 + v.getY(i) * 5 + b.position.x),
+        );
+      v.needsUpdate = true;
+    }
+    if (phase >= 20) {
+      if (!j.carry) kneel(boy, 1);
+      else {
+        const u = 1 - j.motion / 0.85,
+          r = sample(baked.lift.raise, u),
+          dip = sample(baked.lift.bend, u);
+        boy.p.set(1, 0, 1).lerp(p, r);
+        boy.p.y += 1.36 * r;
+        boy.root.rotation.set(0, hero.root.rotation.y, (PI / 2) * r, "YXZ");
+        boy.rig.body.position.y = 0.05;
+        boy.rig.body.rotation.x = -0.5;
+        boy.rig.contact.visible = false;
+        hero.rig.body.rotation.x = -0.28 - dip;
+        hero.rig.body.position.y -= dip;
+        for (let [a, b] of hero.rig.arms) {
+          a.rotation.x = 1.87;
+          b.rotation.x = 1.35;
+        }
+      }
+      logs.forEach((l, i) => {
+        l.position.x = 4.9 * sin(j.t * 1.45 + i * 2);
+        l.position.y = water.position.y + 0.04;
+        l.rotation.x = clock * 2;
+      });
+    }
+  }
+  if (area === 2) {
+    traps.forEach(({ bar, line }, i) => {
+      bar.position.y =
+        phase === 16 ? clamp(1.55 + sin(j.t * 2 + i * 1.9) * 2.3, 0, 3.5) : 3.6;
+      line.material.color.set(bar.position.y > 2.18 ? 0x43d9a3 : 0xdf4721);
+    });
+    for (let i = 0; i < 3; i++)
+      cranks[i].rotation.z +=
+        ((valves.slice(0, j.code).includes(i) ? PI * 1.17 : 0) -
+          cranks[i].rotation.z) *
+        min(1, dt * 6);
+    port.position.y = phase < 18 ? 0 : min(5, port.position.y + dt * 4);
+  }
+  if (area === 3 && phase >= 29) {
+    flotsam.forEach((m, i) => {
+      m.position.x = 4.8 * sin(j.t * 1.5 + i * 2.31);
+      m.position.y = water.position.y + 0.04;
+    });
+    if (phase === 30) {
+      const u = 1 - j.motion / 0.85,
+        r = sample(baked.lift.raise, u),
+        dip = sample(baked.lift.bend, u);
+      hero.rig.body.rotation.x = -0.27 - dip;
+      hero.rig.body.position.y -= dip;
+      for (let [a, b] of hero.rig.arms) {
+        a.rotation.x = j.host ? 1.87 : 1.08;
+        b.rotation.x = j.host ? 1.35 : 1.19;
+      }
+      if (j.host) {
+        captain.p.set(-3, 0, -18).lerp(p, r);
+        captain.p.y += 1.41 * r;
+        captain.root.rotation.set(0, hero.root.rotation.y, (PI / 2) * r, "YXZ");
+        captain.rig.body.position.y = 0.06;
+        captain.rig.body.rotation.z = 0;
+        captain.rig.body.rotation.x = -0.4;
+        captain.rig.contact.visible = false;
+        captain.rig.dhal.visible = false;
+        chest.position.z = min(-7, -18 + elapsed * 1.22);
+        chest.rotation.y = elapsed;
+      } else {
+        const a = hero.root.rotation.y;
+        chest.position
+          .set(3, 0.67, -18)
+          .lerp(new V(p.x - 0.5 * sin(a), 1.13, p.z - 0.5 * cos(a)), r);
+        chest.rotation.y = a;
+        villagers[2].p.lerp(new V(-3, 0.01, -17), min(1, dt * 0.92));
+      }
+    }
+  }
+  if (area === 3) {
+    spill.visible = phase >= 29;
+    sluices.forEach((c, i) => {
+      c.rotation.z +=
+        ((i === Number(!j.grain) ? j.turns : 0) - c.rotation.z) *
+        min(1, dt * 7);
+    });
+  }
+  water.visible = (phase >= 20 && phase <= 22) || area === 3;
+  if (water.visible) {
+    water.position.y =
+      area === 3
+        ? phase >= 29
+          ? 0.49
+          : 0.14
+        : clamp(0.59 - j.deadline * 0.006, 0.12, 0.64);
+    const v = water.geometry.attributes.position;
+    for (let k = 0; k < v.count; k++)
+      v.setZ(
+        k,
+        0.065 * sin(v.getX(k) * 1.5 + clock * 2) +
+          0.046 * cos(v.getY(k) * 2 - clock * 4),
+      );
+    v.needsUpdate = true;
+    water.geometry.computeVertexNormals();
+  }
+  if (phase === 27 || phase === 28 || (j.motion > 0 && !j.carry)) {
+    if (phase === 27) {
+      p.lerp(new V(-0.16, 0, -41.43), min(1, dt * 9));
+      turn(hero, 0, dt * 11);
+    }
+    if (phase === 28) {
+      p.lerp(new V(j.grain ? -6 : 6, 0, -16.21), min(1, dt * 9));
+      turn(hero, 0, dt * 11);
+    }
+    const u =
+      phase === 27
+        ? min(1, elapsed / 1.45)
+        : phase === 28
+          ? 1 - clamp(j.motion / 0.33, 0, 1)
+          : clamp(1 - j.motion / 0.7, 0, 1);
+    for (let [a, b] of hero.rig.arms) {
+      a.rotation.x = sample(baked.pull.shoulder, u);
+      b.rotation.x = sample(baked.pull.elbow, u);
+    }
+    hero.rig.body.position.y -= sample(baked.pull.bend, u);
+  }
+  if (phase === 27) {
+    villagers.forEach((a, i) => (a.p.z = min(-37 + i, -44 + elapsed * 1.5)));
+  }
+}
+function afterCamera(dt) {
+  const t = elapsed,
+    x = p.x,
+    z = p.z,
+    duel = fighting(),
+    eye = new V(),
+    aim = new V();
+  if (phase === 27) {
+    eye.set(5 - t * 0.62, 2.15 + t * 0.58, -36 + t * 0.72);
+    aim.set(0, 1.7, -41);
+  } else if (phase === 29 || phase === 30) {
+    eye.set(x * 0.62, 8.82, z + 8.7);
+    aim.set(x * 0.74, 0, z + 1.9);
+  } else if (duel) {
+    eye.set(0.55 * (x + foe.p.x) + 0.8, 4.1, max(z, foe.p.z) + 4.7);
+    aim.set((x + foe.p.x) / 2, 1.1, (z + foe.p.z) / 2);
+  } else {
+    const close = area === 2;
+    eye.set(x * 0.88 + 0.24, close ? 3.89 : 4.47, z + (close ? 4.55 : 5.35));
+    aim.set(x, 0.92, z - 2.36);
+    if (close)
+      for (const b of [...traps.map((t) => t.bar), port])
+        if (b.position.z > z && b.position.z < eye.z + 0.65) b.visible = false;
+        else b.visible = true;
+  }
+  camera.position.lerp(
+    eye,
+    dt === 0 || camera.position.distanceTo(eye) > 7
+      ? 1
+      : 1 - Math.exp(-dt * 14),
+  );
+  camera.lookAt(aim);
+  sky.position.copy(camera.position);
+}
+function afterHud() {
+  const j = journey,
+    g = goal();
+  $("use").classList.toggle("lit", phase === 28 && j.turns % 2 === 0);
+  $("alt").classList.toggle("lit", phase === 28 && j.turns % 2 === 1);
+  const names =
+    area === 1
+      ? phase >= 20
+        ? "IV • Rising water"
+        : "II • The missing names"
+      : area === 2
+        ? "III • Under the hill"
+        : area === 3
+          ? "V • The spillway"
+          : "VI • The fourth bell";
+  const objectives = {
+    12: "Find Saku",
+    13: j.items ? "Take the red cloth" : "Steal the ledger",
+    15: "Meet Tara at the well",
+    16: "Cross on green",
+    17: "Valves  II → I → III",
+    19: "Find Bhairav",
+    20: "Evacuate families  " + j.rescue + "/3",
+    21: "Reach Ganu",
+    22: "Carry Ganu to Tara",
+    23: "Face Ramaji",
+    25: "Left grain • Right dye works",
+    26: "Ring the fourth bell",
+    29: "Left Ramaji • Right records",
+    30: mobile ? "Move down • Escape to Tara" : "S • Escape to Tara",
+  };
+  $("touch").hidden = !mobile || [27, 28].includes(phase);
+  if (fighting())
+    $("foe").textContent =
+      foe.wind > 0
+        ? foe === captain && foe.n % 3 === 2
+          ? "Evade low"
+          : "Deflect"
+        : { 14: "Patrol", 18: "Keeper", 24: "Ramaji" }[phase];
+  const detail =
+    phase === 13 && !j.alarm
+      ? "  •  Seen " + Math.floor(j.heat * 100) + "%"
+      : phase === 17
+        ? "  •  " + j.code + "/3"
+        : (phase >= 20 && phase <= 22) || phase >= 29
+          ? "  •  " + Math.ceil(j.deadline) + "s"
+          : "";
+  let waypoint = "";
+  if (g) {
+    const x = g[0] - p.x,
+      z = g[1] - p.z;
+    waypoint =
+      "  " +
+      ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"][
+        (Math.round((atan2(x, -z) * 4) / PI) + 8) % 8
+      ] +
+      " " +
+      Math.ceil(hypot(x, z)) +
+      "m";
+  }
+  $("chapter").hidden = fighting();
+  $("chapter").textContent = names;
+  if (!fighting())
+    $("hint").textContent =
+      phase === 28
+        ? "Pull " +
+          (j.turns % 2 ? "RIGHT · X" : "LEFT · E") +
+          "   " +
+          j.turns +
+          "/6   •   " +
+          Math.ceil(10 + 0.45 * j.turns - elapsed) +
+          "s"
+        : (objectives[phase] || "") + detail + waypoint;
+}
 const near = (x, z, r = 2.25) => hypot(p.x - x, p.z - z) < r;
 function prompt() {
+  if (phase >= 12) return intent();
   if (phase === 3 && elapsed > 1.25)
     return ["E · Offer your hand", "X · Walk away"];
   if (phase === 4 && (!mercy || elapsed > 6.3) && near(-2.78, 3))
@@ -1608,6 +2833,7 @@ function prompt() {
 }
 function act(other = false) {
   if (mode !== "story" || !prompt()[other ? 1 : 0]) return;
+  if (phase >= 12) return command13(other);
   if (phase === 3) {
     mercy = !other;
     state(4);
@@ -1643,7 +2869,7 @@ function act(other = false) {
 }
 $("use").onclick = () => act();
 $("alt").onclick = () => act(true);
-const fighting = () => phase === 2 || phase === 6;
+const fighting = () => [2, 6, 14, 18, 24].includes(phase);
 function press(k) {
   if (k === "Escape") return pause();
   if (mode !== "story") return;
@@ -1743,6 +2969,7 @@ function combat(dt) {
           a.wind = 0;
           attack = evade = guard = 0;
           hero.blade.visible = false;
+          if (phase >= 12) return extraWin();
           state(boss ? 7 : 3);
           lines(
             boss
@@ -1806,25 +3033,30 @@ function walk(dt) {
     +keys.has("KeyS") - keys.has("KeyW") + stick.z,
   );
   if (v.length() > 1) v.normalize();
-  const speed = attack
-    ? 1.4
-    : fighting()
-      ? 3.7
-      : keys.has("ShiftLeft") || stick.length() > 0.88
-        ? 6
-        : 3.65;
+  const speed =
+    phase === 22 || phase === 30
+      ? 3.67
+      : attack
+        ? 1.4
+        : fighting()
+          ? 3.7
+          : keys.has("ShiftLeft") || stick.length() > 0.88
+            ? 6
+            : 3.65;
   velocity.lerp(v.multiplyScalar(speed), 1 - Math.exp(-dt * 13));
   if (evade > 0) {
     p.x += dir * dt * 6.4 * sin((PI * evade) / 0.63);
     evade = max(0, evade - dt);
   } else p.addScaledVector(velocity, dt);
-  const low = [0, 16, 9, 0, 2.08, 0, -25, -41, 0, -45][phase],
-    high = [0, 41, 25, 0, 23, 0, -4, -12, 0, -30][phase];
-  p.z = clamp(p.z, low, high);
-  const width = [27, 1, -28, -49].some((z) => abs(p.z - z) < 1.78)
-    ? 1.54
-    : 4.86;
-  p.x = clamp(p.x, -width, width);
+  if (phase < 12) {
+    const low = [0, 16, 9, 0, 2.08, 0, -25, -41, 0, -45][phase],
+      high = [0, 41, 25, 0, 23, 0, -4, -12, 0, -30][phase];
+    p.z = clamp(p.z, low, high);
+    const width = [27, 1, -28, -49].some((z) => abs(p.z - z) < 1.78)
+      ? 1.54
+      : 4.86;
+    p.x = clamp(p.x, -width, width);
+  }
   if (!fighting() && velocity.length() > 0.2)
     turn(hero, atan2(-velocity.x, -velocity.z), dt * 12);
   const old = stride;
@@ -1843,6 +3075,7 @@ function update(dt) {
   buffer = max(0, buffer - dt);
   guard = max(0, guard - dt);
   wound = max(0, wound - dt);
+  if (phase >= 12) return afterStep(dt);
   if ([1, 2, 4, 6, 7, 9].includes(phase)) walk(dt);
   if (fighting()) combat(dt);
   else if (!phase) {
@@ -1911,10 +3144,7 @@ function update(dt) {
       speak("answer");
       lines("KESHAV　 I promised you, Tara. Everyone goes home today.", 5);
     }
-    if (elapsed > 13.4 && flag === 2) {
-      flag = 3;
-      if (ally && mercy) ring();
-    }
+
     if (elapsed > 16) finish();
   }
 }
@@ -1981,7 +3211,8 @@ function pose(dt) {
     p.lerp(new V(2, 0, -33.17), min(1, dt * 8));
   }
   if (phase === 8) kneel(hero, min(1, elapsed * 1.5, max(0, 5 - elapsed)));
-  for (const a of [watch, captain]) {
+  for (const a of [watch, captain, refugee]) {
+    if (!a.root.visible) continue;
     const live = a === foe && fighting(),
       wind = a.wind > 0 ? 1 - a.wind / a.span : 0;
     const blow =
@@ -2045,6 +3276,7 @@ function pose(dt) {
   }
 }
 function cameraFrame(dt) {
+  if (phase >= 12) return afterCamera(dt);
   const eye = new V(),
     aim = new V(),
     t = elapsed;
@@ -2114,8 +3346,19 @@ function weather(dt) {
     }
   time.value = t;
   sky.material.uniforms.time.value = t;
+  scene.fog.density = 0.033;
   const sunrise =
-    mode === "end" ? 1 : phase === 10 ? clamp((elapsed - 4) / 10, 0, 1) : 0;
+    mode === "end" || phase >= 26
+      ? 1
+      : area === 2
+        ? 0
+        : area === 1 && phase < 20
+          ? 0.91
+          : area === 3
+            ? 0.39
+            : phase === 10
+              ? clamp((elapsed - 4) / 10, 0, 1)
+              : 0;
   if (drizzle) drizzle.gain.value = 0.115 * (1 - sunrise);
   sky.material.uniforms.stormMix.value = 0.82 - 0.65 * sunrise;
   scene.fog.color.set(0x384955).lerp(new T.Color(0xba8967), sunrise);
@@ -2132,6 +3375,24 @@ function weather(dt) {
     rainData[i + 5] = rainData[i + 2];
   }
   rainGeo.attributes.position.needsUpdate = true;
+  if (area) {
+    rain.visible = area !== 2;
+    if (area === 2) {
+      light.intensity = 0.15;
+      scene.fog.color.set(0x111c20);
+      scene.fog.density = 0.062;
+    }
+    const pts = points[area]
+      .slice()
+      .sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p));
+    lanterns.forEach((l, i) => {
+      l.position.copy(pts[i]);
+      l.position.x *= 0.84;
+      l.intensity = 12 + sin(clock * 13 + i);
+    });
+    return;
+  }
+  rain.visible = true;
   const order = fires
     .slice()
     .sort((a, b) => abs(a.position.z - c.z + 5) - abs(b.position.z - c.z + 5));
@@ -2145,16 +3406,18 @@ function weather(dt) {
     f.children[2].rotation.z = 0.18 * sin(t * 9 + f.position.z);
   }
   bell.rotation.z =
-    mode === "title"
-      ? 0.045 * sin(t * 1.6)
-      : !phase
-        ? 0.43 * sin(elapsed * 3.6) * Math.exp(-max(0, elapsed - 3) * 0.42)
-        : phase === 10 && ally
-          ? 0.52 *
-            sin((elapsed - 0.95) * 3.3) *
-            clamp(elapsed - 0.95, 0, 1) *
-            Math.exp(-elapsed * 0.23)
-          : 0;
+    phase === 27
+      ? 0.41 * sin(elapsed * 3.3) * Math.exp(-elapsed * 0.27)
+      : mode === "title"
+        ? 0.045 * sin(t * 1.6)
+        : !phase
+          ? 0.43 * sin(elapsed * 3.6) * Math.exp(-max(0, elapsed - 3) * 0.42)
+          : phase === 10 && ally
+            ? 0.52 *
+              sin((elapsed - 0.95) * 3.3) *
+              clamp(elapsed - 0.95, 0, 1) *
+              Math.exp(-elapsed * 0.23)
+            : 0;
 }
 function hud() {
   if (mode !== "story") return;
@@ -2206,15 +3469,17 @@ function frame(dt) {
     clock += dt;
     update(dt);
     pose(dt);
+    if (phase >= 12) afterPose(dt);
     cameraFrame(dt);
     weather(dt);
     hud();
+    $("chapter").hidden = true;
+    if (phase >= 12 && mode === "story") afterHud();
   }
   renderer.render(scene, camera);
 }
 let last = 0;
 function loop(t) {
-  if(!reader.hidden){last=t;requestAnimationFrame(loop);return}
   let dt = min(0.06, (t - last) / 1000);
   last = t;
   frame(dt);

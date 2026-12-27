@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>Mavala | The Third Bell</title>
+    <title>Mavala | Chauthi Ghanti</title>
     <style>
       * {
         box-sizing: border-box;
@@ -294,10 +294,11 @@
           width: 64px;
         }
       }
-    #reader{position:fixed;inset:0;border:0;width:100%;height:100%;background:#112027;z-index:99;touch-action:auto}
-#book{margin-top:12px;border-color:#c5a17177;background:#0f1925c9;font-size:10px}
-#book:hover{background:#975732}
-@media(max-height:500px){#book{padding:7px 10px;margin-top:6px}#menu{justify-content:safe center;touch-action:pan-y}#menu *{touch-action:pan-y}}
+#action .lit{background:#e8bc75;color:#131717}#campaign{padding:11px 18px;margin-top:9px;font-size:10px;background:#071321a8}
+#chapter{position:absolute;left:50%;transform:translateX(-50%);top:6%;font:600 11px system-ui;letter-spacing:.18em;color:#ffe7bd;text-shadow:0 1px 5px #000;text-transform:uppercase;white-space:nowrap}
+#hint{width:max-content;max-width:93%;background:#08111ad6;padding:7px 12px}
+@media(max-height:500px){#campaign{padding:7px 10px;margin-top:6px}#menu{justify-content:safe center;touch-action:pan-y}#menu *{touch-action:pan-y}#chapter{font-size:9px}#hint{font-size:9px;padding:3px 6px}#action{bottom:34%}}
+@media(max-width:620px){#chapter{font-size:8px;letter-spacing:.07em}#action{bottom:31%;flex-direction:column;gap:4px}#line{top:13%;font-size:13px}}
 </style>
   </head>
   <body>
@@ -307,13 +308,13 @@
     <section id="menu">
       <small id="label">Sahyadri · Historical fiction</small>
       <h1 id="title">MAVALA</h1>
-      <h2 id="sub">The Third Bell</h2>
+      <h2 id="sub">Chauthi Ghanti</h2>
       <p id="story">
         Three bells tell the village it’s safe to climb. Two have sounded. The
         watchtower has been empty since your father died.
       </p>
-      <button id="play" disabled>Play 3D prologue　 →</button>
-<button id="book">Chauthi Ghanti　 /　 22 chapters · Hindi</button>
+      <button id="play" disabled>New game　 →</button>
+<button id="campaign">Skip fort · Start in village</button>
       <div id="extras">
         <button id="voice">Sound on</button
         ><button id="quality">Graphics</button
@@ -330,7 +331,7 @@
         <span id="foe"></span><i><b id="blood"></b></i>
       </div>
       <button id="pause">Ⅱ</button><button id="skip">Skip ▸</button>
-      <div id="line"></div>
+      <div id="chapter" hidden></div><div id="line"></div>
       <div id="action">
         <button id="use"></button><button id="alt"></button>
       </div>
@@ -343,8 +344,8 @@
         </div>
       </div>
     </div>
-    <iframe id="reader" title="Chauthi Ghanti" hidden></iframe>
+
 <script src="three.min.js"></script>
-    <script src="game.js?v=12"></script>
+    <script src="game.js?v=13"></script>
   </body>
 </html>

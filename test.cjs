@@ -7,7 +7,12 @@ const window = global,
   elements = {},
   document = {
     addEventListener() {},
-    getElementById: (id) => (elements[id] ??= { style: {}, hidden: true }),
+    getElementById: (id) =>
+      (elements[id] ??= {
+        style: {},
+        hidden: true,
+        classList: { toggle() {}, remove() {} },
+      }),
     createElement: () => ({ getContext: () => ({ fillRect() {} }) }),
   };
 const innerWidth = 1280,
@@ -16,6 +21,9 @@ const innerWidth = 1280,
   requestAnimationFrame = () => {};
 let saved = 0;
 const localStorage = {
+  removeItem() {
+    saved = 0;
+  },
   getItem() {
     return saved;
   },
@@ -100,23 +108,121 @@ function run() {
     tick(hz * 2);
     act(hz === 120);
     tick(hz * 17);
+    assert.equal(phase, 12);
+    assert.equal(stored().n, 12);
+    const use = (alt = false) => {
+      assert.ok(
+        prompt()[+alt],
+        JSON.stringify([phase, mode, p, journey.motion, health]),
+      );
+      act(alt);
+    };
+    const forward = (n) => {
+      stick.z = -1;
+      for (let i = 0; i < hz * 10 && phase === n; i++) tick();
+      clear();
+      assert.notEqual(phase, n);
+    };
+    go(-3, 20);
+    use();
+    go(-5, 6);
+    use();
+    if (hz === 30) {
+      stick.z = -1;
+      for (let i = 0; i < hz * 5 && phase === 13; i++) {
+        stick.set(refugee.p.x - p.x, 0, refugee.p.z - p.z).normalize();
+        tick();
+      }
+      clear();
+      assert.equal(phase, 14);
+      duel(13);
+    } else {
+      go(-6.6, 4);
+      go(-6.6, -10);
+    }
+    go(5, -13);
+    use();
+    go(0, -25.5);
+    use(hz === 30);
+    assert.equal(phase, 16);
+    assert.equal(stored().n, 16);
+    for (const t of traps) {
+      go(0, t.z + 2);
+      for (let i = 0; i < 5 * hz; i++) {
+        if (
+          t.bar.position.y > 2.6 &&
+          Math.cos(journey.t * 2 + traps.indexOf(t) * 1.9) > 0.15
+        )
+          break;
+        tick();
+      }
+      go(0, t.z - 2);
+    }
+    forward(16);
+    assert.equal(phase, 17);
+    go(4, -4.4);
+    use();
+    assert.equal(journey.code, 0);
+    for (const x of [0, -4, 4]) {
+      go(x, -4.4);
+      tick(hz);
+      use();
+    }
+    assert.equal(phase, 18);
+    duel(19);
+    go(0, -31);
+    use(hz === 60);
+    assert.equal(phase, 20);
+    if (hz === 30) {
+      journey.deadline = 0.01;
+      tick();
+      assert.equal(mode, "lost");
+      retry();
+      assert.equal(phase, 20);
+    }
+    for (let pair of refuges) {
+      go(...pair);
+      use();
+    }
+    go(1, 1);
+    use();
+    assert.equal(phase, 22);
+    go(0, -25.6);
+    use();
+    assert.equal(phase, 23);
+    forward(23);
+    duel(25);
+    go(hz === 30 ? -6 : 6, -16);
+    use();
+    assert.equal(phase, 28);
+    for (let i = 0; i < 6; i++) {
+      tick(hz);
+      use(i % 2 === 1);
+    }
+    assert.equal(phase, 29);
+    go(hz === 120 ? 3 : -3, -17.5);
+    use();
+    assert.equal(phase, 30);
+    go(0, -2);
+    use();
+    go(0, -41);
+    use();
+    tick(hz * 7);
     assert.equal(mode, "end");
-    assert.equal(
-      $("sub").textContent,
-      hz === 120
-        ? "A long silence"
-        : hz === 60
-          ? "The way home"
-          : "The fourth bell",
-    );
-    $("play").onclick();
-    assert.equal(reader.hidden, false);
-    const route = new URL(reader.src, "https://example.test/");
-    assert.equal(route.pathname, "/Kahani.html");
-    assert.equal(route.searchParams.get("mercy"), String(Number(hz !== 60)));
-    assert.equal(route.searchParams.get("ally"), String(Number(hz !== 120)));
-    reader.hidden = true;
+    assert.equal(stored(), null);
     console.log(hz, $("sub").textContent, "passed");
   }
+  $("campaign").onclick();
+  assert.equal(phase, 12);
+  assert.equal(area, 1);
+  checkpointAt(20);
+  journey.deadline=1;
+  resumeGame();
+  assert.equal(phase,20);
+  assert.ok(journey.deadline>=60);
+  assert.ok(!fs.readFileSync("index.html","utf8").includes("iframe"));
+  start();
+  assert.equal(area, 0);
+  assert.equal(phase, 0);
 }
 eval(fs.readFileSync("game.js", "utf8") + "\n;(" + run.toString() + ")()");

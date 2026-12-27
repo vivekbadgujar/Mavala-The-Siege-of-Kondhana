@@ -1,39 +1,35 @@
 # Mavala — Chauthi Ghanti
 
-**[Play in your browser](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/?v=12)** · [Portable edition](Mavala.html) · Historical fiction in two formats by Vivek Badgujar
+**[Play the 3D game](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/?v=13)** · [Portable build](Mavala.html) · A third-person historical adventure by Vivek Badgujar
 
-The first bell wakes the village. The second tells everyone to wait. The third brings the families up the mountain. Tonight, Keshav hears two bells from a tower that has stood empty since his father died.
+Two bells sound from an abandoned tower. A third will send the village into an ambush. As Keshav, fight up the rampart, find the missing families and discover who has been collecting their wages.
 
-![Keshav approaching the first gate in the rain](bell.jpg)
-
-## [Read Chauthi Ghanti in Roman Hindi](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/Kahani.html)
-
-A woman asks for bread. Keshav’s mother drops her slate. The woman has been dead for eight years, at least according to the village ledger.
-
-**The Third Bell** is the playable 3D prologue. The two duels and the decision at the bell lead into **Chauthi Ghanti**, an illustrated, interactive story. Choose Continue at dawn to carry both decisions into chapter five. Alternatively open the reader and play the first four chapters in text form. The full story spans 22 chapters with six decisions and three puzzles. Choices change scenes and relationships within a shared storyline. The story and fort are fictional.
-
-The reader stores your chapter and choices in this browser when local storage is available. The chapter menu reopens visited pages. Changing a decision clears later choices. Print Kahani assembles your reading path and defaults to the first option for any decisions you have yet to make. The 3D prologue includes selected Hindi voice clips generated with Sound and English captions. The continuation is written in Roman Hindi.
+![Keshav entering the village at dawn](village.jpg)
 
 ## Play
 
-Choose **Play 3D prologue**. Follow the torchlight through the first arch. After the duel, look for the brass wheel to the left of the next gate. Lost a fight? Retry at that encounter. Closing the tab ends the 3D session.
+Choose **New game** for the full campaign. **Skip fort · Start in village** opens the new areas immediately and assumes Keshav helped the watchman and sounded the all-clear. If a saved checkpoint exists, choose **Continue game**. The game stays in 3D through the final bell.
 
-| Action | Desktop | Touch |
+| Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move or run | WASD, hold Shift to run | Push the stick farther to run |
-| Chain four strikes | Tap J or left click | Cut |
-| Deflect | Press K or right click just before impact | Guard |
-| Evade a low sweep | Q with A or D | Evade with the stick |
-| Interact or decide | E or X, or click the choice | Tap a choice |
-| Skip opening or ending | Space or Enter | Skip |
-| Pause | Escape | Pause |
+| Move and sprint | WASD and Shift | Push the stick farther |
+| Chain strikes | Tap J or left click | Cut |
+| Guard and deflect | Hold K or tap just before impact | Guard |
+| Dodge a sweep | Q with A or D | Evade with stick |
+| Interact and choose | E or X | Tap the highlighted action |
+| Pause | Esc | Pause |
+| Skip opening or fort transition | Space or Enter | Skip |
+
+Follow the gold markers. Watch the patrol’s sight cone as you steal the ledger. In the mine, sprint under the shutters on green and use the valve markings. In the flood, avoid the moving logs while getting families to the well. Face Ramaji, choose which channel to open and alternate pulls on the winch. Decide who or what to carry back to dry ground.
+
+Checkpoints are saved locally from the village onward when browser storage is available. Completing the game clears the checkpoint. For offline play, use **Download offline** on the title screen and open the saved HTML in a WebGL-capable browser. On phones, landscape orientation gives the controls more room.
 
 ## Development
 
-Run **F5** in VS Code to open the local build in Chrome. Alternatively run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000). The project uses a vendored Three.js build under the license in THREE-LICENSE.txt.
+Use F5 in VS Code or run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000).
 
-- `node test.cjs` simulates the story at 30, 60 and 120 updates per second. It covers failure, retries, pause, both duels, the gate, rescue and all three prologue outcomes. Set TOUCH=1 to run with the touch layout flag. These are simulation checks, not frame-rate benchmarks.
-- `blender -b -t 2 -P motion.py` bakes Bézier curves into game.js with Blender 4.3. The runtime combines these with articulated poses, attack keyframes, cloth deformation and camera movement. The shield texture is derived from dhal.py.
-- `python pack.py` rebuilds Mavala.html with the engine, shield four dialogue clips and the reader embedded. Save the raw HTML and open it in a WebGL-capable browser for offline play.
+- `node test.cjs` simulates progression, combat, retries, branching decisions, rescues and endings at 30, 60 and 120 updates per second. Set TOUCH=1 for the touch layout flag. These are functional checks, not FPS measurements.
+- `blender -b -t 2 -P motion.py` bakes Bézier curves into game.js with Blender 4.3. The runtime blends articulated poses, combat keyframes, cloth deformation and camera movement.
+- `python pack.py` rebuilds Mavala.html with the engine, texture and four voice clips embedded. The build works without the separate story reader.
 
-The renderer uses procedural stone, wet surfaces, rain, torch lights, shadows and a transition to dawn. Low graphics reduces pixel count and disables shadow maps. This is a stylized WebGL short with hand-built models.
+The fort, village and characters are fictional interpretations inspired by the Sahyadris. The campaign adapts the main plot into six playable sections. Some scenes use synthetic Hindi dialogue created with Sound, with English text for other dialogue. Three.js is bundled under THREE-LICENSE.txt.
