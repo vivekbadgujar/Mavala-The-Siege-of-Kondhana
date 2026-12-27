@@ -109,6 +109,13 @@ function run() {
           ? "The way home"
           : "The fourth bell",
     );
+    $("play").onclick();
+    assert.equal(reader.hidden, false);
+    const route = new URL(reader.src, "https://example.test/");
+    assert.equal(route.pathname, "/Kahani.html");
+    assert.equal(route.searchParams.get("mercy"), String(Number(hz !== 60)));
+    assert.equal(route.searchParams.get("ally"), String(Number(hz !== 120)));
+    reader.hidden = true;
     console.log(hz, $("sub").textContent, "passed");
   }
 }

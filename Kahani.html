@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mavala • Chauthi Ghanti</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#2b2520;background:#f5efdf;font-family:Georgia,serif}button,a,summary{font:600 11px/1.55 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;color:inherit}button{background:none;border:0;padding:12px 0}button:disabled{opacity:.4}button:focus-visible,a:focus-visible{outline:3px solid #da773d;outline-offset:3px}
+aside{position:fixed;width:37%;left:0;top:0;height:100dvh;background:#10202a;color:#ffebc6;overflow:hidden}canvas{width:100%;height:100%;position:absolute}header{position:absolute;left:10%;top:8%;right:5%;text-shadow:0 1px 20px #17232e}h1{font-weight:400;font-size:clamp(41px,5.7vw,108px);letter-spacing:-.055em;line-height:.93;margin:20px 0}small,#meta,.tag{font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}aside small{color:#ffcd88}.below{position:absolute;left:10%;right:10%;bottom:6%}#track{display:flex;gap:3px;margin:15px 0}#track i{height:3px;flex:1;background:#fff3}#track .done{background:#eea45f}#back{margin-right:18px}
+main{margin-left:37%;background:radial-gradient(ellipse at 100% 0,#e4d7b998,transparent 58%),#f6f0e3;min-height:100vh;padding:0 7vw 11vh}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #b1a59380;padding:19px 0 12px;max-width:750px;margin:auto}nav button,nav a{font-size:10px;letter-spacing:.08em}article{max-width:750px;margin:auto}#meta{color:#93532e;margin-top:7vh}h2{font-size:clamp(34px,4.3vw,72px);line-height:1.03;font-weight:400;letter-spacing:-.045em;text-wrap:balance;margin:17px 0 36px}p{font-size:clamp(19px,1.54vw,26px);line-height:1.66;margin:0 0 1.05em;text-wrap:pretty}#prose p:first-child:first-letter{font-size:1.65em;color:#913b1e;line-height:1}#note{color:#805d48;font-size:14px;font-style:italic}#options{display:grid;gap:10px;padding:16px 0}#options button{background:#243739;color:#fff5df;padding:17px 21px;text-align:left;font:500 18px/1.32 Georgia;letter-spacing:0;text-transform:none;display:flex;justify-content:space-between;align-items:center;gap:16px}#options button:hover,#options button.selected{background:#934724}#options button:after{content:'→';font:22px Georgia}#options h3{font-size:22px;line-height:1.4}#answer{padding:15px 0;font:italic 18px/1.55 Georgia;color:#903c24}#answer:empty{display:none}footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #cabea6;margin-top:16px;color:#695e50}dialog{border:0;background:#f6f0e3;color:#28231e;width:min(490px,94vw);max-height:80vh;padding:20px 30px}dialog::backdrop{background:#07121acc}dialog button{display:block;text-align:left;width:100%;border-bottom:1px solid #d7c7aa}#close{color:#913b1e}#paper{display:none}#prose{animation:arrive .42s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:800px){aside{position:relative;height:32vh;min-height:225px;width:100%}header{left:6%;top:11%}h1{font-size:clamp(39px,6vh,62px);margin-top:10px}.below{left:6%;bottom:7%;right:6%}#track{margin:7px 0}main{margin:0;padding:0 6vw 8vh}nav{padding:5px 0}#meta{margin-top:31px;font-size:10px}h2{margin-bottom:22px}p{font-size:19px}nav button,nav a{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#prose{animation:none}}
+@media print{aside,main,dialog{display:none!important}#paper{display:block}body{background:white;color:black}#paper h2{font-size:27pt;break-after:avoid}#paper p{font-size:12pt;line-height:1.48}#paper h1{font-size:38pt}}
+</style></head>
+<body><aside><canvas id="valley" aria-hidden="true"></canvas><header><small>Mavala　 /　 Sahyadri</small><h1>Chauthi<br>Ghanti</h1></header><div class="below"><small id="status"></small><div id="track"></div></div></aside>
+<main><nav><a id="exit" href="./index.html">← Game</a><button id="list">Adhyaay　☰</button><button id="print">Print kahani</button></nav>
+<article><div id="meta"></div><h2 id="heading" tabindex="-1"></h2><div id="prose"></div><div id="options"></div><div id="answer" role="status"></div><div id="note"></div><footer><button id="back">← Pichhla panna</button><button id="reset">Shuru se padho</button></footer></article></main>
+<dialog id="toc"><button id="close">Band karo　×</button><div id="chapters"></div></dialog><div id="paper"></div>
+<script type="text/plain" id="novel">
+# Ek awaaz kam
+~Kondhana ke neeche • Barsaat ki pehli raat
+Apne baba ki maut ki khabar Keshav ko teen baar mili thi.
+
+Pehli baar ek sipahi darwaze par aaya tha. Doosri baar Aai ne chulhe ke paas rakhi unki thaali utha li thi. Teesri baar, agle din, bazaar mein ek aadmi unki chappal pehen kar ghoom raha tha.
+
+Keshav tab baarah saal ka tha. Usne aadmi ka haath pakad liya.
+
+“Yeh mere baba ki hai.”
+
+“Pata hai,” aadmi ne kaha. “Unhone hi pehnayi thi.”
+
+Uske pair ki do ungliyan gayab thin. Gale par rassi ka laal nishaan tha. Keshav kuch aur poochta, usse pehle Aai use kheench kar ghar le gayi.
+
+Aath saal baad, baarish ki ek raat, wahi aadmi uske saamne ghutnon par baitha tha. Is baar uske gale par Keshav ki talwar thi.
+
+Lekin us tak pahunchne ke liye Keshav ko pehle ek aisi ghanti sunni padi thi, jo aath saal se kisi ne bajayi hi nahi thi.
+
+# Do baar
+~Usi raat • Teen ghadi pehle
+Tara ke ghar mein chhat nau jagah se tapakti thi. Bartan aath the. Nauvi jagah ke neeche uska chhota bhai Ganu muh khol kar so raha tha.
+
+Har saal pehli baarish par woh yahi mazaak karta. Is baar bistar khaali tha.
+
+“Subah se nahi lauta?” Keshav ne poocha.
+
+“Dopahar ko aaya tha. Meri nayi odhni le gaya.”
+
+“Kyun?”
+
+“Bola, jhanda banana hai. Maine kaha purani le ja. Kehne laga, Tai, itni door se purana laal dikhta hai kya?”
+
+Tara kapde rangti thi. Usne laal rang ki keemat par aadhi zindagi logon se jhagda kiya tha. Us raat woh saari odhniyan de deti, bas koi use bata deta ki uska bhai kis pahaad par jhanda lagane gaya hai.
+
+Pehli ghanti baji.
+
+Basti mein ek saath darwaze khule. Kisi ne bhaat ka patila kapde mein baandha. Kisi ne bail ki rassi kholi. Ek budhiya ne dhoondh kar apne pati ke daant uski mutthi mein rakh diye.
+
+Doosri ghanti baji.
+
+Sab ruk gaye.
+
+Keshav ke baba ne gaon ko yehi sikhaya tha. Pehli par taiyaar ho jao. Doosri par jahan ho wahin raho. Teesri par bachchon ko beech mein rakh kar kile ki chadhai shuru karo.
+
+Magar neeche se dekho toh chadhai ke dono taraf ki ghaas mein chhoti chhoti roshniyan jal rahi thi. Tara ne Keshav ka chehra apni taraf ghumaya.
+
+“Woh jugnu hote toh ab tak jagah badal chuke hote.”
+
+# Jisne rassi kaati
+~Pehla darwaza
+Dono purani paani ki naali pakad kar upar chadhe. Aakhri mod par Tara ruk gayi. Neeche se kisi bachche ke rone ki awaaz aa rahi thi. Woh logon ko raaste se hataane laut gayi. Keshav akela darwaze tak pahuncha.
+
+Pehredaar ne use dekhte hi talwar nikaali.
+
+“Ghanti tak kisi ko nahi jaane doonga.”
+
+“Wahan mera aadmi hai!”
+
+“Wahan mera bhi tha.”
+
+Pehla vaar dhaal par laga. Doosra Keshav ki pagdi ki silai khol gaya. Teesri baar usne kalai mod kar dhaar ko deewar se takraya. Aadmi ka pair geele patthar par phisla. Uski chappal utar gayi.
+
+Do ungliyan kam.
+
+Keshav ne talwar uske gale par rok di. Pehredaar ki band mutthi se geeli san ki rassi ke reshe latak rahe the.
+
+“Tumne mere baba ko aakhri baar kahaan dekha tha?”
+
+Aadmi ne upar dekha. “Tu Narayan ka ladka hai?”
+
+Peechhe se kisi ne Ganu ko maara. Uski cheekh patthar ke lambe raaste mein do baar goonji.
+
+?mercy|Pehredaar ko haath do|Ganu ki taraf bhaago
+# Teesra vaar
+~Ghantaghar
+@mercy|“Mera naam Bhairav hai.” Usne Keshav ka haath thaama. “Sardar ki baayi pasli tooti hai. Use ghoomne par majboor kar.”|Keshav ne uski chappal uthakar paas rakh di. Peechhe se awaaz aayi, “Maine rassi isliye kaati thi ki woh teesri baar na baja sake!”
+
+Darwaze ka peetal ka pahiya dono haathon se ghumana pada. Neeche se itni jagah khuli ki Keshav jhuk kar nikal sake. Saamne ek lamba aadmi talwar ki nok se ghaas ka ek tinka apne joote se nikaal raha tha.
+
+“Bada waqt laga diya,” usne Ganu se kaha. “Teri behen ko aana tha.”
+
+Ganu ke haath ghanti ki doosri rassi se bandhe the. Pehli do baar usne khud ghanti kheenchhi thi, taaki basti wahin ruk jaaye. Rassi kheenchne ke liye use bas ek kadam peeche lena tha. Usne apne dono pair patthar ke ek chhed mein phansa rakhe the. Angoothon se khoon nikal raha tha.
+
+Keshav ne talwar uthayi.
+
+Ladai mein use baad mein sirf ek baat yaad rahi. Ek waqt aisa aaya jab use laga ab gardan gayi. Ganu ne usi pal poori taaqat se chillaya, “TAI, ABHI!”
+
+Sardar palta. Keshav ne uski talwar uda di.
+
+Darwaze par koi nahi tha.
+
+“Kaisa laga?” Ganu ne poocha. Uske daant baj rahe the.
+
+“Bahut bura. Dobara kiya toh teri Tai ko bataunga.”
+
+Rassi khuli toh Ganu ne pehle apne pair dekhe. Phir kaha, “Neeche waale nikal gaye. Tai ne naali mein mirchi ka dhuaan chhod diya. Dekh.”
+
+Ghaas ka kinaara khaali tha. Door neem ke ped par ek laal odhni hawa mein khul rahi thi.
+?ally|Teesri ghanti bajao|Rassi kaat do, din ka intezaar karo
+# Aangan mein unchaas
+~Subah • Kile ka anaaj ghar
+@ally|Teesri awaaz ghaati mein utar gayi. Thodi hi der mein pehli mashaal mod par dikhai di. Phir das. Phir poori chadhai jaise aag ka ek dhaaga ban gayi.|Keshav ne rassi kaat di. Aasmaan halka hone par Ganu nange pair neeche gaya. Har darwaze par usne ek hi baat kahi. “Aaj ghanti ki chhutti hai. Mere peeche aao.”
+
+Aai anaaj ghar ke baahar ek chhoti kaali takhti lekar baithi thi. Har ghar ke liye ek lakeer. Har lakeer par anaaj ka ek naap. Keshav ne bachpan se unhe yahi karte dekha tha.
+
+“Athtaalees,” Aai ne kaha. “Sab aa gaye.”
+
+“Unchaas,” Tara ne kaha.
+
+Ek aurat deewar ke paas bheegi lakdi ka gatthar liye khadi thi. Uske saath do bachche aur ek murga tha. Murge ko usne apni choli mein chhupa rakha tha. Sirf uski laal kalgi dikh rahi thi.
+
+“Main Saku. Neeche koyla bhatti se. Pichhli baar bhi aayi thi.”
+
+Aai ne uske chehre ko dekha. Haath se takhti chhoot gayi.
+
+“Tu toh mar gayi thi.”
+
+Saku ne murga nikaal kar zameen par chhod diya. “Haan. Tumhare hisaab se.”
+
+Woh aadhi bhakri maangne aayi thi. Tara ne use poori di. Saku ne chaar hisse kiye. Do bachchon ko, ek khud ko, ek apne gatthar mein.
+
+“Yeh kis ke liye?” Ganu ne poocha.
+
+“Jo abhi neeche hain. Solah aur.”
+
+# Kaagaz ke murde
+~Purana daftar
+Saku ka naam dhoondhne mein aadha din lag gaya. Woh maut ke hisaab mein likha tha. Uske neeche solah aur naam the. Sabke saamne ek hi tareekh. Aath saal pehle, jis raat Narayan mara tha.
+
+Keshav ne panne ki tareekh do baar padhi. Us din Ganu sirf chaar saal ka tha. Kya usse bhatti ki basti ka raaz tab se pata tha?
+
+Kaagaz ke neeche neeli syaahi mein angoothe ka aadha nishaan tha.
+
+Keshav apne baba ka angootha pehchaanta tha. Ghanti dhaalte waqt pighla hua dhaatu girne se beech mein ek safed lakeer pad gayi thi. Woh jab bhi bachche ki naak par kaajal lagate, do chhote kaale chaand ban jaate.
+
+Yahan bhi do chaand the.
+
+“Baba ne zinda logon ko mara hua kyun likha?”
+
+Aai ne kiwaad band kiye. “Likhawat meri hai.”
+
+Baahar se koi kundi khatkhatane laga. Ganu ne kaagaz apni kameez mein chhupane ki koshish ki. Aai ne uske haath par itne zor se thappad maara ki uski aankhon mein paani aa gaya.
+
+“Yahi aadat mere bhai ki thi. Jis cheez mein khatra dikhe, seedha chhaati se laga lo.”
+
+“Tumhara kaunsa bhai?” Keshav ne poocha.
+
+Aai jawab deti, usse pehle darwaza khul gaya.
+
+Ramaji kaka andar aaye. Bachpan mein Keshav ko unhone hi ghode par baithna sikhaya tha. Baba ke jaane ke baad har Diwali par woh ek kurta lekar aate the. Hamesha do ungli lamba. Kehte the, agle saal tak badh jaayega.
+
+Is baar unke haath mein ek geeli laal odhni thi.
+
+“Yeh kiski hai?”
+
+?truth|Kaho ki odhni Tara ki hai|Kaho ki tumne jhanda baandha tha
+# Rang jo utarta nahi
+~Rangrezon ki gali
+@truth|“Meri hai,” Tara ne Keshav ki baat poori ki. Ramaji ne use shaam tak rangshaala band karne ko kaha. Jaate waqt woh saari chaabiyan le gaye.|“Maine baandha tha,” Keshav ne kaha. Ramaji ne uski kamar se pehredaar ki mohar khol li. “Phir aaj se tu pahre par nahi jaayega.” Tara ne pehli baar use apne liye jhooth bolte suna tha.
+
+Seedhiyon par aate hi Tara ne odhni soonghi.
+
+“Yeh meri nahi hai.”
+
+“Laal kapda toh aadhe gaon mein hoga.”
+
+“Meri odhni bhi aisi hi dikhti hai. Isme mahua ka tel hai. Main rang pakka karne ke liye fitkari lagati hoon. Tel waale kapde baarish mein halka nahi padte. Hum unse kis cheez ko dhakte hain?”
+
+“Baarood?”
+
+“Aur bahi-khaate.”
+
+Usne naakhun se kinaara khola. Andar kaagaz ki ek patli patti sili hui thi. Us par satrah chhote gole aur unke saamne anaaj ke boron ka wazan tha. Aakhri tareekh kal ki thi.
+
+Aath saal se satrah mare hue logon ke naam par har mahine kile tak anaaj dhone ki mazdoori nikal rahi thi.
+
+Aur uska paisa koi aur le raha tha.
+
+Ganu ne bina kuch kahe apna angootha syaahi mein duboya. Kaagaz ke paas ek nishaan banaya. Beech mein lakeer.
+
+Tara ne uski kalai pakdi. “Yeh kaise kiya?”
+
+Usne baal ka ek tukda uthakar dikhaya. “Mama ne sikhaya tha.”
+
+“Kab?”
+
+“Pichhle somvaar.”
+
+# Mama
+~Raat • Bhatti ka raasta
+Keshav ko pehle gussa aaya. Phir umeed. Phir apni umeed par sharm aayi.
+
+“Ganu. Mera muh dekh. Kya mere baba zinda hain?”
+
+“Main tumhare baba ko nahi jaanta. Main Bhairav mama ki baat kar raha hoon.”
+
+Aai ka chhota bhai. Woh aadmi jiski tasveer kabhi nahi bani thi, jiska naam ghar mein kabhi nahi liya gaya tha. Gaon ke bachche use langda pehredaar bulate the. Ganu ko woh har somvaar hisaab sikhata tha. Pichhle hafte usne use ek nakli angootha bana kar dikhaya tha.
+
+“Bole the, agle hafte asli nishaan dikhaunga.”
+
+@mercy|Bhairav unhe purani chakki ke paas mila. Baans ki patli pattiyan apne ghutne par baandh raha tha. “Teri talwar se zyada teri dhaal lagti hai,” usne Keshav se kaha.|Chakki ke paas sirf ek chappal mili. Geeli mitti mein ek pair ka nishaan tha, doosri taraf ghisatne ki lakeer. Tara ne mashaal neeche ki. Bhairav paani ke khaali haud mein behosh pada tha. Use hosh aane mein ek pehar laga.
+
+“Ganu mujhe Mama bulaata hai. Maine usse hi bahi ki nakal laane ko kaha tha. Uski odhni ke neeche chhupa kar.” Bhairav ne aansu ponchhe. “Meri hi galti thi. Bachcha itna khush tha ki koi usse bada kaam karwa raha hai.”
+
+“Aath saal pehle Ramaji ne hum sabko bachaya tha,” Bhairav ne kaha. “Main unki jaan le sakta hoon. Yeh baat jhoothi nahi kar sakta.”
+
+Phir usne Keshav ki taraf haath badhaya.
+
+“Chal. Tujhe tera ghar dikhata hoon.”
+
+# Doosra ghar
+~Patthar ke neeche
+Chakki ka paat hatane par neeche ek seedi nikli. Seedi se ek kamra. Kamre mein satrah mitti ke diye, ek bachche ka lakdi ka ghoda aur deewar par koyle se kheenchhi hui tedhi lakeerein.
+
+Keshav ne mashaal kareeb ki.
+
+KESHAV. PAANCH SAAL.
+
+KESHAV. CHHE SAAL.
+
+Usne haath apne sar par rakha. Aakhri lakeer ab uske kandhe tak aati thi. Bachpan mein baba use aankh par patti baandh kar yahaan laate the. Kehte the pahaad ke pet mein ek rakshas hai jo bachchon ki lambai naapta hai. Jis saal tu mujhse lamba ho gaya, woh tujhe kha jaayega.
+
+“Main yahaan rehta tha?”
+
+“Tera janam bhi yahin hua. Teri Aai us waqt neeche ke logon ka hisaab rakhti thi. Main lakdi laata tha. Tera baba ghanti bana raha tha.”
+
+Bhairav ne ek diya jalaya. Deewar ke doosre sire par ungli se bana ek chhota naksha chamka. Do raaste. Ek kile ke andar. Doosra ghati se baahar.
+
+“Aath saal pehle dushman ko doosre raaste ka pata chal gaya. Unhe raasta dikhane waalon ke naam chahiye the. Ramaji ne kaha, agar kaagaz par sab mar jaayen toh talaash band ho jaayegi.”
+
+“Baba maan gaye?”
+
+“Pehli raat ke liye. Agli subah naam waapas likhne the.”
+
+“Aur agli subah?”
+
+Bhairav ne diya bujha diya. Andhere mein neeche kahin se paani ki gurr gurr sunai di.
+
+“Agli subah main sirf unki chappal lekar baahar nikla.”
+
+# Mitti ka bandh
+~Aath saal pehle • Bhairav ki zubaani
+“Baarish us din bhi aisi hi thi. Neeche waali surang ka darwaza khula reh gaya tha. Koi aadmi chadh kar aata toh seedha anaaj ghar mein nikalta. Ramaji ne talab ka paani surang mein chhodne ko kaha.”
+
+“Baba ne mana kiya hoga.”
+
+“Usne poocha kitne log andar hain. Maine kaha sab nikal gaye.”
+
+Bhairav der tak chup raha.
+
+“Maine gine hi nahi the, Keshav.”
+
+Pehla paani ghutne tak aaya. Phir andhere mein kisi ne khaansa. Saku aur uski behen ek beemaar aadmi ko lakdi ke takhte par la rahi thi. Unke peeche poori basti thi. Jis raaste se unhe nikalna tha us par pahra tha, isliye woh ulte laut aaye the.
+
+Narayan ne apna haath ghoomte pahiye mein daal diya. Paani ka darwaza aadhe par atak gaya.
+
+“Usne kaha, Bhairya, ek ek ko god mein utha kar le ja. Main le gaya. Jab aakhri ko rakha, mere pair ka maans utar chuka tha. Usne apni chappal mujhe de di.”
+
+“Phir tum laut kar gaye?”
+
+“Haan.”
+
+“Kitni der baad?”
+
+“Satrah saal ka tha main. Mujhe laga main mar jaaunga.”
+
+“Kitni der baad, Mama?”
+
+“Subah.”
+
+Pehli baar Keshav ne us aadmi ko Mama kaha tha. Bhairav usi baat par ro pada.
+
+# Aai ka khat
+~Teesra pehar
+Aai ne deewar ki ek daraar mein kapde ki potli chhupa rakhi thi. Usme ek chandi ki bichhiya, aadha gud ka tukda jo ab patthar ban chuka tha, aur Narayan ki aakhri chitthi thi.
+
+Keshav ko laga usme koi raaz hoga. Koi naam. Koi kasam.
+
+“Gauri, ghar aate waqt namak le aana. Keshya ne kal phir daal mein gud daal diya. Usko kehna bada rasoiya ban gaya hai toh meri shaadi mein khaana wahi banaye.”
+
+Neeche Aai ne likha tha, “Tumhari shaadi ho chuki hai, gadhe.”
+
+Keshav hans pada. Phir uske muh se itni ajeeb awaaz nikli ki Tara dar kar uske paas baith gayi.
+
+Use aath saal se kisi ne yaad nahi dilaya tha ki uske baba mazaak bhi karte the.
+
+Potli ke tale mein asli bahi ka ek panna tha. Narayan ke angoothe ke dono chaandon ke beech syaahi ka ek chhota sa chheenta. Doosre kaagaz par baal ki saaf lakeer thi. Asli panne ke kinaare Aai ne likha tha ki satrah logon ke naam subah waapas chadhaaye jaayen.
+
+Neeche har saal ki ek nayi arzi thi. Sab par ek hi jawab.
+
+“Ghaati abhi surakshit nahi hai.”
+
+Aathvin arzi par jawab ki jagah ek chhota sa naksha tha. Us par kal subah ka sooraj bana tha aur neeche ke bandh par koyle se ek kaala kaanta.
+
+Tara ne ungli geeli karke kaanta chhua. Koyla ghul gaya.
+
+“Abhi banaya hai. Aai neeche gayi hain.”
+
+Ganu ne potli se ek aur purza nikaala. Us par Aai ne jaldi mein teen cheezein banaayi thin. Pehle ghanti, phir ek band aankh, phir khula hua darwaza. Neeche ek sawaal tha. Agar khatra dikhe toh logon ko kahaan rokoge?
+!signal|Gaon ko rukne ka ishaara do|Ek baar|Do baar|Teen baar|1|Do awaazein. Ganu ne neeche dekh kar ishaara dohraaya. Chadhai ruk gayi.|Ganu ne tumhaara haath rok liya. Pehli se log jaagte hain. Teesri par woh chal padenge.
+
+?route|Surang se Aai tak pahuncho|Tara ke saath basti ko jagao
+
+# Jis taraf tum nahi gaye
+~Pahaad ke do kinaare
+@route|Keshav ne surang chuni. Bhairav se mashaal li aur uske pair ki taraf dekha. “Aaj subah tak mat rukna.” Bhairav ne sir hilaaya. Tara aur Ganu basti ki taraf bhaage.|Keshav ne Tara ka haath pakda. “Aai ko raasta aata hai. In logon ko nahi.” Bhairav ne apni chappal ka phanda kasa. “Gauri meri bhi kuch lagti hai. Tu nikal.”
+
+@route|Aai bandh ke paas baithi ek aadmi ke baal kaat rahi thi. Paas jaane par dikha, baalon mein pahiye ke daant uljhe the. Aadmi ka haath toota tha. Woh wahi sardar tha jise Keshav ghantaghar mein gira kar aaya tha.|Basti mein kisi ne darwaza nahi khola. Pichhli baar jab kile se log aaye the, chaar jawaanon ko bina mazdoori kaam par le gaye the. Tara ne sabse pehle apni rangshaala ka taala patthar se toda. “Jisne kabhi mera kapda churaaya hai, aaj baaki bhi le jao!” Ek bachcha khidki se jhaanka. Phir chaar aur.
+
+@route|“Isko zinda rakhna hai,” Aai ne kaha. “Meri baat kaun maanega? Main toh aath saal se yahi keh rahi hoon.” Keshav ne sardar ko pahiye se kheench kar alag kiya. Uski kamar par Ramaji ki doosri mohar thi.|Keshav ne kapde ke lambe thaan gathiyon se jod kar har jhopdi ke darwaze tak pahunchaye. Kohre mein raasta ghoom sakta tha. Haath mein pakda kapda nahi. Aakhri ghar se ek andhe buzurg nikle. Unhone dhaaga soongha. “Tara ka hai? Phir chalega.”
+
+Dono raaste purane bargad par milte the. Keshav jab pahuncha toh usne pehle Aai ko dekha. Phir Tara ko. Phir zameen par bicha laal kapda dekha.
+
+Ganu ki kaali takhti kapde ke beech rakhi thi.
+
+“Woh kahaan hai?”
+
+“Usne kaha tum log phir se bina gine nikal jaaoge.”
+
+# Ganu ki ginti
+~Ek ladke ke hisaab se
+Ganu apne aap ko bahut samajhdaar maanta tha. Isliye jab paani kamar tak aa gaya aur uska pair do pattharon ke beech phans gaya, usne tay kiya ki agar bach gaya toh Tai ko itna hi batayega ki paani ghutne tak aaya tha.
+
+Uske saamne pandrah log the. Sabka naam use yaad tha. Saku ne kaha tha solah baaki hain. Toh ek kahaan gaya?
+
+Usne teesri baar naam padhe.
+
+“Bapu Lohar!”
+
+“Yahin hoon!”
+
+“Bhima!”
+
+“Do baar bol chuka!”
+
+“Rahi!”
+
+Koi jawab nahi.
+
+Ek buddhe ne kaha, “Arre woh toh teen saal pehle mar gayi.”
+
+Ganu ko gussa aaya. “Sab teen saal pehle, aath saal pehle mar jaate hain. Phir mujhe hi kyun dhoondhna padta hai!”
+
+Peechhe se hansi sunai di. Mitti ki deewar ki chhoti khidki mein ek aurat baithi thi. God mein kapde ki potli.
+
+“Rahi meri Aai thi. Uski jagah mera naam likh. Mukta.”
+
+“Pehle baahar aa.”
+
+“Andar aayega? Dono haath lage hain.”
+
+Ganu ne apna pair jhatke se nikaala. Chappal wahin reh gayi. Usne doosri bhi utaar di. Khidki se andar ghusa toh potli hilli.
+
+Bachche ka janam ek ghadi pehle hua tha.
+
+“Iska naam?” Ganu ne poocha.
+
+“Abhi toh muh dekha hai.”
+
+Ganu ne kaagaz par ek khaali gola banaya. Phir apni galti samajh aayi. Usne gola kaat diya.
+
+Naam ki jagah likha, “Mukta ki beti. Zor se roti hai.”
+!count|Kamre ke pandrah log, Mukta aur uski beti. Ganu ke alawa kitne log nikaalne hain?|15|16|17|2|Ganu ne satrahvi lakeer sabse lambi kheenchhi.|Kisi ka naam abhi rakha nahi gaya. Phir bhi use ginna hoga.
+
+# Ramaji ka sach
+~Bargad ke neeche
+Ramaji kaka baarah talwaron ke saath aaye. Unmein chaar aise ladke the jinke saath Keshav ne kabaddi kheli thi. Ek ne use dekhte hi dhal thodi upar kar li. Sharm chhupane ke liye.
+
+“Sabko upar le jao,” Ramaji ne kaha. “Kaagaz mujhe de do.”
+
+“Pehle naam waapas likho.”
+
+“Kis cheez se anaaj khilaayega? Jis din un satrah ka hisaab khulega, us din pichhle aath saal ka bhi khulega.”
+
+“Toh khulne do.”
+
+Tara ne dono panne bargad ki jad par rakhe. “Ek par kisi ne baal rakh kar nishaan banaya hai. Doosre par Narayan kaka ka angootha hai.”
+!proof|Asli arzi kaunsi hai?|Beech mein seedhi lakeer|Do chaandon ke beech syaahi ka chheenta|Jis par badi mohar hai|1|Aai ne kaagaz palta. Peechhe us din ka namak ka hisaab bhi tha.|Keshav ko bachpan ka kaajal yaad aaya. Narayan ki jali hui ungli bilkul seedhi lakeer nahi banaati thi.
+
+“Pichhle akaal mein tera khaana kahaan se aaya tha, Keshya?”
+
+Aai ne nazar jhuka li.
+
+Us saal poore gaon mein har ghar ko roz ek mutthi jowar mili thi. Keshav ko yaad tha, Ramaji khud baantne aate the. Unki apni beti bhookh se mar gayi thi. Uski chhoti chaandi ki paayal ab bhi unki talwar ki mooth se bandhi thi.
+
+“Pehle saal us mazdoori se maine anaaj liya. Doosre saal pahre ke ghode. Phir hisaab aisa hua ki sach bolta toh aadha gaon mere saath doshi banta.”
+
+“Aur us raat ghantaghar mein?”
+
+Ramaji ne pehli baar seedha Tara ko dekha.
+
+“Ghaas mein mere aadmi the. Mujhe bas woh odhni chahiye thi. Khabar mili thi ki asli hisaab neeche se upar aa raha hai.”
+
+“Bachchon ke beech talwar lekar?”
+
+“Maine kisi ko maarne ko nahi kaha tha.”
+
+@route|Ped ke peeche se ghaayal sardar ki awaaz aayi. “Aapne kaha tha koi kaagaz lekar paar na jaaye. Maine poocha tha, agar bachcha hua toh? Aap ghode par baith kar chale gaye the.”|Tara ne apne haath ka laal kapda khola. Usse bandhe sab log ek ek karke kohre se nikle. “Kaka, inko dekh ke phir se kehna ki kisi ko maarne ko nahi kaha tha.”
+
+Ramaji ne jawaab nahi diya. Unki talwar ki mooth par chhoti si paayal kaanp rahi thi.
+
+# Paani ko naam nahi pata
+~Bandh ki pehli daraar
+Awaaz bilkul waisi thi jaise koi daant se supari tode.
+
+Bargad ke neeche se mitti uthi. Phir jadon ke beech se safed paani ki dhaar nikli.
+
+Kile ka talab bhar gaya tha. Neeche ki naali bandh thi. Do taraf paani chhoda ja sakta tha. Ek raasta anaaj ghar se guzarta tha. Doosra basti ki jhopdiyon ke beech se.
+
+“Basti khaali hai?” Ramaji ne poocha.
+
+“Ganu wahaan hai,” Tara ne kaha.
+
+“Kitni der lagegi?”
+
+“Kya?”
+
+“Use laane mein.”
+
+Kisi ne jawaab nahi diya.
+
+Ramaji ne apne paas khade ladke ko ishaara kiya. Ladke ne talwar nikaali, lekin kadam nahi badhaya. Wahi jo pehle dhal ke peeche chhup gaya tha.
+
+“Tumhara naam kya hai?” Aai ne poocha.
+
+“Mahadu.”
+
+“Mahadu, apni maa ke paas jaa aur keh saari chakkiyan khaali kar de. Jitna anaaj uthta hai utha le.”
+
+“Kitna waqt hai?”
+
+Aai ne apna kaan paani ki dhaar ke paas kiya.
+
+“Jitna tu yahaan khada rahega usse thoda kam.”
+
+Bhairav ne Keshav ko pahiye ki taraf kheench liya. Us par do khunte the. Ek kheenchne se dhaar anaaj ghar ki taraf mudti. Doosre se purani naali aadhi khulti. Wahi naali jisme Narayan ka haath phansa tha.
+
+Is baar pahiye ke paas do log the.
+
+?flood|Anaaj ghar ki deewar khol do|Mama ke saath purani naali sambhaalo
+# Jitni der ek saans
+~Bandh • Paani chhodne ka waqt
+@flood|Keshav ne pehla khunta kheench diya. Anaaj ghar ki deewar par bani chhoti Ganpati ki moorat ek pal hawa mein latakti si dikhi. Phir poori deewar jowar ke boron par giri. Baarish mein anaaj ki khushboo kuch aisi aayi ki Bhairav ko bhookh lag gayi. Is baat ka dukh use mahino raha.|Keshav ne doosra khunta uthaya. Pahiya uske kandhe se takraya. Bhairav ne apni lakdi uske daanton mein phansa di. Ek pal dono ko laga ho gaya. Phir lakdi beech se cheerne lagi.
+
+@flood|Paani ki badi dhaar kile ke pichhle dhaal par phoot nikli. Neeche kheton mein laakhon daane tairne lage. Mahadu ki maa ne chaar boriyan bachayi thi. Paanchvi ko chhodte hue usne us par haath aise phera jaise kisi ka maattha chhoo rahi ho.|“Haath mat daalna!” Bhairav dahada. Keshav ne apna kamarband khola, pahiye ki do teeliyon ke beech se nikala aur uska doosra sira Bhairav ko diya. Dono apne poore wazan se peeche gire. Darwaza khula. Paani ke saath aath saal ka jama keechad nikla. Aur ek peetal ka kangan.
+
+Tara ghutnon ke bal khidki tak pahunchi thi. Mukta ne pehle apni beti use di. Phir Ganu ko dhakka diya. Phir khud dono kohniyon par rengti hui nikli.
+
+“Paani kitna tha?” Tara ne bhai ko pakad kar poocha.
+
+“Bas ghutne tak.”
+
+Tara ne uski bheegi pagdi utaari. Usme ek chhoti machhli chhatpata rahi thi.
+
+Woh dono itna hanse ki Mukta ko kehna pada, “Koi meri beti bhi pakdega?”
+
+# Ek aadmi kam
+~Bargad • Baarish thamne se thoda pehle
+Saku ne log gine. Uske saath ke solah. Mukta ki beti. Dono bachche. Tara, Ganu, Gauri. Baarah sipahi. Keshav aur Bhairav.
+
+Ramaji kahin nahi the.
+
+“Bhaag gaye honge,” Mahadu ne kaha.
+
+Magar ped ki jadd ke paas chaandi ki paayal padi thi.
+
+Neeche keechad mein do haathon ke nishaan the. Unke beech ek gehri lakeer. Jaise kisi ne bhaari cheez ghaseeti ho. Keshav ne mashaal jhuka kar dekha. Lakeer usi chhote kamre tak jaati thi jahan bachpan mein uski lambai naapi jaati thi.
+
+Ramaji andar the. Unki kamar par chhat ki ek bali giri thi. Unke neeche ek lakdi ka sandook tha.
+
+“Mat uthana,” unhone kaha.
+
+Keshav ne dhakkan khol diya.
+
+Andar har us aadmi ki arzi thi jisne kabhi apne naam ki guhaar lagaayi thi. Kuch par ungli ke nishaan the. Kuch par chhote chhote chitra. Ek par kisi bachche ne bakri banayi thi. Sabse neeche ek moti si kapde ki thaili mein sikke the.
+
+“Yeh kiske hain?”
+
+“Meri beti ke byaah ke liye jama kiye the. Uske baad bhi har mahine ek sikka rakhta raha. Aadmi ko aadat chhodne mein waqt lagta hai.”
+
+Keshav ne bali uthane ki koshish ki. Akela nahi uthi.
+
+Ramaji ne kaha, “Tu sandook lekar nikal. Gauri ko pata hai kya karna hai.”
+
+Peechhe se patthar girne lage. Ek aadmi ko kheenchne ke liye dono haath chahiye the. Sandook ka sirf ek kunda bacha tha.
+
+?rescue|Ramaji ko baahar kheecho|Pehle sabki arziyaan bachaao
+# Do ungli lamba
+~Pahaad ka pet
+@rescue|Keshav ne sandook ko bali ke neeche sarkaaya aur us par pair rakh kar zor lagaaya. Dhakkan toota. Kaagaz paani mein khul gaye. Ramaji ki kamar chhoot gayi. Unhone Keshav ki gardan mein haath daala. Aath saal mein pehli baar woh uske itne kareeb the.|Keshav ne sandook ko dehleez ke paar dhakela. Ek ek arzi ko apni kameez ke andar rakha. Sikke chhod diye. Jab woh palta, chhat aur neeche aa gayi thi. Ramaji ki aankhein band thi. Usne cheekh kar Bhairav ko pukaara.
+
+@rescue|“Is baar kurta theek tha?” Ramaji ne poocha. Keshav ne unhe kandhe par uthaya. “Abhi bhi do ungli lamba hai.” “Achha hai. Abhi bhi badhega.”|Bhairav us samay doosri taraf tha. Usne Keshav ki awaaz suni aur ek pal deewar ko pakad kar ruk gaya. Phir haath ki lakdi phenk di. Is baar subah tak ka intezaar nahi kiya.
+
+@rescue|Baahar pahunchte hi Ramaji ne apni kamar par haath rakha. Phir kaan ke peeche. Unhe talwar ya sikke nahi, apni beti ki paayal chahiye thi. Keshav ne unki mutthi khol kar rakh di.|Dono ne milkar bali uthayi. Baahar nikle toh Ramaji saans le rahe the. Magar unke gale se awaaz nahi nikal rahi thi. Aai ne unki hatheli par ungli se likha, “Sun rahe ho?” Unhone do baar unki ungli daba di.
+
+Upar aasmaan mein itni si safedi thi jitni bujhe chulhe ki raakh mein hoti hai.
+
+Keshav ko laga sab khatam ho gaya.
+
+Aai ne kaha, “Ab shuru hoga. Ja, ek saaf dhoti pehen le. Pehli baar sabke saamne apne baap ki galti bataayega.”
+
+# Khuli sabha
+~Agli dopahar
+Sabha ke liye baithne ki jagah kam pad gayi. Tara ne kaha jin logon ka naam bahi mein hai woh baahar khade rahein. Jinka nahi hai woh andar baithenge.
+
+Kisi ne hansne ki himmat nahi ki.
+
+@rescue|Keshav ke paas ab asli arziyon ki jagah paani se chipke hue kaagaz ka ek dhela tha. Usne beech mein rakh diya. “Main inki jagah kisi aur ki zindagi utha laaya. Ab aapko khud bolna padega.” Saku sabse pehle khadi hui.|Ganu ne bheegi arziyaan deewar par chadha di. Padhne waalon ne naam padhe. Jo padh nahi sakte the unhone apni ungli, apni bakri, apne haath se banaya hua kuaan pehchaana. Ek buddhe ne teen baar apna naam padhwaya. Teesri baar usne aankhein band kar li.
+
+Bhairav ne kaha ki usne ginti nahi ki thi.
+
+Aai ne kaha ki usne jhooth likha tha.
+
+Ramaji ne kaampte haath se apni dono moharein sabke beech rakh di. Unhe kile ke hisaab se hata diya gaya. Unka maamla gawahon ke saath aage bhejne ka faisla hua. Unki beti ki paayal kisi ne nahi maangi.
+
+Ab Keshav ki baari thi.
+
+Usne kaha, “Mere baba ne logon ko bachaaya.”
+
+Aai ne uski taraf dekha.
+
+“Usse pehle unhone darwaza khola. Bina khud gine. Unko laga unka apna aadmi galat kaise ho sakta hai.”
+
+Woh baith gaya. Use laga itna kehne se baba chhote ho jaayenge.
+
+Saku uske paas aayi. Apni bhakri ka chautha tukda uski hatheli par rakha.
+
+“Tere baba ko kinaare waala hissa pasand tha. Mere paas aaj bhi wahi bachta hai.”
+
+# Satrah naam aur ek jagah
+~Baarish ke baad ka pehla mahina
+@flood|Bhookh us saal der se aayi, magar aayi zaroor. Gaon ne anaaj ke badle mahine bhar doosre gaon ki deewarein banaayi. Keshav ne ek ghar mein chhat aisi banaayi ki paani seedha maalik ke bistar par gira. Tara ne use apne nau bartanon ka kissa sunaaya. Tab jaakar uski hansi lauti.|Anaaj bach gaya tha. Lekin purani naali ka paani rangrezon ki gali se nikla. Tara ke paanch thaane bhure ho gaye. Usne unke chhote bag bana kar beche. Har bag par machhli ka ek chhota sa nishaan tha. Ganu ko ek bhi muft nahi mila.
+
+@truth|Tara ko apni chaabiyan waapas mil gayin. Usne ek chaabi Aai ko de di. “Ab se jab kuch chhupaana ho, meri aankh ke saamne chhupaana.”|Keshav ko pahre ki mohar waapas mili. Usne Tara ko bataya ki us din usne uske liye jhooth kyun bola tha. Tara ne kaha, “Agli baar pooch lena. Mujhe kabhi kabhi apni ladai khud bhi ladni achhi lagti hai.”
+
+Aai ne nayi bahi kholi. Rahi ke naam ke saamne uski maut ka sahi saal likha. Uski beti Mukta ko uski apni jagah di. Phir Mukta ki bachchi ki baari aayi.
+
+“Naam?”
+
+Mukta ne Ganu ki taraf dekha. “Tumne us din kya likha tha?”
+
+Ganu ne kaagaz nikaala. “Zor se roti hai.”
+
+“Ab bhi?”
+
+“Ab toh aur zor se.”
+
+“Phir naam rakho Garjana.”
+
+Aai ne kalam syaahi mein duboyi. Ganu ne roka. “Ek jagah chhod do.”
+
+“Kiske liye?”
+
+“Pata nahi. Isliye.”
+
+# Chauthi ghanti
+~Ek saal baad • Pehli baarish
+Ganu ne ghantaghar mein ek nayi rassi lagaayi thi. Itni neeche ki koi chhota bachcha bhi kheench sake. Pehle din hi usse teen bakriyan ulajh gayin. Doosre din usne rassi thodi upar kar di.
+
+Keshav ki lambai naapne ke liye Tara ek koyle ka tukda lekar aayi. Puraana kamra ab band tha. Unhone nayi lakeer ghantaghar ke khambe par kheench di.
+
+“Baba se lamba ho gaya?” usne poocha.
+
+“Pata nahi. Unki lambai kabhi kisi ne naapi hi nahi.”
+
+Neeche se pehli ghanti ka ishaara aaya. Is baar sach mein paani badh raha tha. Log taiyaar hue. Doosri par ruke. Mahadu ne dono taraf ka raasta dekha. Tara ne apni odhni kholi. Teesri ghanti par gaon chadhne laga.
+
+Aangan mein pahunch kar Aai ne ginti ki. Sab naam padhe gaye.
+
+Phir bhi ek jagah khaali thi.
+
+Ganu ne chauthi baar rassi kheench di.
+
+Neeche se ek kamzor si awaaz aayi. Ek musaafir apni beemaar ghodi ko le kar chadh raha tha. Woh na basti ka tha, na kile ka. Use pata hi nahi tha ki koi uska intezaar kar sakta hai.
+
+Keshav ne apni chappal utaari. Aadmi ke pair par baandhi. Khud ghodi ki lagaam pakad li.
+
+“Tumhe kaise pata tha main neeche reh gaya?” musaafir ne poocha.
+
+Keshav ne upar dekha. Ganu dono haath hawa mein hila raha tha. Tara uske sar par baarish se bachne ke liye ek bartan pakde thi.
+
+“Humein nahi pata tha,” Keshav ne kaha. “Ab hum pooch lete hain.”
+
+# Nauva bartan
+~Bahut saal baad
+Garjana jab pehli baar apni beti ko kile par laayi, ghantaghar ki deewar par chhoti badi sau se zyada lakeerein thi. Bachchi ne sabse unchi waali par ungli rakhi.
+
+“Yeh kiski hai?”
+
+“Kisi Keshav ki. Meri Aai kehti thi bada kharaab mistri tha.”
+
+Kone mein ek boodha aadmi baitha chhat ki marammat kar raha tha. Usne bina palte kaha, “Ek baar paani tapak gaya tha. Ek baar.”
+
+@mercy|Uske paas do alag naap ki chappalein rakhi thi. Ek uski. Ek Bhairav mama ki. Har saal pehli baarish par dono ek doosre ki chappal pehen kar chadhte. Tara kehti thi pahaad par do langde dekhne ke paise lene chahiye.|Deewar par ek chappal latakti thi. Bhairav mama ne use apni aakhri chadhai ke baad wahin taang diya tha. Neeche koyle se likha tha, “Jis din koi gire, pehle haath dena. Sawaal baad mein bhi pooche jaa sakte hain.”
+
+@ally|Bachchi ne rassi ki taraf dekha. “Chaar baar bajaaun?” Boodhe ne kaha, “Chauthi se pehle neeche jhaankna. Awaaz bahut door jaati hai.”|Bachchi ne poocha ki purani kati rassi kyun sambhaal kar rakhi thi. Boodhe ne kaha, “Ek raat humne ghanti ki jagah ek ladke par bharosa kiya tha. Usne poora pahaad paidal naap liya tha.”
+
+Pehli boond chhat se tapki.
+
+Boodhe ne neeche rakha bartan saraaka diya.
+
+Doosri boond doosri taraf giri.
+
+Andar se ek boodhi aurat ki awaaz aayi. “Keshya! Kitni jagah se?”
+
+Usne chhat ko gaur se dekha. Phir bachchi ko aankh maari.
+
+“Aath, Tara. Is baar sirf aath.”
+
+Nauvi boond ke neeche usne apna muh khol diya.
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),make=(tag,body)=>{let node=document.createElement(tag);node.textContent=body;return node};
+function parse(text){
+ const parts=[];
+ for(const line of text.trim().split("\n")){
+  if(!line.trim())continue;
+  if(line.startsWith("# ")){parts.push({title:line.slice(2),paras:[]});continue}
+  const p=parts.at(-1);
+  if(line.startsWith("~"))p.place=line.slice(1);
+  else if(line.startsWith("?"))p.choice=line.slice(1).split("|");
+  else if(line.startsWith("!")){p.quiz=line.slice(1).split("|");p.after=[]}
+  else (p.after||p.paras).push(line);
+ }
+ return parts;
+}
+const book=parse(el("novel").textContent),key="mavala-fourth-1",query=new URLSearchParams(location.protocol==="about:"?window.name:location.search);
+let pos=0,far=0,path={},solved={},storage=true;
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved&&book[saved.pos]&&book[saved.far]){pos=saved.pos;far=saved.far;path=saved.path||{};solved=saved.solved||{}}
+}catch(e){storage=false}
+if(query.get("from")==="game"){
+ const m=query.get("mercy")==="1",a=query.get("ally")==="1";
+ if(m!==path.mercy||a!==path.ally){path={mercy:m,ally:a};pos=far=4;solved={}}
+ else if(pos<4)pos=4;
+ if(location.protocol!=="about:")try{history.replaceState(null,"",location.pathname)}catch{}
+}
+function read(line){if(!line.startsWith("@"))return line;const [k,a,b]=line.slice(1).split("|");return path[k]===false?b:a}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({pos,far,path,solved}))}catch{storage=false}
+}
+function jump(n){
+ pos=Math.max(0,Math.min(n,book.length-1));far=Math.max(pos,far);save();draw();window.scrollTo(0,0)
+}
+function option(label,action,selected=false){
+ const b=make("button",label);b.onclick=action;if(selected)b.className="selected";el("options").append(b)
+}
+function choose(k,b){
+ if(path[k]!==b){far=pos;
+  for(const later of book.slice(pos+1)){
+   if(later.choice)delete path[later.choice[0]];
+   if(later.quiz)delete solved[later.quiz[0]]
+  }
+ }
+ path[k]=b;jump(pos+1)
+}
+function draw(){
+ const p=book[pos],area=el("options"),content=el("prose"),q=p.quiz;
+ el("status").textContent="Adhyaay　"+String(pos+1).padStart(2,"0")+"　 /　 "+book.length;
+ el("track").replaceChildren(...book.map((_,i)=>{let t=make("i","");if(i<=pos)t.className="done";return t}));
+ el("meta").textContent=p.place;el("heading").textContent=p.title;
+ el("back").disabled=pos===0;
+ el("note").textContent=!storage?"Is browser mein progress save nahi ho saki.":pos===0?"Ek kalpanik kahani. Tumhare faisle is browser mein yaad rakhe jaayenge.":pos===book.length-1?"Samaapt　 •　 Mavala":"";
+ area.replaceChildren();el("answer").textContent="";
+ const lines=p.paras.slice();
+ if(q&&solved[q[0]])lines.push(q[6],...p.after);
+ content.replaceChildren(...lines.map(l=>make("p",read(l))));
+ if(q&&!solved[q[0]]){
+ area.append(make("h3",q[1]));
+ q.slice(2,5).forEach((v,i)=>option(v,()=>{
+ if(i===Number(q[5])){const y=window.scrollY;solved[q[0]]=true;save();draw();window.scrollTo(0,y)}
+ else{el("answer").textContent=q[7];el("answer").scrollIntoView({block:"nearest"})}
+ }))
+ }else if(p.choice){const [k,a,b]=p.choice;option(a,()=>choose(k,true),path[k]===true);option(b,()=>choose(k,false),path[k]===false)}
+ else if(pos+1<book.length)option(book[pos+1].title,()=>jump(pos+1));
+ else option("Apni kahani ka print lo",printBook);
+ el("chapters").replaceChildren(...book.map((c,i)=>{const b=make("button",String(i+1).padStart(2,"0")+"　"+(i<=far?c.title:"•••"));b.disabled=i>far;b.onclick=()=>{el("toc").close();jump(i)};return b}));
+ paint()
+}
+function printBook(){
+ const page=el("paper");page.replaceChildren(make("h1","Mavala • Chauthi Ghanti"),make("p","Sahyadri ki ek kalpanik kahani. Jahan abhi faisla nahi hua hai, wahan pehla raasta chuna gaya hai."));
+ book.forEach((p,i)=>{
+ page.append(make("h2",i+1+"　"+p.title),make("small",p.place));
+ for(const v of [...p.paras,...(p.quiz?[p.quiz[6],...p.after]:[])])page.append(make("p",read(v)))
+ });window.print()
+}
+el("print").onclick=printBook;
+el("back").onclick=()=>jump(pos-1);
+el("reset").onclick=()=>{if(confirm("Saare faisle mita kar kahani phir se shuru karein?")){path={};solved={};far=0;jump(0)}};
+el("list").onclick=()=>el("toc").showModal();el("close").onclick=()=>el("toc").close();
+if(window.parent!==window){el("exit").onclick=e=>{e.preventDefault();parent.postMessage("mavala-close","*")}}
+function paint(){
+ const c=el("valley"),g=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,2);
+ c.width=w*d;c.height=h*d;g.scale(d,d);
+ let seed=7423;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ let sky=g.createLinearGradient(0,0,0,h),warm=pos>17||pos===4;
+ sky.addColorStop(0,"#08151f");sky.addColorStop(.33,warm?"#925d40":"#34495a");sky.addColorStop(.57,warm?"#ffbb68":"#a39880");sky.addColorStop(.87,"#132531");g.fillStyle=sky;g.fillRect(0,0,w,h);
+ const r=Math.min(w*.116,h*.112),x=w*.76,y=h*(.43+.04*Math.sin(pos));
+ const halo=g.createRadialGradient(x,y,r*.81,x,y,r*3.8);halo.addColorStop(0,"#ffe2a94c");halo.addColorStop(1,"#fff3cd00");g.fillStyle=halo;g.fillRect(0,0,w,h);
+ g.fillStyle=warm?"#ffd589":"#e8e1c6";g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+ for(let i=0;i<500;i++){g.fillStyle="rgba(245,227,204,"+rand()*.048+")";g.fillRect(rand()*w,rand()*h*.6,rand()*w*.37,rand()*3)}
+ for(let l=0;l<5;l++){
+ g.fillStyle=["#6c7074","#495966","#324353","#1d2e39","#0b1821"][l];g.beginPath();g.moveTo(0,h);
+ for(let j=0;j<=w+3;j+=3)g.lineTo(j,h*(.52+l*.068+.05*Math.sin(j/w*5+l*4)+.018*Math.cos(j/19+l)+.009*rand()));
+ g.lineTo(w,h);g.fill()
+ }
+ g.fillStyle="#0e1a22";
+ const base=h*.64;
+ for(let i=0;i<36;i++){const k=i/36;let top=base+h*(k>.46?.055:0)+k*7;g.fillRect(k*w,top,w/36+2,h*.18);g.fillRect(k*w,top-6,w/55,7)}
+ for(let u of [.14,.46,.84]){
+ const a=w*u,b=base-(u===.46?.064:.022)*h;
+ g.fillRect(a-w*.074,b,w*.148,h*.21);g.fillRect(a-w*.081,b-3,w*.162,6);
+ for(let i=-2;i<=2;i++){g.fillRect(a+i*w*.032-w*.011,b-11,w*.022,11);g.fillStyle=i%2===0?"#f5ad5e":"#050e14";g.fillRect(a+i*w*.025,b+14,2,6);g.fillStyle="#0e1a22"}
+ if(u===.46){g.fillRect(a,b-h*.115,2,h*.115);g.fillStyle="#d67832";g.beginPath();g.moveTo(a+2,b-h*.115);g.lineTo(a+w*.14,b-h*.096);g.lineTo(a+2,b-h*.075);g.fill();g.fillStyle="#0e1a22"}
+ }
+ const fade=g.createLinearGradient(0,h*.68,0,h);fade.addColorStop(0,"#0b151c00");fade.addColorStop(.5,"#08131c");g.fillStyle=fade;g.fillRect(0,h*.68,w,h*.32);
+ for(let i=0;i<5000;i++){g.fillStyle=rand()<.5?"#fff1":"#0001";g.fillRect(rand()*w,rand()*h,1,1)}
+}
+window.onresize=paint;save();draw()
+</script></body></html>

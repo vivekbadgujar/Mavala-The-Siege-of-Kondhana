@@ -294,7 +294,11 @@
           width: 64px;
         }
       }
-    </style>
+    #reader{position:fixed;inset:0;border:0;width:100%;height:100%;background:#112027;z-index:99;touch-action:auto}
+#book{margin-top:12px;border-color:#c5a17177;background:#0f1925c9;font-size:10px}
+#book:hover{background:#975732}
+@media(max-height:500px){#book{padding:7px 10px;margin-top:6px}#menu{justify-content:safe center;touch-action:pan-y}#menu *{touch-action:pan-y}}
+</style>
   </head>
   <body>
     <canvas id="view"></canvas>
@@ -308,7 +312,8 @@
         Three bells tell the village it’s safe to climb. Two have sounded. The
         watchtower has been empty since your father died.
       </p>
-      <button id="play" disabled>Begin story　 →</button>
+      <button id="play" disabled>Play 3D prologue　 →</button>
+<button id="book">Chauthi Ghanti　 /　 22 chapters · Hindi</button>
       <div id="extras">
         <button id="voice">Sound on</button
         ><button id="quality">Graphics</button
@@ -338,7 +343,8 @@
         </div>
       </div>
     </div>
-    <script src="three.min.js"></script>
-    <script src="game.js?v=11"></script>
+    <iframe id="reader" title="Chauthi Ghanti" hidden></iframe>
+<script src="three.min.js"></script>
+    <script src="game.js?v=12"></script>
   </body>
 </html>

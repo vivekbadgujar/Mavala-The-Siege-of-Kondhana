@@ -1504,6 +1504,7 @@ function panel(kind, title, sub, text, button) {
   $("story").textContent = text;
   $("play").textContent = button;
   $("restart").hidden = kind === "end";
+  $("book").hidden = kind !== "end";
 }
 function pause() {
   if (mode === "pause") {
@@ -1534,7 +1535,7 @@ function retry() {
 }
 $("play").disabled = false;
 $("play").onclick = () =>
-  mode === "pause" ? pause() : mode === "lost" ? retry() : start();
+  mode === "pause" ? pause() : mode === "lost" ? retry() : mode==="end"?openNovel(true):start();
 $("restart").onclick = start;
 $("pause").onclick = pause;
 window.onblur = () => {
@@ -1571,19 +1572,29 @@ function skip() {
 }
 $("skip").onclick = skip;
 function finish() {
-  const happy = mercy && ally;
-  panel(
-    "end",
-    "DAWN",
-    happy ? "The fourth bell" : ally ? "The way home" : "A long silence",
-    happy
-      ? "The families climbed at the third bell. Then a fourth rang out. Tara’s brother had gone back for the watchman. Years later, the village still rang once more for anyone left behind."
-      : ally
-        ? "The families reached the fort. Tara’s brother stayed by the gate until sunrise, waiting for the watchman who had tried to stop the signal."
-        : "The village waited in the rain until daylight. Everyone climbed safely, but the bell never sounded again. Tara’s brother became the first runner on the new road.",
-    "Tell the story again",
-  );
+  panel("end","DAWN",mercy&&ally?"The fourth bell":ally?"The way home":"A long silence",
+  (ally?"The families climb at the third bell. ":"Ganu leads the families up at daybreak. ")+
+  "At the granary, Aai counts forty-eight homes. Tara counts forty-nine. A woman asks for bread. According to the ledger, she died eight years ago.",
+  "Continue in Hindi · Chapter 5 →");
+  $("book").textContent="Replay 3D prologue";
 }
+const embeddedNovel=null;
+const reader=$("reader");
+function openNovel(carry){
+ const query=carry?"from=game&mercy="+Number(mercy)+"&ally="+Number(ally):"";
+ clear();player?.pause();audio?.suspend();reader.hidden=false;
+ if(embeddedNovel){
+ reader.name=query;
+ reader.srcdoc=embeddedNovel.replace('location.protocol==="about:"?window.name:location.search',JSON.stringify(query))
+ }else reader.src="Kahani.html?v=12"+(query?"&"+query:"");
+ $("menu").inert=true;
+}
+$("book").onclick=()=>mode==="end"?start():openNovel(false);
+window.onmessage=e=>{
+ if(e.source!==reader.contentWindow||e.data!=="mavala-close")return;
+ reader.hidden=true;reader.removeAttribute("srcdoc");reader.src="about:blank";
+ $("menu").inert=false;$("play").focus()
+};
 const near = (x, z, r = 2.25) => hypot(p.x - x, p.z - z) < r;
 function prompt() {
   if (phase === 3 && elapsed > 1.25)
@@ -2203,6 +2214,7 @@ function frame(dt) {
 }
 let last = 0;
 function loop(t) {
+  if(!reader.hidden){last=t;requestAnimationFrame(loop);return}
   let dt = min(0.06, (t - last) / 1000);
   last = t;
   frame(dt);
