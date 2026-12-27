@@ -6,6 +6,24 @@ import bpy
 # Each curve is a normalized motion channel in the articulated game rig.
 # Turns/angles in radians, pelvis height in metres. Sample at 32 intervals.
 clips = {
+    "kneel": {
+        "drop": [0,.04,.22,.4,.44,.41],
+        "tilt": [0,.12,.46,.55,.38,.27],
+        "reach": [0,.3,.57,1,.87,.66],
+    },
+    "evade": {
+        "dip": [0,.09,.25,.32,.21,.08,0],
+        "lean": [0,.32,.49,.52,.37,.16,0],
+    },
+    "pull": {
+        "shoulder": [.24,.74,1.92,2.69,2.57,1.64,.75,.31,.24],
+        "bend": [0,.04,.08,.03,.04,.18,.27,.14,0],
+        "elbow": [.42,.69,.45,.29,.53,1.12,1.28,.9,.42],
+    },
+    "fall": {
+        "roll": [0,.09,.21,.49,1.02,1.62,1.47,1.52],
+        "sink": [0,.05,.33,.53,.64,.8,.77,.8],
+    },
     "lift": {
         "bend": [0,.32,.51,.48,.31,.06,0],
         "raise": [0,0,.09,.38,.8,1,1],

@@ -4,833 +4,341 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>Mavala — The Siege of Kondhana</title>
+    <title>Mavala | The Third Bell</title>
     <style>
       * {
         box-sizing: border-box;
+        touch-action: none;
+        user-select: none;
       }
       body {
         margin: 0;
-        background: #131516;
-        color: #fff1d4;
-        overflow: hidden;
+        background: #060a0e;
+        color: #f9ebd4;
         font:
           16px Georgia,
           serif;
-        user-select: none;
+        overflow: hidden;
       }
       canvas,
-      #shade,
+      #veil,
       #menu,
       #hud {
-        position: absolute;
+        position: fixed;
         inset: 0;
+        width: 100%;
+        height: 100%;
       }
-      #shade {
+      #veil {
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          transparent 39%,
+          #03060bd9 113%
+        );
         pointer-events: none;
-        background: radial-gradient(ellipse, transparent 52%, #150f0d77);
-        box-shadow: inset 0 0 6vw #0e101444;
       }
       #menu {
         background: linear-gradient(
           90deg,
-          #080e13f7,
-          #101419b5 32%,
-          transparent 73%
+          #04090ff5,
+          #081015ae 38%,
+          transparent 85%
         );
-        padding-left: 8vw;
+        padding: 6vh 8vw;
         display: flex;
-        justify-content: center;
         flex-direction: column;
-        align-items: start;
-      }
-      [hidden] {
-        display: none !important;
+        align-items: flex-start;
+        justify-content: center;
+        overflow: auto;
       }
       small,
+      #hint,
+      #action,
       button,
-      #help,
-      #prompt,
-      #tracker,
-      #stats {
-        font: bold 12px Arial;
-        letter-spacing: 2.6px;
+      #extras,
+      #hp,
+      #enemy {
+        font:
+          600 11px/1.5 Arial,
+          sans-serif;
         text-transform: uppercase;
+        letter-spacing: 0.19em;
       }
       small {
-        color: #ffc17a;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
-      small:before {
-        content: "";
-        width: 42px;
-        height: 1px;
-        background: currentColor;
+        color: #edb775;
       }
       h1 {
         font-weight: 400;
-        font-size: min(9vw, 16vh);
-        margin: 3vh 0 0;
+        font-size: clamp(42px, min(10vw, 15vh), 154px);
+        letter-spacing: 0.035em;
+        margin: 2vh 0 0 -0.035em;
         line-height: 1;
-        letter-spacing: 0.04em;
-        background: linear-gradient(#fffcec, #ebc081);
-        color: transparent;
-        background-clip: text;
       }
       h2 {
-        font: normal min(1.45vw, 3vh) Georgia;
-        letter-spacing: 0.31em;
+        font: 400 clamp(14px, 2.6vh, 30px) Georgia;
+        letter-spacing: 0.38em;
+        color: #e0b67e;
+        margin: 1vh 0;
         text-transform: uppercase;
-        margin: 1.6vh 0 2vh;
       }
       p {
-        max-width: min(450px, 47vw);
-        font-size: clamp(15px, 1.24vw, 21px);
+        font-size: clamp(15px, 2.3vh, 23px);
         line-height: 1.55;
-        color: #eee1cf;
-        margin: 2vh 0 4vh;
+        max-width: min(455px, 84vw);
+        color: #d2d5d4;
+        margin: 3.4vh 0;
       }
       button {
+        border: 1px solid #ffdeab66;
         color: inherit;
-        background: none;
-        border: 0;
-        padding: 16px 0;
+        background: #081018bd;
+        padding: 14px 21px;
         cursor: pointer;
-        letter-spacing: 2px;
-        text-align: left;
+      }
+      button:hover,
+      button:active {
+        background: #a26935;
       }
       #play {
-        background: #eeb773;
-        color: #211712;
-        min-width: 240px;
-        padding: 17px 24px;
-      }
-      #play:after {
-        content: "❯";
-        float: right;
+        background: #d6ae76;
+        color: #191510;
+        padding: 16px 31px;
       }
       #play:hover {
-        background: #ffdda2;
+        background: #ffdc9a;
       }
-      button:hover {
-        color: #ffb25a;
-      }
-      #extra {
+      #extras {
         display: flex;
-        gap: 26px;
-        margin-top: 10px;
+        gap: 1em;
+        margin-top: 3vh;
+        flex-wrap: wrap;
       }
-      #extra button {
-        font-size: 11px;
+      #extras a, #extras button {text-decoration:none;
+        border: 0;
+        background: none;
+        color: #b2bfca;
+        padding: 6px 0;
+        font-size: 10px;
       }
       #hud {
         pointer-events: none;
-        text-shadow: 0 2px 5px #000;
-        background: linear-gradient(
-          #0c121884,
-          transparent 22%,
-          transparent 77%,
-          #090e16ac
-        );
       }
-      #quest {
+      button,
+      #stick {
+        pointer-events: auto;
+      }
+      #hp {
         position: absolute;
-        top: 6%;
         left: 4%;
-        font-size: 23px;
-      }
-      #quest small {
-        margin-bottom: 10px;
-      }
-      #tracker {
-        position: absolute;
         top: 6%;
-        right: 4%;
-        color: #ffe0ab;
-      }
-      #stats {
-        position: absolute;
-        bottom: 7%;
-        left: 4%;
+        width: 18vw;
       }
       i {
+        background: #0b0a0aba;
         display: block;
         height: 5px;
-        margin-top: 10px;
-        width: 190px;
-        background: #080a0d99;
+        margin-top: 8px;
       }
       b {
         display: block;
         height: 100%;
-        background: #e68152;
+        background: #c88f62;
       }
-      #stamina {
-        background: #f3d496;
-      }
-      #prompt {
-        position: absolute;
-        bottom: 19%;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #111a20de;
-        padding: 14px 20px;
-        text-align: center;
-      }
-      #prompt:empty {
-        display: none;
-      }
-      #help {
-        position: absolute;
-        right: 4%;
-        bottom: 7%;
-        font-size: 11px;
-        line-height: 2;
-        text-align: right;
-        letter-spacing: 1.4px;
-      }
-      #map {
-        inset: 50% auto auto 50%;
-        transform: translate(-50%, -50%);
-        border: 1px solid #bb9666;
-        box-shadow: 0 12px 60px #0009;
-        max-height: 85vh;
-      }
-      #hit {
-        position: absolute;
-        inset: 0;
-        box-shadow: inset 0 0 15vw #ba2600;
-        opacity: 0;
-      }
-      #duel {
+      #enemy {
         position: absolute;
         top: 6%;
-        left: 50%;
-        transform: translateX(-50%);
-        text-align: center;
-        font: bold 12px Arial;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-      }
-      #duel i {
-        width: 21vw;
-        height: 4px;
-        margin: 6px auto;
-      }
-      #life {
-        background: #d66147;
-      }
-      #balance {
-        background: #ffcf78;
-      }
-      #cue {
-        position: absolute;
-        top: 28%;
-        left: 50%;
-        transform: translateX(-50%);
-        font: bold 18px Arial;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-      }
-      #damage {
-        position: absolute;
-        top: 36%;
-        width: 100%;
-        text-align: center;
-        font: bold 16px Arial;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: #ffdf96;
-        text-shadow: 0 2px 5px black;
-        opacity: 0;
-      }
-      html,
-      body,
-      #view,
-      #controls,
-      #signals {
-        touch-action: none;
-        overscroll-behavior: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-      }
-      #controls {
-        display: none;
-      }
-      #signals {
-        pointer-events: auto;
-        position: absolute;
-        z-index: 4;
-        left: 50%;
-        bottom: 10%;
-        transform: translateX(-50%);
-        display: flex;
-        gap: 8px;
-      }
-      #signals button,
-      #controls button {
-        font: 700 11px Arial;
-        letter-spacing: 1px;
-        text-align: center;
-        padding: 0;
-        color: #fff4cd;
-        background: #10151ed9;
-        border: 1px solid #ffd89c99;
-        border-radius: 50%;
-        height: 52px;
-        width: 52px;
-        pointer-events: auto;
-      }
-      #signals button.lit,
-      #controls button:active,
-      #signals button:active {
-        background: #ffbd57;
-        color: #221409;
-        box-shadow: 0 0 24px #ffac3e;
-      }
-      #signals button {
-        font-size: 18px;
-      }
-      #signals #replay {
-        font-size: 10px;
-        width: 72px;
-        border-radius: 14px;
-      }
-      #watchStart,
-      #descentStart,
-      #defendStart,
-      #rideStart {
-        color: #ffce8e;
-        font-size: 12px;
-        padding: 14px 0 4px;
-      }
-      #map {
-        max-width: 90vw;
-        object-fit: contain;
-        z-index: 5;
-      }
-      @media (pointer: coarse), (any-pointer: coarse), (max-width: 800px) {
-        #controls {
-          display: block;
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          z-index: 6;
-        }
-        #controls button {
-          position: absolute;
-          bottom: var(--bottom);
-          right: var(--right);
-          height: 46px;
-          width: 46px;
-          font-size: 10px;
-          letter-spacing: 0.4px;
-          box-shadow: 0 3px 12px #0005;
-        }
-        #stick {
-          position: absolute;
-          pointer-events: auto;
-          left: max(20px, env(safe-area-inset-left));
-          bottom: 22px;
-          width: clamp(104px, 19vmin, 138px);
-          aspect-ratio: 1;
-          border-radius: 50%;
-          border: 1px solid #ffedc983;
-          background: #12192270;
-          display: grid;
-          place-items: center;
-        }
-        #thumb {
-          width: 42%;
-          aspect-ratio: 1;
-          border-radius: 50%;
-          background: #ffdc9f80;
-          border: 2px solid #ffe6ba;
-        }
-        #controls #slash,
-        #controls #use {
-          right: 22px;
-          bottom: 32px;
-          width: 66px;
-          height: 66px;
-          background: #bb6529de;
-          border: 2px solid #ffda9a;
-          font-size: 12px;
-        }
-        #controls #ride {
-          right: 93px;
-          bottom: 23px;
-        }
-        #controls #jump {
-          right: 27px;
-          bottom: 108px;
-        }
-        #controls #guard {
-          right: 99px;
-          bottom: 25px;
-        }
-        #controls #roll {
-          right: 91px;
-          bottom: 83px;
-        }
-        #controls #aim {
-          right: 147px;
-          bottom: 49px;
-        }
-        #controls #atlas,
-        #controls #freeze {
-          top: max(11px, env(safe-area-inset-top));
-          right: 63px;
-          width: 43px;
-          height: 43px;
-        }
-        #controls #freeze {
-          right: max(12px, env(safe-area-inset-right));
-        }
-        #help {
-          display: none;
-        }
-        #quest {
-          left: 3vw;
-          top: 15px;
-          font-size: 15px;
-          max-width: 43vw;
-        }
-        #chapter {
-          font-size: 9px;
-          letter-spacing: 1px;
-          gap: 5px;
-        }
-        #chapter:before {
-          width: 12px;
-        }
-        #quest small {
-          margin-bottom: 5px;
-        }
-        #stats {
-          top: 76px;
-          bottom: auto;
-          left: 3vw;
-          font-size: 0;
-        }
-        #stats i {
-          width: 100px;
-          height: 4px;
-          margin-top: 4px;
-        }
-        #tracker {
-          top: 67px;
-          right: 16px;
-          font-size: 11px;
-        }
-        #prompt {
-          bottom: 12px;
-          padding: 6px 10px;
-          font-size: 10px;
-          letter-spacing: 1px;
-          max-width: 36vw;
-        }
-        #duel {
-          top: 15px;
-          font-size: 10px;
-        }
-        #duel i {
-          width: 23vw;
-        }
-        #cue,
-        #damage {
-          font-size: 12px;
-          letter-spacing: 1px;
-          white-space: nowrap;
-        }
-        #menu {
-          padding: 16px 6vw;
-          overflow-y: auto;
-          justify-content: safe center;
-        }
-        #menu small {
-          font-size: 10px;
-          letter-spacing: 1.4px;
-        }
-        h1 {
-          font-size: min(11vw, 13vh);
-          margin-top: 8px;
-        }
-        h2 {
-          font-size: 13px;
-          letter-spacing: 2px;
-          margin: 6px 0;
-        }
-        p {
-          font-size: 14px;
-          line-height: 1.35;
-          max-width: min(64vw, 470px);
-          margin: 6px 0 12px;
-        }
-        #play {
-          padding: 13px 18px;
-          min-width: 210px;
-        }
-        #extra {
-          gap: 15px;
-          margin: 3px 0;
-        }
-        #extra button,
-        #watchStart,
-        #descentStart,
-        #defendStart,
-        #rideStart {
-          font-size: 10px;
-          letter-spacing: 1px;
-          padding: 12px 0;
-        }
-        #map {
-          max-height: 72vh;
-          width: auto;
-        }
-      }
-      @media (max-width: 600px) {
-        #menu {
-          background: linear-gradient(
-            0deg,
-            #0a1018f7 12%,
-            #10151abf 54%,
-            transparent
-          );
-          justify-content: safe flex-end;
-          padding-bottom: 7vh;
-        }
-        h1 {
-          font-size: 13vw;
-        }
-        h2 {
-          font-size: 12px;
-        }
-        p {
-          max-width: 87vw;
-          font-size: 15px;
-        }
-        #duel {
-          top: 125px;
-        }
-        #duel i {
-          width: 47vw;
-        }
-        #quest {
-          max-width: 60vw;
-        }
-        #prompt {
-          bottom: 24%;
-          max-width: 76vw;
-        }
-        #signals {
-          bottom: 18%;
-        }
-        #stats {
-          top: 92px;
-        }
-      }
-      #film {
-        position: fixed;
-        inset: 0;
-        z-index: 20;
-        pointer-events: none;
-        background: linear-gradient(
-          #050505 7%,
-          transparent 7%,
-          transparent 62%,
-          #050505de 90%,
-          #050505 93%
-        );
-        color: white;
+        left: 38%;
+        width: 24%;
         text-align: center;
       }
-      #slate {
-        position: absolute;
-        top: 2%;
-        left: 4%;
-        font: 600 clamp(10px, 2.2vh, 15px) sans-serif;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        color: #fdd08c;
+      #enemy b {
+        background: #ac3f26;
       }
-      #dialogue {
-        position: absolute;
-        bottom: 9%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(86vw, 780px);
-        font:
-          clamp(16px, 3.1vh, 26px)/1.32 Georgia,
-          serif;
-        text-shadow: 0 2px 6px black;
-      }
+      #pause,
       #skip {
-        pointer-events: auto;
         position: absolute;
         right: 3%;
-        top: 0;
-        color: #fff;
-        padding: 10px;
-        background: #000a;
-        font-size: 12px;
+        top: 4%;
       }
-
-      #menu {
-        overflow-y: auto;
-        justify-content: safe center;
-      }
-      #watchStart,
-      #descentStart {
-        border-bottom: 1px solid #b8895355;
-      }
-      #menu.orders p {
-        background: linear-gradient(110deg, #ffe1a8, #c99960);
-        padding: 20px;
-        color: #392014;
-        border-left: 4px double #872f19;
-        font-style: italic;
-        box-shadow: 0 6px 25px #0007;
-        text-shadow: none;
-      }
-      #menu.conversation h1,
-      #menu.orders h1 {
-        font-size: clamp(28px, 6vw, 78px);
-      }
-      @media (max-width: 600px) {
-        #menu.conversation,
-        #menu.orders {
-          justify-content: safe flex-end;
-        }
-        #menu.orders p {
-          padding: 12px;
-        }
-      }
-
-      #rainStart {
-        color: #ffce8e;
-        background: linear-gradient(95deg, #701f13, #411c1690);
-        border: 1px solid #e3894e99;
-        min-width: 240px;
-        padding: 15px 18px;
-        margin-bottom: 10px;
-        font: bold 13px Georgia;
-        letter-spacing: 1.3px;
-      }
-      #rainStart:hover {
-        background: #8b351d;
-        color: white;
-      }
-      #charge {
+      #hint,
+      #action,
+      #line {
         position: absolute;
-        bottom: 112px;
-        left: 32px;
-        background: #251a17dc;
-        border: 1px solid #d49d60;
-        color: #ffd180;
-        padding: 10px 15px;
-        pointer-events: auto;
-        z-index: 4;
-        font-size: 12px;
-      }
-      #menu.watch h1 {
-        font-size: clamp(27px, 6vw, 74px);
-      }
-      @media (pointer: coarse), (any-pointer: coarse), (max-width: 800px) {
-        #charge {
-          bottom: 24px;
-          left: 33%;
-          padding: 9px;
-          font-size: 10px;
-        }
-        #rainStart {
-          padding: 10px;
-          margin-bottom: 5px;
-        }
-        #hud:has(#charge:not([hidden])) #prompt {
-          bottom: 67px;
-        }
-      }
-      #controls #spin {
-        right: 150px;
-        bottom: 109px;
-        background: #842719e6;
-        border-color: #ffc875;
-      }
-      #menu {
-        background: linear-gradient(
-          90deg,
-          #060d17ed,
-          #0d15269e 39%,
-          transparent 77%
-        );
-      }
-      #play {
-        background: #9d301c;
-        color: #fff3cf;
-        border-left: 3px solid #ffc377;
-      }
-      #play:hover {
-        background: #bd4829;
-      }
-      #shade {
-        box-shadow: inset 0 0 9vw #09071988;
-      }
-      @media (max-width: 600px) {
-        #menu {
-          background: linear-gradient(
-            0deg,
-            #080c15fa 17%,
-            #0b1019bd 55%,
-            transparent
-          );
-          justify-content: safe flex-end;
-        }
-      }
-      #prompt {
-        max-width: 90vw;
-        font-size: 10px;
-        letter-spacing: 1.2px;
-      }
-      @media (min-width: 801px) {
-        #prompt {
-          width: max-content;
-        }
-      }
-      #controls button {
-        -webkit-tap-highlight-color: transparent;
-      }
-      #caption {
-        position: fixed;
-        bottom: 8%;
         left: 50%;
         transform: translateX(-50%);
-        width: max-content;
-        max-width: 72vw;
-        z-index: 30;
-        background: #08101cdd;
-        padding: 10px 17px;
-        border-left: 3px solid #ffb663;
-        font:
-          500 clamp(14px, 2.2vh, 21px)/1.35 Georgia,
-          serif;
         text-align: center;
+        text-shadow: 0 2px 4px #000;
+      }
+      #hint {
+        bottom: 5%;
+        color: #f1c78b;
+        width: 81%;
+      }
+      #line {
+        bottom: 13%;
+        font-size: clamp(16px, 2.65vh, 28px);
+        line-height: 1.36;
+        width: max-content;
+        max-width: 74%;
+        background: #060a0dcc;
+        padding: 10px 18px;
+      }
+      #action {
+        bottom: 26%;
+        display: flex;
+        gap: 10px;
+        width: max-content;
+        max-width: 94%;
+      }
+      #stick {
+        position: absolute;
+        bottom: 9%;
+        left: 6%;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 1px solid #fff5;
+        background: #0005;
+      }
+      #thumb {
+        position: absolute;
+        inset: 31%;
+        border-radius: 50%;
+        background: #ffdfafaa;
+      }
+      #pad {
+        position: absolute;
+        right: 4%;
+        bottom: 9%;
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      #pad button {
+        padding: 0;
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        font-size: 10px;
+        letter-spacing: 0.07em;
+      }
+      #pad #slash {
+        width: 81px;
+        height: 81px;
+        background: #77321fba;
+      }
+      #pad #guard {
+        margin-bottom: 47px;
+      }
+      #flash {
+        position: fixed;
+        inset: 0;
+        box-shadow: inset 0 0 120px #bd2e14;
+        opacity: 0;
         pointer-events: none;
       }
-      #skipCross {
-        position: fixed;
-        right: 4%;
-        top: 4%;
-        z-index: 32;
-        background: #10141aab;
-        padding: 13px;
+      [hidden] {
+        display: none !important;
       }
-      #crossStart {
-        background: linear-gradient(97deg, #cb702d, #622311aa);
-        border-left: 3px solid #ffe5bc;
-        color: white;
-        padding: 15px 20px;
-        margin-bottom: 9px;
-      }
-      #extra {
-        flex-wrap: wrap;
-        gap: 10px 17px;
-      }
-      #menu {
-        padding-block: 18px;
-        box-sizing: border-box;
-      }
-      #menu h1 {
-        margin-top: 8px;
-      }
-      #menu p {
-        margin: 8px 0 12px;
-      }
-      @media (pointer: coarse), (max-width: 800px) {
-        #caption {
-          bottom: auto;
-          top: 25%;
-          max-width: 80%;
-          font-size: 13px;
+      @media (max-height: 500px), (max-width: 760px) {
+        #menu {
+          padding: 4vh 6vw;
         }
-        #crossStart {
+        p {
+          margin: 2.7vh 0;
+          max-width: min(400px, 86vw);
+          font-size: 15px;
+        }
+        button,
+        #play {
           font-size: 10px;
-          padding: 10px;
+          padding: 9px 12px;
         }
-        #extra {
-          margin: 0;
+        #extras {
+          margin-top: 1.4vh;
+        }
+        #hint {
+          font-size: 9px;
+          bottom: 2%;
+          letter-spacing: 0.08em;
+        }
+        #line {
+          bottom: auto;
+          top: 16%;
+          font-size: 15px;
+          max-width: 85%;
+        }
+        #action {
+          bottom: 28%;
+        }
+        #hp,
+        #enemy,
+        small {
+          font-size: 9px;
+        }
+        #stick {
+          width: 82px;
+          height: 82px;
+        }
+        #pad {
+          gap: 3px;
+        }
+        #pad button {
+          height: 52px;
+          width: 52px;
+        }
+        #pad #slash {
+          height: 64px;
+          width: 64px;
         }
       }
     </style>
   </head>
   <body>
     <canvas id="view"></canvas>
-    <div id="shade"></div>
-    <section id="hud" hidden>
-      <button id="charge" hidden>Charge</button>
-      <div id="hit"></div>
-      <div id="duel" hidden>
-        <span id="foe"></span><i><b id="life"></b></i
-        ><i><b id="balance"></b></i>
-      </div>
-      <div id="cue"></div>
-      <div id="damage"></div>
-      <div id="quest"><small id="chapter"></small><span id="task"></span></div>
-      <div id="tracker"></div>
-      <div id="stats">
-        Keshav<i><b id="hp"></b></i><i><b id="stamina"></b></i>
-      </div>
-      <div id="prompt"></div>
-      <div id="help">
-        X Spin　 WASD Move　 H Horse　 Shift Sprint　 Space Jump　 E Interact<br />Hold
-        J / Click Combo　 Right click Guard　 Q Dodge　 M Map　 Esc Pause
-      </div>
-      <div id="signals" hidden>
-        <button id="lamp0">1</button><button id="lamp1">2</button
-        ><button id="lamp2">3</button><button id="replay">Replay</button>
-      </div>
-      <div id="controls">
-        <div id="stick"><div id="thumb"></div></div>
-        <button id="use">Use</button><button id="ride">Ride</button
-        ><button id="spin">Spin</button><button id="jump">Jump</button>
-        <button id="slash">Strike</button><button id="guard">Guard</button
-        ><button id="roll">Roll</button><button id="aim">Lock</button>
-        <button id="atlas">Map</button
-        ><button id="freeze" aria-label="Pause">Ⅱ</button>
-      </div>
-      <canvas id="map" hidden width="520" height="560"></canvas>
-    </section>
+    <div id="veil"></div>
+    <div id="flash"></div>
     <section id="menu">
-      <small id="label">Kondhana • Sahyadris　 /　 1670</small>
+      <small id="label">Sahyadri · Historical fiction</small>
       <h1 id="title">MAVALA</h1>
-      <h2 id="sub">The Siege of Kondhana</h2>
-      <p id="story">Lighting the signal fires…</p>
-      <button id="crossStart">The Last Crossing　 /　 Hindi　 ❯</button
-      ><button id="rainStart">BLACK RAIN　 /　 RESCUE　 ❯</button>
-      <button id="play" disabled>Begin story</button>
-      <button id="watchStart">The Missing Cart · V7 · Hard</button
-      ><button id="descentStart">The Descent</button
-      ><button id="defendStart">Defend Swarajya</button
-      ><button id="rideStart">Start from the horse mission</button>
-      <div id="extra">
-        <button id="voice">Voices on</button
-        ><button id="quality">Graphics · High</button
+      <h2 id="sub">The Third Bell</h2>
+      <p id="story">
+        Three bells tell the village it’s safe to climb. Two have sounded. The
+        watchtower has been empty since your father died.
+      </p>
+      <button id="play" disabled>Begin story　 →</button>
+      <div id="extras">
+        <button id="voice">Sound on</button
+        ><button id="quality">Graphics</button
         ><button id="full">Fullscreen</button
-        ><button id="reset" hidden>Restart</button>
+        ><button id="restart" hidden>Start over</button>
+        <a href="Mavala.html" download="Mavala-The-Third-Bell.html">Download offline</a>
       </div>
     </section>
-    <div id="caption" hidden></div>
-    <button id="skipCross" hidden>Skip intro ▸</button>
-    <section id="film" hidden>
-      <div id="slate"></div>
-      <div id="dialogue"></div>
-      <button id="skip">Skip ▸</button>
-    </section>
+    <div id="hud" hidden>
+      <div id="hp">
+        Keshav<i><b id="life"></b></i>
+      </div>
+      <div id="enemy" hidden>
+        <span id="foe"></span><i><b id="blood"></b></i>
+      </div>
+      <button id="pause">Ⅱ</button><button id="skip">Skip ▸</button>
+      <div id="line"></div>
+      <div id="action">
+        <button id="use"></button><button id="alt"></button>
+      </div>
+      <div id="hint"></div>
+      <div id="touch">
+        <div id="stick"><div id="thumb"></div></div>
+        <div id="pad">
+          <button id="guard">Guard</button><button id="dodge">Evade</button
+          ><button id="slash">Cut</button>
+        </div>
+      </div>
+    </div>
     <script src="three.min.js"></script>
-    <script src="game.js?v=10"></script>
+    <script src="game.js?v=11"></script>
   </body>
 </html>
