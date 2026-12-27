@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Mavala · Test missions",
+      "type": "process",
+      "command": "node",
+      "args": ["test.cjs"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mavala · Bake animation curves",
+      "type": "process",
+      "command": "blender",
+      "args": ["-b", "-t", "2", "-P", "motion.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mavala · Package offline",
+      "type": "process",
+      "command": "python",
+      "args": ["pack.py"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Mavala · Local preview",
+      "type": "process",
+      "command": "python",
+      "args": ["-m", "http.server", "8000", "--bind", "127.0.0.1"],
+      "problemMatcher": []
+    }
+  ]
+}

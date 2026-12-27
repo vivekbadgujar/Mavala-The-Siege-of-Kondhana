@@ -52,6 +52,7 @@ function run() {
     let deflections = 0,
       dodges = 0;
     for (let n = 0; n < 2500 && stage === prev && mode === "play"; n++) {
+      if (prev === 25 && !living().length) break;
       if (!living().length) {
         tick(1);
         continue;
@@ -82,11 +83,11 @@ function run() {
       tick(1);
     }
     block = false;
-    assert.ok(deflections > 0);
+    if (prev !== 23) assert.ok(deflections > 0);
     if (prev === 4) assert.ok(dodges > 0);
     console.log(prev, stage, mode, health, deflections, dodges);
     keys.clear();
-    if (prev === 22) return;
+    if (prev === 22 || prev === 25) return;
     assert.equal(stage, prev === 20 ? 16 : prev === 9 ? 6 : prev + 1);
   }
   $("play").onclick();
@@ -529,6 +530,68 @@ function run() {
   assert.ok(!storm.visible);
   console.log(
     "Black Rain stealth, alarm, rescue, charge, captain, friendly fire and save isolation passed",
+  );
+  const campaign = readSave();
+  $("crossStart").onclick();
+  assert.equal(mode, "crossFilm");
+  frame(0.03);
+  assert.equal(voiceKey, "t0");
+  $("skipCross").onclick();
+  assert.equal(stage, 23);
+  approach(-6, 24);
+  approach(-6, 15);
+  interact();
+  assert.ok(chapter.drum && !chapter.alarm);
+  fight();
+  assert.equal(stage, 24);
+  assert.ok(bridgeState.silent);
+  approach(3, 11.3);
+  $("use").onpointerdown(touch(17));
+  $("use").onpointerup(touch(17));
+  assert.ok(chapter.carry);
+  approach(0, 5);
+  tick(800);
+  assert.equal(mode, "lost");
+  $("play").onclick();
+  assert.equal(stage, 24);
+  assert.ok(!chapter.carry);
+  approach(3, 11.3);
+  interact();
+  approach(0, 11, 0.48);
+  keys.add("ShiftLeft");
+  keys.add("KeyW");
+  yaw = 0;
+  for (let i = 0; i < 480 && stage === 24; i++) tick(1);
+  keys.clear();
+  assert.equal(stage, 25);
+  assert.equal(guards[2].hp, 11);
+  fight();
+  for (const x of [-2.28, 2.28]) {
+    approach(x, -9.5);
+    interact();
+    tick(54);
+  }
+  assert.equal(mode, "bridgeEnd");
+  for (let i = 0; i < 290; i++) frame(0.05);
+  assert.equal(mode, "crossWon");
+  assert.equal(chapter.slices, 2);
+  assert.ok(deck.every((g) => g.position.y < -6));
+  assert.equal(readSave(), campaign);
+  opening();
+  beginBridge();
+  p.set(0, 0, 16.5);
+  tick(10);
+  assert.ok(chapter.alarm);
+  assert.equal(living().length, 2);
+  fight();
+  assert.equal(stage, 24);
+  assert.ok(!bridgeState.silent);
+  checkpoint(25);
+  assert.equal(guards[2].hp, 15);
+  checkpoint(0);
+  assert.ok(!ravine.visible && kondhana.visible);
+  console.log(
+    "Crossing: both approaches, dialogue, rescue retry, duel, rope cuts, collapse and save isolation passed",
   );
 }
 eval(fs.readFileSync("game.js", "utf8") + "\n;(" + run.toString() + ")()");

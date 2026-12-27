@@ -192,9 +192,10 @@ void main(){
   }),
 );
 scene.add(sky);
-let prologue = false;
+let prologue = false,
+  flatPass = false;
 const height = (x, z) =>
-  prologue
+  flatPass || prologue
     ? 0
     : -max(0, z) * 0.125 +
       (sin(x * 0.23 + z * 0.12) * 0.65 +
@@ -817,17 +818,18 @@ function sculpt(body, id) {
     const tip = [
       -0.048, -0.101, -0.036, -0.091, -0.054, -0.072, -0.048, -0.094,
     ][id];
-    cord(
-      h,
-      hair,
-      [
-        [s * 0.004, -0.06, -0.136],
-        [s * 0.033, -0.067, -0.133],
-        [s * 0.062, -0.07, -0.119],
-        [s * 0.081, tip, -0.11],
-      ],
-      id === 2 ? 0.006 : 0.011,
-    );
+    if (id !== 8)
+      cord(
+        h,
+        hair,
+        [
+          [s * 0.004, -0.06, -0.136],
+          [s * 0.033, -0.067, -0.133],
+          [s * 0.062, -0.07, -0.119],
+          [s * 0.081, tip, -0.11],
+        ],
+        id === 2 ? 0.006 : 0.011,
+      );
   }
   if (id < 2 || id >= 5) {
     oval(h, 0xb63712, 0, 0.069, -0.134, 0.005, 0.019, 0.002);
@@ -1185,6 +1187,15 @@ function actor(x, z, id = 0) {
       a.rotation.z = s * (0.15 + (i ? strike * 0.4 : 0));
       b.rotation.x = climb ? 0.33 : i ? 0.53 : 0.31;
     });
+    if (speed > 0 && !climb && !strike && !defend) {
+      for (let i = 0; i < 2; i++) {
+        const phase = (stride / (2 * PI) + i * 0.5 + 1) % 1;
+        legs[i][1].rotation.x -=
+          0.29 * speed * sample(baked.stride.knee, phase);
+        arms[i][0].rotation.x += 0.35 * speed * sample(baked.stride.arm, phase);
+        arms[i][1].rotation.x += 0.29 * speed;
+      }
+    }
     // A planted forward foot and a bent back knee keep the blade clear of the guard.
     if (ready && !climb) {
       let stance = 1 - speed * 0.69;
@@ -3166,8 +3177,682 @@ function readSave() {
     return 0;
   }
 }
+// The Last Crossing. This self-contained chapter never overwrites campaign progress.
+const crossing = () => stage >= 23 && stage <= 25;
+const ravine = group(scene);
+ravine.visible = false;
+const deck = [],
+  tethers = [],
+  riverGlow = new T.MeshBasicMaterial({ color: 0xffba56 });
+const timber = 0x704027,
+  ropeMat = 0xbf955d;
+const brook = mesh(
+  ravine,
+  new T.PlaneGeometry(126, 20, 120, 32),
+  new T.MeshStandardMaterial({
+    color: 0x1c5362,
+    roughness: 0.26,
+    metalness: 0.22,
+  }),
+  0,
+  -6,
+  0,
+);
+brook.rotation.x = -PI / 2;
+const beam = group(ravine, 0, 0, 0);
+for (let i = 0; i < 30; i++) {
+  const plank = group(beam, 0, 0, -8.7 + i * 0.6);
+  box(
+    plank,
+    i % 3 === 0 ? 0x885636 : 0x603b2b,
+    0,
+    -0.105,
+    0,
+    4.6 + 0.1 * sin(i),
+    0.21,
+    0.568,
+  );
+  for (const s of [-1, 1])
+    cyl(plank, steel, 1.94 * s, 0.006, 0, 0.052, 0.022, 0.052);
+  deck.push(plank);
+}
+for (const s of [-1, 1]) {
+  const bank = group(ravine, 0, 0, 24 * s);
+  box(bank, stone(68, 17), 0, -7.6, 0, 68, 14.8, 30);
+  box(
+    bank,
+    new T.MeshStandardMaterial({
+      map: dirt,
+      bumpMap: dirt,
+      bumpScale: 0.065,
+      color: 0xb09b82,
+    }),
+    0,
+    -0.14,
+    0,
+    68,
+    0.28,
+    30,
+  );
+  for (let j = 0; j < 29; j++) {
+    const x = (j - 14) * 2.3;
+    if (abs(x) > 3)
+      mesh(
+        ravine,
+        rock,
+        0x464043,
+        x,
+        -5,
+        s * (8.3 + sin(j)),
+        1.83,
+        4.8 + 0.42 * sin(j * 3),
+        1.92,
+      );
+    const h = 4 + 4 * sin(j * 13) ** 2;
+    if (abs(x) > 14 || j % 2 === 0) {
+      const z = s * (abs(x) > 14 ? 12 + 14 * sin(j) ** 2 : 32);
+      cyl(ravine, wood, x, h * 0.4, z, 0.28, h, 0.28);
+      for (let k = 0; k < 3; k++)
+        mesh(
+          ravine,
+          rock,
+          [0x263b37, 0x674028, 0x9b4425][k],
+          x + sin(k + j),
+          h * 0.87 + k * 0.58,
+          z + cos(k),
+          2.9,
+          1.48,
+          2.21,
+        );
+    }
+  }
+  for (const x of [-2.28, 2.28]) {
+    cyl(ravine, timber, x, 1.41, 9.5 * s, 0.19, 3.2, 0.19);
+    for (let i = 0; i < 5; i++)
+      cyl(ravine, ropeMat, x, 1.15 + i * 0.095, 9.5 * s, 0.21, 0.068, 0.21);
+    box(ravine, riverGlow, x, 3.21, 9.5 * s, 0.36, 0.5, 0.36);
+    box(ravine, wood, x, 3.52, 9.5 * s, 0.57, 0.13, 0.57);
+  }
+  place(ravine, new T.PointLight(0xff9933, 17, 9), 0, 2.75, s * 9.45);
+  const rope = group(ravine, s * 2.11, 0, 0);
+  tethers.push(rope);
+  cord(
+    rope,
+    ropeMat,
+    [
+      [0, 2.3, -9.5],
+      [0, 1.05, -4],
+      [0, 0.92, 0],
+      [0, 1.05, 4],
+      [0, 2.3, 9.5],
+    ],
+    0.072,
+  );
+  cord(
+    rope,
+    wood,
+    [
+      [0, -0.2, -9.5],
+      [0, -0.2, 0],
+      [0, -0.2, 9.5],
+    ],
+    0.114,
+  );
+  for (let i = -8; i <= 8; i += 2) {
+    const h = 0.86 + 1.24 * (i / 9) ** 2;
+    cyl(rope, ropeMat, 0, h * 0.5, i, 0.039, h + 0.38, 0.039);
+  }
+  for (let n = 0; n < 6; n++) {
+    const z = s * (12.5 + n * 2.5);
+    for (const x of [-12, 12]) {
+      box(ravine, wood, x, 1, z, 0.24, 2.5, 0.23);
+      box(ravine, wood, x, 0.9, z, 0.15, 0.22, 2.7);
+    }
+  }
+}
+for (let i = 0; i < 4; i++) {
+  const tent = group(ravine, (i % 2 ? 1 : -1) * 9, 0, i < 2 ? 23 : -22);
+  box(tent, timber, 0, 0.26, 0, 4, 0.53, 4);
+  for (const s of [-1, 1])
+    box(tent, 0x9d6338, s * 1.23, 1.47, 0, 0.11, 3.84, 5.21).rotation.z =
+      s * 0.76;
+  box(tent, wood, 0, 2.91, 0, 0.17, 0.16, 5.7);
+  box(tent, riverGlow, 0, 0.63, 0, 0.72, 0.19, 1.18);
+}
+const drum = group(ravine, -6, 0, 15);
+for (const s of [-1, 1]) box(drum, timber, s * 0.68, 0.79, 0, 0.14, 1.66, 0.16);
+cyl(drum, 0x853222, 0, 1.18, 0, 0.74, 0.86, 0.74).rotation.x = PI / 2;
+for (let i of [-1, 1])
+  cyl(drum, 0xe3b373, 0, 1.18, 0.43 * i, 0.68, 0.04, 0.68).rotation.x = PI / 2;
+const warnCone = mesh(
+  ravine,
+  new T.CircleGeometry(9, 36, -0.53, 1.06),
+  new T.MeshBasicMaterial({
+    color: 0xff9348,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    side: T.DoubleSide,
+  }),
+  0,
+  0.045,
+  14,
+);
+warnCone.rotation.order = "YXZ";
+warnCone.rotation.x = -PI / 2;
+const arrowRing = mesh(
+  ravine,
+  new T.RingGeometry(2.68, 2.84, 48),
+  new T.MeshBasicMaterial({ color: 0xff481b, side: T.DoubleSide }),
+  0,
+  0.05,
+  0,
+);
+arrowRing.rotation.x = -PI / 2;
+const crossingArrows = Array.from({ length: 9 }, (_, i) => {
+  const a = group(ravine);
+  box(a, 0x371b0d, 0, 0.54, 0, 0.032, 1.12, 0.032);
+  box(a, i % 2 ? 0xe28a40 : 0xe7d7a7, 0, 0.98, 0, 0.105, 0.19, 0.022);
+  box(a, steel, 0, 0.05, 0, 0.058, 0.14, 0.046);
+  a.rotation.z = -0.48 + 0.09 * sin(i);
+  return a;
+});
+cast.push([
+  "Tara",
+  0xb87650,
+  0x21181a,
+  0x204951,
+  0x9f3923,
+  0.072,
+  0.007,
+  0.032,
+  0,
+  0.97,
+]);
+const tara = actor(0, 0, 8),
+  brother = actor(0, 0, 6);
+for (const a of [tara, brother]) {
+  ravine.add(a.root);
+  a.blade.visible = a.rig.dhal.visible = false;
+}
+oval(tara.head, 0x281719, 0, 0.036, 0.126, 0.135, 0.17, 0.108);
+cord(
+  tara.head,
+  0x23141a,
+  [
+    [0.097, 0, 0.115],
+    [0.147, -0.169, 0.075],
+    [0.15, -0.36, -0.19],
+    [0.12, -0.5, -0.25],
+  ],
+  0.036,
+);
+oval(tara.head, 0xba2011, 0, 0.048, -0.135, 0.006, 0.009, 0.004);
+const voices = {
+  t0: [
+    "audio/t0.mp3",
+    "Keshav, look across. The last family is still on the bridge.",
+  ],
+  k0: ["audio/k0.mp3", "Tara, lead them across. I’ll handle the sentry."],
+  t1: [
+    "audio/t1.mp3",
+    "Slip past him. If that drum sounds, the whole patrol will come.",
+  ],
+  k1: ["audio/k1.mp3", "The alarm! Go, I’ll hold them off."],
+  t2: ["audio/t2.mp3", "Wait! My brother is still back there!"],
+  k2: ["audio/k2.mp3", "Take his hand. We leave nobody behind."],
+  t3: ["audio/t3.mp3", "Everyone’s across. Cut the ropes!"],
+  k3: ["audio/k3.mp3", "One down. Now the other rope."],
+  t4: ["audio/t4.mp3", "You came back, Keshav. I thought I’d lost you."],
+  k4: ["audio/k4.mp3", "I promised you, Tara. Everyone goes home today."],
+};
+let chapter,
+  voiceEnabled = true,
+  voiceTimer = 0,
+  voiceKey = "",
+  actorTrack = null,
+  cutAt = 0;
+let voicePlayer;
+function silence() {
+  if (actorTrack) {
+    actorTrack.pause();
+    actorTrack = null;
+  }
+  voiceTimer = 0;
+  voiceKey = "";
+  $("caption").hidden = true;
+}
+function voice(key) {
+  silence();
+  voiceKey = key;
+  const [path, text] = voices[key];
+  voiceTimer = 5.7;
+  $("caption").textContent =
+    (key[0] === "k" ? "KESHAV" : "TARA") + "  ·  " + text;
+  $("caption").hidden = false;
+  if (!voiceEnabled || !window.Audio) return;
+  const a = (voicePlayer ??= new Audio());
+  a.src = path;
+  actorTrack = a;
+  a.currentTime = 0;
+  a.volume = 0.97;
+  a.play()?.catch(() => {
+    if (actorTrack === a && voiceKey === key)
+      $("caption").textContent += "  ·  Audio unavailable";
+  });
+}
+$("voice").onclick = () => {
+  voiceEnabled = !voiceEnabled;
+  $("voice").textContent = voiceEnabled ? "Voices on" : "Voices off";
+  if (!voiceEnabled && actorTrack) actorTrack.pause();
+};
+const bridgeState = { silent: true };
+function bridgeSetup() {
+  silence();
+  chapter = {
+    seen: 0,
+    alarm: false,
+    drum: false,
+    carry: false,
+    time: 0,
+    cut: 0,
+    slices: 0,
+    collapse: 0,
+    mercy: 0,
+    active: false,
+    alarmTime: 0,
+  };
+  lock = stage !== 23;
+  hero.rig.dhal.visible = true;
+  tara.p.set(-1.42, 0, stage === 23 ? 24 : -14);
+  brother.p.set(3, 0, 11.3);
+  if (stage === 25) brother.p.set(-2, 0, -17);
+  p.set(0, 0, stage === 23 ? 25 : stage === 24 ? 13 : -13);
+  yaw = 0;
+  hero.root.rotation.y = -yaw;
+  pitch = 0.115;
+  drum.visible = warnCone.visible = stage === 23;
+  arrowRing.visible = false;
+  for (const a of crossingArrows) a.visible = false;
+  for (const g of guards) {
+    g.root.visible = false;
+    g.hp = 0;
+    g.slam = false;
+    g.usedSlam = false;
+  }
+  if (stage === 23) bridgeEnemy(0, 0, 15, 4);
+  if (stage === 25) bridgeEnemy(2, 0, -20, bridgeState.silent ? 11 : 15);
+  for (const side of tethers) side.visible = true;
+  deck.forEach((o, i) => {
+    o.position.y = 0;
+    o.rotation.set(0, 0, 0);
+  });
+}
+function bridgeEnemy(i, x, z, hp) {
+  const a = guards[i];
+  a.name = ["Drum watch", "Patrol", "The Ferryman"][i];
+  a.p.set(x, 0, z);
+  a.hp = a.maximum = hp;
+  a.root.visible = true;
+  a.root.rotation.y = PI;
+  a.rig.weave.color.set([0x98412e, 0x3b404c, 0x312431][i]);
+}
+function opening() {
+  checkpoint(23);
+  stopKeys();
+  mode = "crossFilm";
+  cutAt = 0;
+  $("menu").hidden = $("hud").hidden = true;
+  $("skipCross").hidden = false;
+  voice("t0");
+}
+$("crossStart").onclick = opening;
+function beginBridge() {
+  silence();
+  $("skipCross").hidden = true;
+  start();
+  voice("t1");
+}
+$("skipCross").onclick = beginBridge;
+function soundAlarm() {
+  const c = chapter;
+  if (stage !== 23 || c.alarm || c.drum) return;
+  c.alarm = true;
+  lock = true;
+  warnCone.visible = false;
+  drum.visible = false;
+  bridgeEnemy(1, -4, 11, 6);
+  effect(0.7, 113, 1.4);
+  voice("k1");
+}
+function bridgeTarget() {
+  const c = chapter;
+  if (stage === 23 && !c.alarm && !c.drum) return [-6, 15];
+  if (living().length) {
+    const a = living()[0];
+    return [a.p.x, a.p.z];
+  }
+  if (stage === 24) return c.carry ? [0, -11.2] : [3, 11.3];
+  if (stage === 25) return c.slices === 0 ? [-2.28, -9.5] : [2.28, -9.5];
+  return [3, 11.3];
+}
+function bridgeUse() {
+  const c = chapter;
+  if (
+    c.cut ||
+    c.collapse ||
+    vertical ||
+    attack ||
+    evade ||
+    distance(...bridgeTarget()) > 2.55
+  )
+    return;
+  if (stage === 23 && !c.alarm && !c.drum) {
+    c.drum = true;
+    lock = true;
+    drum.visible = warnCone.visible = false;
+    guards[0].stun = 2.8;
+    effect(0.23, 440);
+    flash("Drum silenced");
+    return;
+  }
+  if (stage === 24 && !c.carry) {
+    c.carry = true;
+    c.origin = brother.p.clone();
+    hero.blade.visible = hero.rig.dhal.visible = false;
+    voice("k2");
+    return;
+  }
+  if (stage === 25 && !living().length) {
+    c.cut = 0.74;
+    hero.root.rotation.y = atan2(
+      p.x - bridgeTarget()[0],
+      p.z - bridgeTarget()[1],
+    );
+    effect(0.29, 510);
+  }
+}
+function bridgeStep(dt) {
+  const c = chapter;
+  c.time += dt;
+  if (stage === 23) {
+    if (!c.alarm && !c.drum) {
+      const a = guards[0],
+        angle = 0.92 * sin(c.time * 1.07);
+      a.root.rotation.y = PI + angle;
+      warnCone.rotation.y = angle - PI / 2;
+      const d = distance(0, 15),
+        spot = d < 9 && (p.z - 15) * cos(angle) + p.x * sin(angle) > d * 0.865;
+      c.seen = clamp(c.seen + dt * (spot ? 1.22 : -0.68), 0, 1);
+      if (c.seen >= 1 || d < 1.85 || attack) soundAlarm();
+    }
+    if (!living().length) {
+      c.mercy += dt;
+      if (c.mercy > 1) {
+        bridgeState.silent = c.drum;
+        checkpoint(24);
+        voice("t2");
+      }
+    }
+  } else if (stage === 24) {
+    if (c.carry) {
+      c.alarmTime += dt;
+      const phase = c.alarmTime % 3.7;
+      crossingArrows.forEach((a, i) => {
+        const age = phase - 2.1 + (i - 4) * 0.017;
+        a.visible = age > -0.55 && age < 1.27;
+        if (a.visible) {
+          const y = max(0, -age * 18);
+          a.position.set(
+            1.53 * sin(2.1 * i) + y * 0.5,
+            y - 0.04,
+            arrowRing.position.z + 1.95 * cos(i * 1.4),
+          );
+        }
+      });
+      if (phase < 2.1) {
+        if (!arrowRing.visible)
+          arrowRing.position.set(0, 0.05, clamp(p.z - 1, -8, 8));
+        arrowRing.visible = true;
+        arrowRing.scale.setScalar(0.4 + (0.6 * phase) / 2.1);
+      } else if (arrowRing.visible) {
+        arrowRing.visible = false;
+        effect(0.38, 144, 0.88);
+        if (distance(0, arrowRing.position.z) < 2.84) {
+          health -= 38;
+          hit = 0.9;
+          if (health <= 0)
+            return lose(
+              "Keep moving when the red circle appears. Sprint across before the volley lands.",
+            );
+        }
+      }
+      if (p.z <= -10.7) {
+        checkpoint(25);
+        voice("t3");
+      }
+    }
+  } else if (stage === 25) {
+    if (c.cut) {
+      c.cut = max(0, c.cut - dt);
+      if (!c.cut) {
+        tethers[c.slices++].visible = false;
+        effect(0.63, 105, 1.3);
+        if (c.slices === 1) voice("k3");
+        else {
+          c.collapse = 0.001;
+          mode = "bridgeEnd";
+          stopKeys();
+          $("hud").hidden = true;
+          document.exitPointerLock?.();
+          silence();
+        }
+      }
+    }
+  }
+}
+function bridgeHud() {
+  const c = chapter;
+  const action =
+    stage === 23 && !c.alarm && !c.drum
+      ? "Silence drum"
+      : stage === 24 && !c.carry
+        ? "Lift survivor"
+        : stage === 25 && !living().length
+          ? "Cut rope"
+          : "";
+  $("chapter").textContent =
+    "THE LAST CROSSING   /   " + (stage - 22) + " of 3";
+  $("task").textContent =
+    stage === 23
+      ? c.alarm
+        ? "Alarm raised · Defeat the patrol"
+        : c.drum
+          ? "Silenced · Defeat the sentry"
+          : "Reach the west drum · " + Math.floor(100 * c.seen) + "% seen"
+      : stage === 24
+        ? c.carry
+          ? "Run north · Escape the red circles"
+          : "Find Tara’s brother"
+        : living().length
+          ? "Defeat the Ferryman"
+          : "Sever the stays · " + c.slices + " / 2";
+  const near = action && distance(...bridgeTarget()) <= 2.55;
+  $("use").hidden = !near;
+  $("slash").hidden = !!near || !living().length;
+  $("jump").hidden = c.carry;
+  $("prompt").textContent = near
+    ? (mobile ? "Use" : "E") + " · " + action
+    : c.carry
+      ? mobile
+        ? "Push stick fully to sprint"
+        : "Shift · Sprint"
+      : stage === 23 && !c.alarm && !c.drum
+        ? "Stay outside the amber cone"
+        : stage === 25 && !living().length
+          ? "Follow the gold marker"
+          : "";
+  if (stage === 23 && !c.alarm && !c.drum) $("duel").hidden = true;
+}
+function bridgeFrame(dt) {
+  const c = chapter;
+  if (voiceTimer && mode !== "pause") {
+    voiceTimer -= dt;
+    if (voiceTimer <= 0) silence();
+  }
+  const waterPos = brook.geometry.attributes.position;
+  for (let i = 0; i < waterPos.count; i++)
+    waterPos.setZ(
+      i,
+      0.24 *
+        sin(waterPos.getX(i) * 1.83 - clock * 3 + sin(waterPos.getY(i) * 1.2)) +
+        0.1 * sin(i + clock * 6),
+    );
+  waterPos.needsUpdate = true;
+  brook.geometry.computeVertexNormals();
+  const walking = mode === "play" && stage === 23;
+  if (walking) {
+    tara.p.x = -1.2;
+    tara.p.z = max(-14, tara.p.z - dt * 3.95);
+  }
+  tara.root.rotation.y = stage === 23 ? 0 : PI;
+  tara.pose(
+    clock,
+    clock * 8.8,
+    walking && tara.p.z > -14 ? 0.98 : 0,
+    0,
+    false,
+    false,
+  );
+  for (let i = 0; i < 2; i++) {
+    const a = band[i];
+    a.root.visible = true;
+    a.p.set(
+      (i ? 1 : -1) * 0.68,
+      0,
+      max(-18, 5 - i * 4 - c.time * 2.8 - cutAt * 0.98),
+    );
+    a.root.rotation.y = 0;
+    a.pose(clock, clock * 6 + i, a.p.z > -18 ? 0.65 : 0, 0, false, false);
+  }
+  brother.pose(clock, 0, 0, 0, false, false);
+  if (stage !== 25 && !c.carry) {
+    brother.root.rotation.y = PI;
+    brother.rig.body.position.y = 0.53;
+    brother.rig.body.rotation.x = -0.56;
+    brother.rig.legs.forEach(([l, k]) => {
+      l.rotation.x = 1.67;
+      k.rotation.x = -2.05;
+    });
+  }
+  if (c.carry) {
+    const u = min(1, c.alarmTime / 0.85);
+    const rise = sample(baked.lift.raise, u),
+      dip = sample(baked.lift.bend, u),
+      reach = sample(baked.lift.reach, u);
+    brother.p.copy(c.origin).lerp(p, rise);
+    brother.p.y += rise * (1.38 + abs(sin(stride)) * 0.052);
+    brother.root.rotation.set(0, hero.root.rotation.y, (rise * PI) / 2, "YXZ");
+    brother.rig.body.position.y = 0.53 - 0.48 * rise;
+    brother.rig.body.position.z = 0.14;
+    brother.rig.body.rotation.x = -0.52;
+    brother.rig.contact.visible = false;
+    hero.rig.body.rotation.x = -0.29 * reach - dip;
+    hero.rig.body.position.y -= dip;
+    for (const [leg, knee] of hero.rig.legs) {
+      leg.rotation.x += dip * 1.6;
+      knee.rotation.x -= dip * 3.2;
+    }
+    for (const [arm, elbow] of hero.rig.arms) {
+      arm.rotation.x = 1.87 * reach;
+      elbow.rotation.x = 1.35 * reach;
+    }
+  } else {
+    brother.root.rotation.z = 0;
+  }
+  if (c.cut > 0) {
+    const u = 1 - c.cut / 0.74;
+    hero.rig.arms[1][0].rotation.x = sample(baked.sever.blade, u);
+    hero.rig.arms[1][1].rotation.x = 0.48;
+    hero.rig.body.rotation.y = sample(baked.sever.twist, u);
+    hero.rig.body.position.y -= sample(baked.sever.dip, u);
+    hero.blade.rotation.x = -1.23;
+  }
+  if (mode === "crossFilm") {
+    const prev = cutAt;
+    cutAt += dt;
+    if (prev < 5.65 && cutAt >= 5.65) voice("k0");
+    hero.pose(clock, 0, 0, 0, false, false);
+    if (cutAt < 3.2) {
+      camera.position.set(10 - cutAt * 1.6, 3.5 + cutAt * 0.55, 10 + cutAt);
+      camera.lookAt(0, 0.8, 0);
+    } else if (cutAt < 5.65) {
+      camera.position.set(-1 + sin(clock) * 0.26, 1.57, 22.16);
+      camera.lookAt(-1.47, 1.47, 24);
+      tara.rig.arms[0][0].rotation.x = 1.37;
+    } else {
+      camera.position.set(-1.3 + cutAt * 0.09, 1.42, 22.6);
+      camera.lookAt(0, 1.46, 25);
+      hero.head.rotation.y = 0.29 * sin(clock);
+    }
+    if (cutAt >= 11.25) beginBridge();
+  }
+  if (mode === "bridgeEnd") {
+    const old = c.collapse;
+    c.collapse += dt;
+    const t = c.collapse;
+    deck.forEach((o, i) => {
+      const fall = max(0, t - (29 - i) * 0.053);
+      o.position.y = -min(7.7, 4.9 * fall * fall);
+      o.rotation.x = fall * 2;
+      o.rotation.z = sin(i) * fall;
+    });
+    if (t < 3.3) {
+      camera.position.set(-9 + t, 3.4, -15 + t * 2);
+      camera.lookAt(0, -1, 0);
+    } else {
+      if (old < 3.3) {
+        voice("t4");
+        p.set(-0.11, 0, -15);
+        hero.root.rotation.set(0, 1.05, 0);
+        tara.p.set(-1.52, 0, -15.45);
+      }
+      if (old < 8.2 && t >= 8.2) voice("k4");
+      tara.root.rotation.y = -1.74;
+      hero.pose(clock, 0, 0, 0, false, false);
+      camera.position.set(-0.78 + 0.43 * sin(t * 0.51), 1.52, -12.55);
+      camera.lookAt(-0.82, 1.42, -15.2);
+    }
+    if (t >= 13.64) {
+      silence();
+      panel(
+        "crossWon",
+        "The Last Crossing   /   Dawn",
+        "HOME",
+        "The last family made it",
+        (bridgeState.silent
+          ? "The drum never sounded. "
+          : "The patrol heard you, but the families escaped. ") +
+          "Tara counts the footprints in the mud. This time, every pair is there.",
+        "Replay crossing",
+      );
+    }
+  }
+  if (voiceTimer > 0 && (mode === "crossFilm" || mode === "bridgeEnd")) {
+    const a = voiceKey[0] === "k" ? hero : tara;
+    a.head.rotation.x += 0.055 * sin(clock * 6);
+    a.rig.arms[0][0].rotation.z -= 0.11 * (1 + sin(clock * 3));
+  }
+}
+
 function progress(n) {
   stage = n;
+  flatPass = ravine.visible = crossing();
+  guards.forEach((a) => (flatPass ? scene : kondhana).add(a.root));
+  if (!flatPass) {
+    hero.rig.dhal.visible = true;
+    silence();
+  }
   storm.visible = inRain();
   $("charge").hidden = true;
   light.intensity = inRain() ? 2.05 : 3.4;
@@ -3175,14 +3860,14 @@ function progress(n) {
   village.visible = descending() || watch();
   circle.visible = n === 19;
   band.forEach((a) => (a.root.visible = watch()));
-  scout.root.visible = !descending() && !watch() && !inRain();
+  scout.root.visible = !flatPass && !descending() && !watch() && !inRain();
   prologue = n === -1 || n === -2;
   rajgad.visible = prologue;
-  kondhana.visible = !prologue;
+  kondhana.visible = !prologue && !flatPass;
   dispatch.visible = n === -1;
   if (n === 4) guards[2].root.visible = true;
   try {
-    if (!inRain())
+    if (!inRain() && !crossing())
       localStorage.setItem(saveKey, String(n === 0 ? 7 : n === -1 ? 0 : n));
   } catch {}
 }
@@ -3282,6 +3967,7 @@ function checkpoint(n) {
   if (descending()) setupDescent();
   if (watch()) setupWatch();
   if (inRain()) rainSetup();
+  if (crossing()) bridgeSetup();
 }
 function effect(duration, freq, gain = 0.18) {
   if (!sound) return;
@@ -3307,7 +3993,8 @@ function stopKeys() {
   block = drag = false;
 }
 function panel(type, label, title, sub, story, action) {
-  $("rainStart").hidden =
+  $("crossStart").hidden =
+    $("rainStart").hidden =
     $("watchStart").hidden =
     $("descentStart").hidden =
     $("rideStart").hidden =
@@ -3326,7 +4013,8 @@ function panel(type, label, title, sub, story, action) {
   $("story").textContent = story;
   $("play").textContent = action;
   $("reset").hidden = false;
-  $("reset").textContent = inRain() ? "Back to title" : "Restart";
+  if (crossing()) silence();
+  $("reset").textContent = crossing() || inRain() ? "Back to title" : "Restart";
 }
 function start() {
   mode = "play";
@@ -3348,6 +4036,9 @@ function title() {
   $("reset").hidden = !readSave();
 }
 $("play").onclick = () => {
+  if (mode === "crossWon") return opening();
+  if (mode === "crossFilm") return beginBridge();
+  if (mode === "bridgeEnd") return;
   if (mode === "raidEnd") return $("rainStart").onclick();
   if (mode === "end") {
     beginFilm();
@@ -3362,7 +4053,7 @@ $("play").onclick = () => {
   start();
 };
 $("reset").onclick = () => {
-  if (inRain()) return window.location.reload();
+  if (inRain() || crossing()) return window.location.reload();
   checkpoint(-1);
   start();
 };
@@ -3397,7 +4088,8 @@ function living() {
     .filter(
       (a, i) =>
         a.hp > 0 &&
-        (inRain() ||
+        (crossing() ||
+          inRain() ||
           watch() ||
           stage === 10 + i ||
           defendingFort() ||
@@ -3406,6 +4098,7 @@ function living() {
     .sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p));
 }
 function target() {
+  if (crossing()) return bridgeTarget();
   if (stage === 21 && (!sortie.alert || !living().length)) return [6, -22];
   if (stage === 17) return marks[markIndex];
   if (stage === 19) return [2, 12];
@@ -3419,6 +4112,7 @@ function target() {
   return a ? [a.p.x, a.p.z] : points[stage];
 }
 function interact() {
+  if (crossing()) return bridgeUse();
   if (inRain()) return raidUse();
   if (watch()) return;
   if (descending()) {
@@ -3541,6 +4235,7 @@ function defendNow() {
   }
 }
 function dodge() {
+  if (crossing() && (chapter.cut || chapter.carry)) return;
   if (mounted || stage <= -3 || (stage >= 13 && stage <= 17)) return;
   if (evade || attack > 0.27 || energy < 21 || climb || stagger || vertical)
     return;
@@ -3567,7 +4262,7 @@ function dodge() {
 // Poses store spine yaw, three shoulder angles, elbow flex, blade pitch and lean.
 // Baked motion start
 // prettier-ignore
-const baked = {"roll":{"turn":[0.0,-0.00297,-0.02375,-0.08016,-0.19,-0.3849,-0.66139,-0.98469,-1.32,-1.63868,-1.93678,-2.21648,-2.48,-2.731,-2.979,-3.235,-3.51,-3.81139,-4.13223,-4.46195,-4.79,-5.10546,-5.39584,-5.64831,-5.85,-5.99272,-6.0869,-6.14763,-6.19,-6.22606,-6.2557,-6.27579,-6.28318],"lift":[0.95,0.92188,0.8525,0.76437,0.68,0.6175,0.5775,0.55625,0.55,0.56449,0.60031,0.64598,0.69,0.72309,0.74469,0.75645,0.76,0.74883,0.71938,0.67773,0.63,0.58227,0.54063,0.51117,0.5,0.50918,0.53781,0.58754,0.66,0.75277,0.84719,0.92051,0.95],"tuck":[0.0,0.04687,0.165,0.32063,0.48,0.61563,0.725,0.81187,0.88,0.9325,0.97,0.9925,1.0,1.0,1.0,1.0,1.0,0.99469,0.98085,0.96158,0.94,0.91793,0.89201,0.85758,0.81,0.74515,0.66112,0.55652,0.43,0.28522,0.14603,0.04132,0.0]},"spin":{"turn":[0.0,0.09063,0.29,0.48938,0.58,0.57037,0.52598,0.4236,0.24,-0.0432,-0.4249,-0.89916,-1.46,-2.09663,-2.77886,-3.47166,-4.14,-4.75434,-5.30714,-5.79637,-6.22,-6.57383,-6.84507,-7.01878,-7.08,-7.0627,-7.0097,-6.91935,-6.79,-6.62677,-6.46189,-6.33436,-6.28318],"lift":[0.94,0.92707,0.89469,0.85246,0.81,0.77535,0.75031,0.73512,0.73,0.74703,0.79125,0.85234,0.92,0.98453,1.03875,1.07609,1.09,1.07992,1.05062,1.00352,0.94,0.86398,0.78937,0.73258,0.71,0.71598,0.73344,0.76168,0.8,0.84613,0.89156,0.92621,0.94],"extend":[0.0,0.05156,0.165,0.27844,0.33,0.31125,0.27,0.22875,0.21,0.22394,0.263,0.32306,0.4,0.48947,0.58625,0.68491,0.78,0.86584,0.93575,0.98278,1.0,0.99144,0.9655,0.92181,0.86,0.77978,0.68125,0.56459,0.43,0.28209,0.14325,0.04028,0.0]},"land":{"bend":[0.0,0.06299,0.22266,0.43506,0.65625,0.84228,0.94922,0.95816,0.94714,0.92658,0.89697,0.85878,0.81251,0.75864,0.69807,0.63267,0.56442,0.4953,0.42731,0.36243,0.30248,0.24805,0.19918,0.15593,0.11832,0.0864,0.06021,0.03953,0.02384,0.01259,0.00523,0.00122,0.0]},"jump":{"lead":[0.0,0.09446,0.32959,0.63301,0.93234,1.15521,1.26271,1.32826,1.36625,1.3842,1.38963,1.38899,1.37499,1.34739,1.30989,1.26619,1.22,1.17413,1.12785,1.07956,1.02765,0.97049,0.90661,0.83587,0.75902,0.67682,0.59003,0.49946,0.40847,0.32437,0.25483,0.20748,0.19],"trail":[0.0,-0.05353,-0.18352,-0.34409,-0.48937,-0.57349,-0.57754,-0.56497,-0.54248,-0.51085,-0.47088,-0.42338,-0.36943,-0.31056,-0.24832,-0.18428,-0.12,-0.05685,0.0045,0.06359,0.11994,0.17308,0.22246,0.26659,0.30342,0.33084,0.34678,0.34798,0.32187,0.27679,0.22695,0.18661,0.17]},"counter":{"brace":[0.0,0.03631,0.13226,0.26841,0.42529,0.58346,0.72345,0.82881,0.90297,0.95186,0.98074,0.99488,0.99955,0.99905,0.96824,0.90195,0.811,0.70618,0.5983,0.49815,0.4153,0.3501,0.29876,0.25748,0.22247,0.18992,0.15612,0.12005,0.08428,0.05159,0.02479,0.00666,0.0]}};
+const baked = {"lift":{"bend":[0.0,0.01861,0.06763,0.1369,0.21621,0.29539,0.36477,0.42056,0.46281,0.49161,0.50707,0.50998,0.50941,0.5072,0.50228,0.49358,0.48,0.46066,0.43546,0.40445,0.36773,0.32536,0.27759,0.22639,0.17489,0.12623,0.08357,0.05,0.02674,0.01209,0.00406,0.00069,0.0],"raise":[0.0,0.0,0.0,0.0,0.0,0.0,0.00132,0.00836,0.0217,0.04159,0.06829,0.10205,0.14305,0.19131,0.24687,0.30976,0.38,0.4571,0.53844,0.6209,0.70133,0.7766,0.84366,0.90051,0.9458,0.97821,0.99642,1.0,1.0,1.0,1.0,1.0,1.0],"reach":[0.0,0.02459,0.09123,0.18925,0.30797,0.43671,0.56502,0.68519,0.79125,0.87727,0.93732,0.96704,0.98313,0.99288,0.99789,0.99974,1.0,0.99446,0.98102,0.9644,0.94937,0.94067,0.94067,0.94394,0.94938,0.9564,0.9644,0.97281,0.98102,0.98843,0.99446,0.99852,1.0]},"sever":{"blade":[0.3,0.33417,0.44128,0.62825,0.90197,1.26835,1.6995,2.12688,2.47953,2.68647,2.75563,2.79488,2.81367,2.81954,2.80937,2.62602,2.27406,1.83059,1.37269,0.97273,0.65661,0.42383,0.27363,0.20455,0.17531,0.159,0.15183,0.15005,0.15645,0.19099,0.23899,0.28161,0.3],"twist":[0.1,0.06638,-0.02256,-0.14891,-0.29478,-0.44235,-0.57711,-0.68845,-0.76602,-0.79943,-0.78998,-0.75273,-0.6876,-0.59421,-0.47222,-0.3237,-0.155,0.0271,0.21582,0.40373,0.57721,0.71908,0.81213,0.83911,0.78875,0.68097,0.54341,0.40369,0.28844,0.20721,0.15541,0.12802,0.12],"dip":[0.0,0.00368,0.0122,0.0218,0.02871,0.02926,0.02304,0.0136,0.00469,9e-05,0.00016,0.00168,0.0061,0.01502,0.03009,0.0534,0.08313,0.11644,0.15052,0.18259,0.21045,0.23221,0.24598,0.24983,0.24004,0.2175,0.18553,0.1474,0.10647,0.06672,0.03269,0.00893,0.0]},"stride":{"knee":[0.0,0.00994,0.039,0.08606,0.15,0.22966,0.32375,0.43097,0.55,0.67628,0.79225,0.87709,0.91,0.87905,0.7983,0.6859,0.56,0.4368,0.32474,0.23031,0.16,0.11765,0.09648,0.08707,0.08,0.06793,0.05185,0.03485,0.02,0.00971,0.00363,0.00074,0.0],"arm":[-0.6,-0.58931,-0.55817,-0.50794,-0.44,-0.35543,-0.25415,-0.1358,0.0,0.15103,0.30478,0.44613,0.56,0.63536,0.67754,0.69595,0.7,0.68486,0.64129,0.57208,0.48,0.36879,0.24603,0.12025,0.0,-0.10814,-0.2054,-0.29496,-0.38,-0.46153,-0.53192,-0.58134,-0.6]},"flinch":{"chest":[0.0,0.01686,0.06165,0.12566,0.2002,0.27657,0.34607,0.40068,0.43938,0.46488,0.47995,0.48733,0.48977,0.48964,0.47793,0.45247,0.417,0.37528,0.33107,0.28811,0.24976,0.2164,0.18707,0.16081,0.13666,0.11365,0.09086,0.06824,0.04697,0.02828,0.01339,0.00355,0.0],"head":[0.0,-0.00919,-0.03247,-0.06345,-0.0957,-0.12283,-0.13843,-0.13301,-0.095,-0.03355,0.04035,0.11572,0.18156,0.22727,0.25709,0.27739,0.29,0.29675,0.29947,0.3,0.29577,0.28001,0.25508,0.2236,0.1882,0.15153,0.11618,0.08402,0.05591,0.03265,0.01505,0.00389,0.0]},"roll":{"turn":[0.0,-0.00297,-0.02375,-0.08016,-0.19,-0.3849,-0.66139,-0.98469,-1.32,-1.63868,-1.93678,-2.21648,-2.48,-2.731,-2.979,-3.235,-3.51,-3.81139,-4.13223,-4.46195,-4.79,-5.10546,-5.39584,-5.64831,-5.85,-5.99272,-6.0869,-6.14763,-6.19,-6.22606,-6.2557,-6.27579,-6.28318],"lift":[0.95,0.92188,0.8525,0.76437,0.68,0.6175,0.5775,0.55625,0.55,0.56449,0.60031,0.64598,0.69,0.72309,0.74469,0.75645,0.76,0.74883,0.71938,0.67773,0.63,0.58227,0.54063,0.51117,0.5,0.50918,0.53781,0.58754,0.66,0.75277,0.84719,0.92051,0.95],"tuck":[0.0,0.04687,0.165,0.32063,0.48,0.61563,0.725,0.81187,0.88,0.9325,0.97,0.9925,1.0,1.0,1.0,1.0,1.0,0.99469,0.98085,0.96158,0.94,0.91793,0.89201,0.85758,0.81,0.74515,0.66112,0.55652,0.43,0.28522,0.14603,0.04132,0.0]},"spin":{"turn":[0.0,0.09063,0.29,0.48938,0.58,0.57037,0.52598,0.4236,0.24,-0.0432,-0.4249,-0.89916,-1.46,-2.09663,-2.77886,-3.47166,-4.14,-4.75434,-5.30714,-5.79637,-6.22,-6.57383,-6.84507,-7.01878,-7.08,-7.0627,-7.0097,-6.91935,-6.79,-6.62677,-6.46189,-6.33436,-6.28318],"lift":[0.94,0.92707,0.89469,0.85246,0.81,0.77535,0.75031,0.73512,0.73,0.74703,0.79125,0.85234,0.92,0.98453,1.03875,1.07609,1.09,1.07992,1.05062,1.00352,0.94,0.86398,0.78937,0.73258,0.71,0.71598,0.73344,0.76168,0.8,0.84613,0.89156,0.92621,0.94],"extend":[0.0,0.05156,0.165,0.27844,0.33,0.31125,0.27,0.22875,0.21,0.22394,0.263,0.32306,0.4,0.48947,0.58625,0.68491,0.78,0.86584,0.93575,0.98278,1.0,0.99144,0.9655,0.92181,0.86,0.77978,0.68125,0.56459,0.43,0.28209,0.14325,0.04028,0.0]},"land":{"bend":[0.0,0.06299,0.22266,0.43506,0.65625,0.84228,0.94922,0.95816,0.94714,0.92658,0.89697,0.85878,0.81251,0.75864,0.69807,0.63267,0.56442,0.4953,0.42731,0.36243,0.30248,0.24805,0.19918,0.15593,0.11832,0.0864,0.06021,0.03953,0.02384,0.01259,0.00523,0.00122,0.0]},"jump":{"lead":[0.0,0.09446,0.32959,0.63301,0.93234,1.15521,1.26271,1.32826,1.36625,1.3842,1.38963,1.38899,1.37499,1.34739,1.30989,1.26619,1.22,1.17413,1.12785,1.07956,1.02765,0.97049,0.90661,0.83587,0.75902,0.67682,0.59003,0.49946,0.40847,0.32437,0.25483,0.20748,0.19],"trail":[0.0,-0.05353,-0.18352,-0.34409,-0.48937,-0.57349,-0.57754,-0.56497,-0.54248,-0.51085,-0.47088,-0.42338,-0.36943,-0.31056,-0.24832,-0.18428,-0.12,-0.05685,0.0045,0.06359,0.11994,0.17308,0.22246,0.26659,0.30342,0.33084,0.34678,0.34798,0.32187,0.27679,0.22695,0.18661,0.17]},"counter":{"brace":[0.0,0.03631,0.13226,0.26841,0.42529,0.58346,0.72345,0.82881,0.90297,0.95186,0.98074,0.99488,0.99955,0.99905,0.96824,0.90195,0.811,0.70618,0.5983,0.49815,0.4153,0.3501,0.29876,0.25748,0.22247,0.18992,0.15612,0.12005,0.08428,0.05159,0.02479,0.00666,0.0]}};
 // Baked motion end
 function sample(curve, u) {
   const k = clamp(u, 0, 1) * 32,
@@ -3727,6 +4422,7 @@ function queueStrike() {
   if (!attack) strike();
 }
 function strike(spin = false) {
+  if (crossing() && (chapter.cut || stage === 24)) return;
   if (
     mounted ||
     stage <= -3 ||
@@ -3797,7 +4493,13 @@ function connect() {
     }
     a.fall = 0.001;
     a.windup = a.follow = a.stun = 0;
-    if (!living().length && !defendingFort() && !watch() && !inRain()) {
+    if (
+      !living().length &&
+      !crossing() &&
+      !defendingFort() &&
+      !watch() &&
+      !inRain()
+    ) {
       progress(stage + 1);
       energy = 100;
       health = min(100, health + 40);
@@ -3855,7 +4557,11 @@ function enemies(dt, guard) {
     let d = distance(a.p.x, a.p.z),
       active =
         living().includes(a) &&
-        (inRain() ? sortie.alert : d < (descending() ? 7 : 15));
+        (crossing()
+          ? stage === 25 || chapter.alarm || chapter.drum
+          : inRain()
+            ? sortie.alert
+            : d < (descending() ? 7 : 15));
     let run = 0,
       swing = 0,
       boss = a.id === 4,
@@ -3998,10 +4704,14 @@ function enemies(dt, guard) {
       a.blade.rotation.x = -1.44;
     }
     if (a.recoil) {
+      const u = 1 - a.recoil / 0.22;
+      a.rig.body.rotation.x += sample(baked.flinch.chest, u);
+      a.head.rotation.x += sample(baked.flinch.head, u);
+      a.rig.arms[0][0].rotation.z -= a.recoil * 1.5;
       a.rig.body.rotation.x += a.recoil * 1.16;
       a.rig.body.rotation.y += (a.direction || 1) * a.recoil * 2.31;
       a.rig.body.position.z += a.recoil * 0.6;
-      a.head.rotation.x = a.recoil * 0.82;
+      a.head.rotation.x += a.recoil * 0.82;
     }
     a.follow = max(0, a.follow - dt);
     a.root.rotation.z = -a.recoil * 0.82;
@@ -4016,6 +4726,11 @@ window.onkeydown = (e) => {
       finishFilm();
     return;
   }
+  if (mode === "crossFilm") {
+    if (["Escape", "Enter", "Space"].includes(e.code)) beginBridge();
+    return;
+  }
+  if (mode === "bridgeEnd") return;
   if (e.code === "Escape") {
     if (mode === "play") pause();
     else if (mode === "pause") start();
@@ -4052,6 +4767,7 @@ window.onkeydown = (e) => {
   if (e.code === "KeyL") lock = !lock;
   if (
     e.code === "Space" &&
+    !(crossing() && (chapter.cut || chapter.carry)) &&
     !evade &&
     !attack &&
     !stagger &&
@@ -4092,6 +4808,13 @@ window.onmousemove = (e) => {
   }
 };
 function free(x, z) {
+  if (crossing()) {
+    if (abs(x) > 11.45 || abs(z) > 29 || (abs(z) < 9 && abs(x) > 1.86))
+      return false;
+    if (abs(x) > 6.1 && abs(abs(z) - 22.5) < 3.45) return false;
+    if ((stage === 23 && z < 9.1) || (stage === 25 && z > -9.1)) return false;
+    return true;
+  }
   if (
     inRain() &&
     (z > -0.85 ||
@@ -4138,8 +4861,13 @@ function drawMap() {
   g.translate(260, 263);
   g.scale(3.5, 3.5);
   g.fillStyle = "#776347";
-  for (let [x, z, w, d] of prologue ? rajObstacles : obstacles)
-    g.fillRect(x - w, z - d, 2 * w, 2 * d);
+  if (crossing()) {
+    g.fillRect(-12, 9, 24, 20);
+    g.fillRect(-12, -29, 24, 20);
+    g.fillRect(-2, -9, 4, 18);
+  } else
+    for (let [x, z, w, d] of prologue ? rajObstacles : obstacles)
+      g.fillRect(x - w, z - d, 2 * w, 2 * d);
   function dot(x, z, color) {
     g.fillStyle = color;
     g.beginPath();
@@ -4147,6 +4875,7 @@ function drawMap() {
     g.fill();
   }
   if (inRain() && !sortie.dark) dot(-11, -15, "#ff6141");
+  if (crossing()) dot(tara.p.x, tara.p.z, "#91ffab");
   if (watch() || inRain()) for (const a of band) dot(a.p.x, a.p.z, "#76ccff");
   if (descending() || watch()) {
     for (const [x, z, w, d] of huts) g.fillRect(x - w, z - d, 2 * w, 2 * d);
@@ -4158,7 +4887,8 @@ function drawMap() {
   g.restore();
   g.fillStyle = "#ebc886";
   g.font = "12px Arial";
-  if (prologue) g.fillText("Padmavati", 168, 216);
+  if (crossing()) g.fillText("North bank", 210, 138);
+  else if (prologue) g.fillText("Padmavati", 168, 216);
   else {
     g.fillText("Pune Darwaza", 293, 99);
     g.fillText("Dev Take", 159, 160);
@@ -4242,19 +4972,22 @@ function update(dt) {
       (keys.has("ShiftLeft") || hypot(stick.x, stick.y) > 0.87) &&
       !guard &&
       energy > 1;
-    let speed = mounted
-      ? sprint
-        ? 14
-        : 9
-      : stagger
+    let speed =
+      crossing() && (chapter.cut || (chapter.carry && chapter.alarmTime < 0.85))
         ? 0
-        : attack
-          ? 1.45
-          : guard
-            ? 1.95
-            : sprint
-              ? 7.5
-              : 4.1;
+        : mounted
+          ? sprint
+            ? 14
+            : 9
+          : stagger
+            ? 0
+            : attack
+              ? 1.45
+              : guard
+                ? 1.95
+                : sprint
+                  ? 7.5
+                  : 4.1;
     energy = clamp(
       energy + dt * (sprint ? -14 : guard ? 2 : attack > 0 ? 0 : 21),
       0,
@@ -4335,11 +5068,12 @@ function update(dt) {
     performancePose(dt, guard);
     enemies(dt, guard);
   }
+  if (crossing() && mode === "play") bridgeStep(dt);
   if (inRain() && mode === "play") rainStep(dt);
   if (watch() && mode === "play") watchStep(dt);
   raidStep(dt);
   if (mode !== "play") return;
-  fieldStep(dt);
+  if (!crossing()) fieldStep(dt);
   if (mode !== "play") return;
   hit = max(0, hit - dt * 1.6);
   $("hit").style.opacity = hit;
@@ -4459,6 +5193,7 @@ function update(dt) {
   else if (stage === -5) $("prompt").textContent = "";
   else if (canRide() && mounted) $("prompt").textContent = "H   Dismount";
   touchUI(d);
+  if (crossing()) bridgeHud();
   if (inRain()) rainHUD();
   if (watch()) {
     $("chapter").textContent = stage - 16 + "/4 · " + chapters[stage - 17][0];
@@ -4922,6 +5657,7 @@ function frame(dt) {
       camera.lookAt(focus.lerp(mid, k * k));
     }
   }
+  if (crossing()) bridgeFrame(dt);
   sky.position.copy(camera.position);
   dust.position.set(sin(clock * 0.24) * 4, sin(clock * 0.33), 0);
   northGate.visible = stage !== 6;

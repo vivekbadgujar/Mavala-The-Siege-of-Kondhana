@@ -704,6 +704,67 @@
       #controls button {
         -webkit-tap-highlight-color: transparent;
       }
+      #caption {
+        position: fixed;
+        bottom: 8%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 72vw;
+        z-index: 30;
+        background: #08101cdd;
+        padding: 10px 17px;
+        border-left: 3px solid #ffb663;
+        font:
+          500 clamp(14px, 2.2vh, 21px)/1.35 Georgia,
+          serif;
+        text-align: center;
+        pointer-events: none;
+      }
+      #skipCross {
+        position: fixed;
+        right: 4%;
+        top: 4%;
+        z-index: 32;
+        background: #10141aab;
+        padding: 13px;
+      }
+      #crossStart {
+        background: linear-gradient(97deg, #cb702d, #622311aa);
+        border-left: 3px solid #ffe5bc;
+        color: white;
+        padding: 15px 20px;
+        margin-bottom: 9px;
+      }
+      #extra {
+        flex-wrap: wrap;
+        gap: 10px 17px;
+      }
+      #menu {
+        padding-block: 18px;
+        box-sizing: border-box;
+      }
+      #menu h1 {
+        margin-top: 8px;
+      }
+      #menu p {
+        margin: 8px 0 12px;
+      }
+      @media (pointer: coarse), (max-width: 800px) {
+        #caption {
+          bottom: auto;
+          top: 25%;
+          max-width: 80%;
+          font-size: 13px;
+        }
+        #crossStart {
+          font-size: 10px;
+          padding: 10px;
+        }
+        #extra {
+          margin: 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -748,24 +809,28 @@
       <h1 id="title">MAVALA</h1>
       <h2 id="sub">The Siege of Kondhana</h2>
       <p id="story">Lighting the signal fires…</p>
-      <button id="rainStart">BLACK RAIN　 /　 RESCUE　 ❯</button>
+      <button id="crossStart">The Last Crossing　 /　 Hindi　 ❯</button
+      ><button id="rainStart">BLACK RAIN　 /　 RESCUE　 ❯</button>
       <button id="play" disabled>Begin story</button>
       <button id="watchStart">The Missing Cart · V7 · Hard</button
       ><button id="descentStart">The Descent</button
       ><button id="defendStart">Defend Swarajya</button
       ><button id="rideStart">Start from the horse mission</button>
       <div id="extra">
-        <button id="quality">Graphics · High</button
+        <button id="voice">Voices on</button
+        ><button id="quality">Graphics · High</button
         ><button id="full">Fullscreen</button
         ><button id="reset" hidden>Restart</button>
       </div>
     </section>
+    <div id="caption" hidden></div>
+    <button id="skipCross" hidden>Skip intro ▸</button>
     <section id="film" hidden>
       <div id="slate"></div>
       <div id="dialogue"></div>
       <button id="skip">Skip ▸</button>
     </section>
     <script src="three.min.js"></script>
-    <script src="game.js?v=9"></script>
+    <script src="game.js?v=10"></script>
   </body>
 </html>

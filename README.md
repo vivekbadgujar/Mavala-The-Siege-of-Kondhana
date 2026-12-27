@@ -4,6 +4,20 @@
 
 **Third-person historical action adventure · Browser prototype · JavaScript, WebGL, Three.js, Blender**
 
+![Tara and Keshav at the gorge in The Last Crossing](crossing.jpg)
+
+## V10 · The Last Crossing
+
+A sentry guards the only bridge out of the valley. Tara is getting the families across when she realizes her wounded brother is still on the wrong bank. Select **The Last Crossing / Hindi** from the title screen. This fictional side story has separate checkpoints and leaves your campaign save intact.
+
+1. **Silence the drum.** Skirt the sentry’s sight cone on the left and press **E** or tap **Use** at the drum. If the alarm sounds, expect a second fighter and a stronger captain on the far bank.
+2. **Carry the survivor.** Approach Tara’s brother and use the same action to lift him. Sprint north with **Shift** or push the touch stick fully forward. Get out of the red circles before the arrows land.
+3. **Bring down the bridge.** Defeat the Ferryman, then cut both stays at the far end. Watch the crossing collapse behind the survivors.
+
+The opening and ending use in-engine cameras. Ten Hindi dialogue clips for Keshav and Tara use original synthetic voices generated with Sound. English captions remain available with voices off. The portable [Mavala.html](Mavala.html) includes the dialogue for offline play.
+
+Blender supplies sampled curves for running, hit reactions, lifting the survivor and cutting ropes. The game combines these curves with its procedural poses at runtime. Open the repository in VS Code and press **F5** to launch Chrome. **Terminal → Run Task** offers mission tests, a local preview, Blender baking and offline packaging. Use Node.js for the tests, Blender 4.3 for baking and Python 3 for packaging.
+
 ![Keshav at sunset in the V9 title screen](sunset.jpg)
 
 ## V9 · Sunset and steel
