@@ -5,8 +5,11 @@ const THREE = require("./three.min.js");
 global.matchMedia = () => ({ matches: process.env.TOUCH === "1" });
 const window = global,
   elements = {},
+  listeners = {},
   document = {
-    addEventListener() {},
+    addEventListener(type, fn) {
+      listeners[type] = fn;
+    },
     getElementById: (id) =>
       (elements[id] ??= {
         style: {},
@@ -39,6 +42,37 @@ THREE.WebGLRenderer = class {
 };
 THREE.TextureLoader.prototype.load = () => new THREE.Texture();
 function run() {
+  start();
+  skip();
+  document.pointerLockElement = canvas;
+  listeners.pointerlockchange();
+  listeners.mousemove({
+    movementX: -450,
+    movementY: -340,
+    clientX: 450,
+    clientY: 340,
+  });
+  assert.equal(mouse.yaw, 0);
+  listeners.mousemove({ movementX: 64, movementY: 20 });
+  assert.ok(mouse.yaw > 0 && mouse.pitch > 0);
+  keys.add("KeyW");
+  walk(0.05);
+  assert.ok(p.x > 0);
+  press("KeyR");
+  assert.equal(mouse.yaw, 0);
+  fight(watch, 2);
+  const down = (button) => canvas.onmousedown({ button, preventDefault() {} });
+  down(2);
+  assert.ok(guarding() && guard > 0);
+  listeners.mouseup({ button: 2, buttons: 0 });
+  assert.ok(!guarding());
+  down(0);
+  combat(0.016);
+  assert.ok(attack > 0 && mouse.left);
+  document.pointerLockElement = null;
+  listeners.pointerlockchange();
+  assert.ok(!mouse.left && !mouse.right);
+  console.log("Mouse orbit, movement, guard, strike and unlock passed");
   for (const hz of [30, 60, 120]) {
     const tick = (n = 1) => {
       for (let i = 0; i < n; i++) frame(1 / hz);
@@ -216,11 +250,11 @@ function run() {
   assert.equal(phase, 12);
   assert.equal(area, 1);
   checkpointAt(20);
-  journey.deadline=1;
+  journey.deadline = 1;
   resumeGame();
-  assert.equal(phase,20);
-  assert.ok(journey.deadline>=60);
-  assert.ok(!fs.readFileSync("index.html","utf8").includes("iframe"));
+  assert.equal(phase, 20);
+  assert.ok(journey.deadline >= 60);
+  assert.ok(!fs.readFileSync("index.html", "utf8").includes("iframe"));
   start();
   assert.equal(area, 0);
   assert.equal(phase, 0);

@@ -299,6 +299,8 @@
 #hint{width:max-content;max-width:93%;background:#08111ad6;padding:7px 12px}
 @media(max-height:500px){#campaign{padding:7px 10px;margin-top:6px}#menu{justify-content:safe center;touch-action:pan-y}#menu *{touch-action:pan-y}#chapter{font-size:9px}#hint{font-size:9px;padding:3px 6px}#action{bottom:34%}}
 @media(max-width:620px){#chapter{font-size:8px;letter-spacing:.07em}#action{bottom:31%;flex-direction:column;gap:4px}#line{top:13%;font-size:13px}}
+#mouseHelp{position:absolute;left:3%;bottom:2%;font:11px system-ui;color:#f5dfbecc;letter-spacing:.04em;text-shadow:0 1px 3px black}
+@media(max-width:1050px){#mouseHelp{top:14%;bottom:auto;font-size:10px;left:4%}}
 </style>
   </head>
   <body>
@@ -323,7 +325,7 @@
         <a href="Mavala.html" download="Mavala-The-Third-Bell.html">Download offline</a>
       </div>
     </section>
-    <div id="hud" hidden>
+    <div id="hud" hidden><div id="mouseHelp" hidden></div>
       <div id="hp">
         Keshav<i><b id="life"></b></i>
       </div>
@@ -346,6 +348,6 @@
     </div>
 
 <script src="three.min.js"></script>
-    <script src="game.js?v=13"></script>
+    <script src="game.js?v=14"></script>
   </body>
 </html>

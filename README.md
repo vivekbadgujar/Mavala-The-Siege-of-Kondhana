@@ -1,6 +1,6 @@
 # Mavala — Chauthi Ghanti
 
-**[Play the 3D game](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/?v=13)** · [Portable build](Mavala.html) · A third-person historical adventure by Vivek Badgujar
+**[Play the 3D game](https://vivekbadgujar.github.io/Mavala-The-Siege-of-Kondhana/?v=14)** · [Portable build](Mavala.html) · A third-person historical adventure by Vivek Badgujar
 
 Two bells sound from an abandoned tower. A third will send the village into an ambush. As Keshav, fight up the rampart, find the missing families and discover who has been collecting their wages.
 
@@ -10,14 +10,15 @@ Two bells sound from an abandoned tower. A third will send the village into an a
 
 Choose **New game** for the full campaign. **Skip fort · Start in village** opens the new areas immediately and assumes Keshav helped the watchman and sounded the all-clear. If a saved checkpoint exists, choose **Continue game**. The game stays in 3D through the final bell.
 
-| Action | Keyboard | Touch |
+| Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
+| Look around | Click the scene, then move the mouse. Drag if capture is blocked. R or middle click centres the view. Esc frees the cursor. | Automatic camera |
 | Move and sprint | WASD and Shift | Push the stick farther |
-| Chain strikes | Tap J or left click | Cut |
-| Guard and deflect | Hold K or tap just before impact | Guard |
+| Chain strikes | Tap J or hold left mouse | Cut |
+| Guard and deflect | Hold right mouse or K. Press just before impact to deflect | Guard |
 | Dodge a sweep | Q with A or D | Evade with stick |
-| Interact and choose | E or X | Tap the highlighted action |
-| Pause | Esc | Pause |
+| Interact and choose | E or X, or left and right mouse while locked | Tap the highlighted action |
+| Pause | P or Esc when the cursor is free | Pause |
 | Skip opening or fort transition | Space or Enter | Skip |
 
 Follow the gold markers. Watch the patrol’s sight cone as you steal the ledger. In the mine, sprint under the shutters on green and use the valve markings. In the flood, avoid the moving logs while getting families to the well. Face Ramaji, choose which channel to open and alternate pulls on the winch. Decide who or what to carry back to dry ground.
